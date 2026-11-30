@@ -1,0 +1,2295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SBI Eko Kiosk</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --primary: #024794; /* SBI Blue */
+    --primary-dark: #012b5a;
+    --primary-light: #eaf2fc;
+    --amber: #ffa800;
+    --amber-dark: #e69500;
+    --amber-soft: #fff7e6;
+    --ink: #4a5568;
+    --ink-dark: #1a202c;
+    --ink-light: #718096;
+    --line: #e2e8f0;
+    --green: #10b981;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', 'Roboto', sans-serif; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: #f8fafc;
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header: Logo on Left, CSP Login on Right */
+  header {
+    background: #ffffff;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 28px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+  .logo { font-size: 26px; font-weight: 800; color: var(--amber); letter-spacing: -0.5px; }
+  .logo span { color: var(--primary); font-size: 14px; font-weight: 700; margin-left: 6px; padding: 2px 8px; background: var(--primary-light); border-radius: 6px; }
+  
+  .header-right { display: flex; align-items: center; gap: 16px; }
+  .userchip { font-size: 13px; color: var(--green); font-weight: 700; }
+  .btn-login {
+    background: var(--primary);
+    color: #fff;
+    padding: 9px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13.5px;
+    transition: 0.2s;
+  }
+  .btn-login:hover { background: var(--primary-dark); }
+
+  /* Main Box Container */
+  main {
+    flex: 1;
+    max-width: 820px;
+    width: 100%;
+    margin: 32px auto;
+    padding: 0 16px;
+  }
+
+  .main-box {
+    background: #ffffff;
+    border-radius: 24px;
+    border: 1px solid var(--line);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    padding: 32px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Screens switch */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.25s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* HOME VIEW: 5 Clickable Section Cards */
+  .home-header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .home-header h1 {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--ink-dark);
+    margin: 0 0 8px;
+  }
+  .home-header p {
+    font-size: 14.5px;
+    color: var(--ink-light);
+    margin: 0;
+  }
+
+  .cards-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .section-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 22px;
+    background: #f8fafc;
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .section-card:hover {
+    border-color: var(--primary);
+    background: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(2, 71, 148, 0.08);
+  }
+  .card-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--primary-light);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .card-text h3 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink-dark);
+  }
+  .card-text p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-light);
+  }
+  .card-arrow {
+    font-size: 20px;
+    color: var(--primary);
+    font-weight: 700;
+    transition: 0.15s;
+  }
+  .section-card:hover .card-arrow {
+    transform: translateX(4px);
+  }
+
+  /* Sub-Page Common Layout */
+  .back-btn {
+    background: none;
+    border: 0;
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 0 0 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .back-btn:hover { text-decoration: underline; }
+  .page-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--ink-dark);
+    margin: 0 0 8px;
+  }
+  .page-desc {
+    font-size: 14px;
+    color: var(--ink-light);
+    margin: 0 0 24px;
+  }
+
+  /* 1. Find CSP View */
+  .locator-banner {
+    background: var(--primary-light);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .locator-banner .loc-info {
+    font-size: 13.5px;
+    color: var(--primary-dark);
+  }
+  .btn-retry {
+    background: var(--primary);
+    color: #fff;
+    border: 0;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .csp-card {
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 12px;
+    transition: 0.2s;
+  }
+  .csp-card:hover { border-color: var(--primary); }
+  .csp-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+  .csp-title { font-size: 16px; font-weight: 700; color: var(--ink-dark); }
+  .badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; }
+  .badge.open { background: #e6f7ee; color: var(--green); }
+  .badge.closed { background: #fee2e2; color: var(--red); }
+  .csp-meta { font-size: 13px; color: var(--ink); margin-bottom: 14px; line-height: 1.6; }
+  .csp-actions { display: flex; gap: 10px; }
+  .btn-select {
+    flex: 1;
+    background: var(--amber);
+    color: #fff;
+    border: 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-select:hover { background: var(--amber-dark); }
+  .btn-map {
+    background: var(--primary-light);
+    color: var(--primary);
+    text-decoration: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* 2. Services View */
+  .svc-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+  }
+  .svc-tab-btn {
+    background: #f8fafc;
+    border: 1.5px solid var(--line);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  .svc-tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .services-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .service-item {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid var(--line);
+  }
+  .service-item .svc-ico { font-size: 24px; margin-bottom: 8px; }
+  .service-item h4 { margin: 0 0 4px; font-size: 14.5px; color: var(--ink-dark); }
+  .service-item p { margin: 0; font-size: 12.5px; color: var(--ink-light); }
+
+  /* 3. About View */
+  .about-card {
+    background: #f8fafc;
+    border-radius: 14px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    margin-bottom: 14px;
+  }
+  .about-card h3 { margin: 0 0 8px; font-size: 16px; color: var(--ink-dark); }
+  .about-card p { font-size: 13.5px; color: var(--ink); line-height: 1.5; margin: 0 0 8px; }
+  .about-card ul { padding-left: 20px; margin: 0; font-size: 13px; color: var(--ink); }
+  .about-card li { margin-bottom: 6px; }
+
+  /* 4. Directory View */
+  .filter-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .filter-input {
+    flex: 1; min-width: 200px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 8px; font-size: 13.5px;
+  }
+  .filter-select { padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 8px; font-size: 13.5px; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+  th { background: #f8fafc; padding: 12px 14px; border-bottom: 1px solid var(--line); font-weight: 700; color: var(--ink-dark); }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+
+  /* 5. Support View */
+  .support-box {
+    background: #f8fafc; border-radius: 14px; padding: 22px; border: 1px solid var(--line); margin-bottom: 14px;
+  }
+  .support-box h3 { margin: 0 0 12px; font-size: 16px; color: var(--ink-dark); }
+  .contact-line { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 14px; }
+  .contact-line a { color: var(--primary); text-decoration: none; font-weight: 600; }
+
+  /* 6. Feedback View */
+  .fb-form { background: #f8fafc; border-radius: 14px; padding: 22px; border: 1px solid var(--line); }
+  .fb-label { display: block; font-size: 13.5px; font-weight: 700; color: var(--ink-dark); margin: 16px 0 8px; }
+  .fb-select, .fb-input, .fb-textarea {
+    width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1.5px solid var(--line);
+    border-radius: 8px; font-size: 14px; font-family: inherit; background: #fff;
+  }
+  .fb-textarea { min-height: 90px; resize: vertical; }
+  .fb-stars { display: flex; gap: 6px; }
+  .fb-star { background: none; border: 0; font-size: 30px; line-height: 1; cursor: pointer; color: #cbd5e1; padding: 0 2px; }
+  .fb-star.on { color: var(--amber); }
+  .fb-topics { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fb-topic {
+    border: 1.5px solid var(--line); background: #fff; border-radius: 20px; padding: 7px 12px;
+    font-size: 13px; font-weight: 600; cursor: pointer; color: var(--ink-dark);
+  }
+  .fb-topic.on { border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark); }
+  .fb-msg { margin-top: 12px; font-size: 13.5px; font-weight: 600; min-height: 18px; }
+  .fb-msg.ok { color: var(--green); }
+  .fb-msg.err { color: #b91c1c; }
+  .svc-item.disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+
+  /* Digital Slip Modal */
+  #action-modal {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(0,0,0,0.5); z-index: 200; display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  #action-modal.show { display: flex; }
+  .modal-box {
+    background: #fff; border-radius: 18px; width: 100%; max-width: 500px; max-height: 90vh;
+    overflow-y: auto; padding: 24px; position: relative;
+  }
+  .modal-close { position: absolute; top: 16px; right: 18px; background: none; border: 0; font-size: 22px; cursor: pointer; color: var(--ink-light); }
+  .flow-screen { display: none; }
+  .flow-screen.active { display: block; }
+  .btn { background: var(--amber); color: #fff; border: 0; border-radius: 8px; padding: 12px 18px; font-size: 14px; font-weight: 700; cursor: pointer; width: 100%; }
+  .btn:hover { background: var(--amber-dark); }
+  .btn.ghost { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); margin-top: 8px; }
+  .chosen { background: var(--primary-light); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; font-size: 13px; color: var(--primary-dark); }
+  .svc-item { display: flex; align-items: center; justify-content: space-between; border: 1.5px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; font-size: 13.5px; font-weight: 600; }
+  .svc-item:hover, .svc-item.sel { border-color: var(--amber); background: var(--amber-soft); }
+  .svc-item .tick { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #cbd5e1; }
+  .svc-item.sel .tick { background: var(--amber); border-color: var(--amber); }
+  input, select { width: 100%; padding: 11px; border: 1.5px solid var(--line); border-radius: 8px; font-size: 13.5px; margin-bottom: 10px; }
+  input:focus, select:focus { outline: none; border-color: var(--primary); }
+  .noterow { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .noterow .nl { flex: 1; color: var(--ink-dark); font-size: 13px; }
+  .noterow input { width: 90px; margin: 0; text-align: center; }
+  .noterow .sub2 { width: 75px; text-align: right; font-size: 12px; }
+  .totalbar { display: flex; justify-content: space-between; background: var(--amber-soft); border-radius: 8px; padding: 10px; margin: 10px 0; font-size: 15px; color: var(--ink-dark); }
+  .spin { width: 34px; height: 34px; border: 3px solid var(--line); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 12px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- Header: Logo on one side, Login on other side -->
+<header>
+  <a href="#" class="brand" onclick="goScreen('home');return false;">
+    <div class="logo">eko<span>SBI Kiosk</span></div>
+  </a>
+  <div class="header-right">
+    <!-- Notification Bell Icon -->
+    <div style="position:relative; cursor:pointer;" onclick="toggleNotifPanel()" title="Operator Broadcast Notifications">
+      <button style="background:var(--primary-light); border:1.5px solid var(--line); border-radius:10px; width:38px; height:38px; display:flex; align-items:center; justify-content:center; font-size:18px; cursor:pointer; padding:0;">
+        🔔
+      </button>
+      <span id="notifBadge" style="display:none; position:absolute; top:-4px; right:-4px; background:var(--red); color:#fff; font-size:10px; font-weight:800; border-radius:10px; padding:1px 5px; border:2px solid #fff;">0</span>
+    </div>
+
+    <!-- Language Switcher Dropdown -->
+    <select id="langSelect" onchange="changeLanguage(this.value)" style="margin:0; padding:6px 10px; font-size:12.5px; border-radius:8px; border:1.5px solid var(--line); font-weight:600; background:#fff; cursor:pointer;">
+      <option value="en">English</option>
+      <option value="hi">हिंदी (Hindi)</option>
+      <option value="bn">বাংলা (Bengali)</option>
+      <option value="mr">मराठी (Marathi)</option>
+      <option value="te">తెలుగు (Telugu)</option>
+      <option value="ta">தமிழ் (Tamil)</option>
+      <option value="gu">ગુજરાતી (Gujarati)</option>
+      <option value="kn">ಕನ್ನಡ (Kannada)</option>
+      <option value="ml">മലയാളം (Malayalam)</option>
+      <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+      <option value="or">ଓଡ଼ିଆ (Odia)</option>
+    </select>
+    <span class="userchip" id="userChip"></span>
+    <a href="#" onclick="openProfile();return false;" style="font-size:13.5px; color:var(--ink-dark); text-decoration:none; font-weight:700; display:flex; align-items:center; gap:5px; background:var(--primary-light); padding:7px 14px; border-radius:8px;" data-i18n="my_profile">👤 My Profile</a>
+    <a href="operator.html" class="btn-login" data-i18n="csp_login">CSP Login</a>
+  </div>
+</header>
+
+<main>
+  <div class="main-box">
+
+    <!-- SCREEN 1: HOME (THE 5 SECTION CARDS IN A BOX) -->
+    <div id="screen-home" class="screen active">
+      <div class="home-header">
+        <h1 data-i18n="welcome_title">Welcome to SBI Eko Kiosk</h1>
+        <p data-i18n="welcome_sub">Choose an option below to get started with your banking services.</p>
+      </div>
+
+      <div class="cards-grid">
+        <!-- 1. Find CSP -->
+        <div class="section-card" onclick="openFindCsp()">
+          <div class="card-left">
+            <div class="card-icon">📍</div>
+            <div class="card-text">
+              <h3 data-i18n="card_find_title">Find CSP</h3>
+              <p data-i18n="card_find_desc">Detect your location & compare nearest CSPs with live cash balance</p>
+            </div>
+          </div>
+          <div class="card-arrow">&rarr;</div>
+        </div>
+
+        <!-- 2. Services -->
+        <div class="section-card" onclick="openServices()">
+          <div class="card-left">
+            <div class="card-icon">💳</div>
+            <div class="card-text">
+              <h3 data-i18n="card_services_title">Services</h3>
+              <p data-i18n="card_services_desc">Explore all 44+ official banking, AePS, and financial services</p>
+            </div>
+          </div>
+          <div class="card-arrow">&rarr;</div>
+        </div>
+
+        <!-- 3. About -->
+        <div class="section-card" onclick="goScreen('about')">
+          <div class="card-left">
+            <div class="card-icon">🏛️</div>
+            <div class="card-text">
+              <h3 data-i18n="card_about_title">About</h3>
+              <p data-i18n="card_about_desc">Learn about Eko's 17+ year SBI partnership, security, & digital slips</p>
+            </div>
+          </div>
+          <div class="card-arrow">&rarr;</div>
+        </div>
+
+        <!-- 4. CSP Directory -->
+        <div class="section-card" onclick="openDirectory()">
+          <div class="card-left">
+            <div class="card-icon">📋</div>
+            <div class="card-text">
+              <h3 data-i18n="card_dir_title">CSP Directory</h3>
+              <p data-i18n="card_dir_desc">Search & browse the complete list of all registered CSP kiosks</p>
+            </div>
+          </div>
+          <div class="card-arrow">&rarr;</div>
+        </div>
+
+        <!-- 5. Feedback -->
+        <div class="section-card" onclick="openFeedback()">
+          <div class="card-left">
+            <div class="card-icon">⭐</div>
+            <div class="card-text">
+              <h3>Rate Your Service</h3>
+              <p>Share feedback on the kiosk operator's service and behaviour</p>
+            </div>
+          </div>
+          <div class="card-arrow">&rarr;</div>
+        </div>
+
+        <!-- 6. Support -->
+        <div class="section-card" onclick="goScreen('support')">
+          <div class="card-left">
+            <div class="card-icon">📞</div>
+            <div class="card-text">
+              <h3 data-i18n="card_support_title">Support</h3>
+              <p data-i18n="card_support_desc">24x7 helpline, WhatsApp, customer care, and grievance redressal</p>
+            </div>
+          </div>
+          <div class="card-arrow">&rarr;</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: FIND CSP (LOCATION FETCHER & COMPARISON) -->
+    <div id="screen-find-csp" class="screen">
+      <button class="back-btn" onclick="goScreen('home')">&larr; <span data-i18n="back_menu">Back to Menu</span></button>
+      <h2 class="page-title" data-i18n="find_title">Find Nearest SBI CSP</h2>
+      <p class="page-desc" data-i18n="find_desc">Fetching live GPS coordinates to compare and display nearest kiosks with real-time cash balance.</p>
+
+      <div class="locator-banner" id="locBanner">
+        <div class="loc-info" id="locBannerText" data-i18n="detecting_loc">
+          Detecting your location...
+        </div>
+        <button class="btn-retry" onclick="detectAndCompare()">🔄 <span data-i18n="redetect_loc">Re-detect Location</span></button>
+      </div>
+
+      <div id="cspLoader" style="text-align:center; padding:30px;">
+        <div class="spin"></div>
+        <div style="font-size:14px; font-weight:600; color:var(--ink);" data-i18n="comparing_csp">Comparing nearest CSP kiosks...</div>
+      </div>
+
+      <div id="nearbyCspList" style="display:none;"></div>
+    </div>
+
+    <!-- SCREEN 3: SERVICES LIST PAGE -->
+    <div id="screen-services" class="screen">
+      <button class="back-btn" onclick="goScreen('home')">&larr; <span data-i18n="back_menu">Back to Menu</span></button>
+      <h2 class="page-title" data-i18n="card_services_title">44+ Banking & Financial Services</h2>
+      <p class="page-desc" data-i18n="card_services_desc">Complete range of banking services available at your authorized SBI CSP kiosk.</p>
+
+      <div class="svc-tabs">
+        <button class="svc-tab-btn active" onclick="filterSvcCat('all', this)" data-i18n="all_svcs">All Services</button>
+        <button class="svc-tab-btn" onclick="filterSvcCat('core', this)" data-i18n="core_banking">Core Banking & Cash</button>
+        <button class="svc-tab-btn" onclick="filterSvcCat('transfer', this)" data-i18n="money_transfer">Money Transfer</button>
+        <button class="svc-tab-btn" onclick="filterSvcCat('account', this)" data-i18n="account_kyc">Account & KYC</button>
+        <button class="svc-tab-btn" onclick="filterSvcCat('gov', this)" data-i18n="govt_schemes">Govt Schemes & Loans</button>
+        <button class="svc-tab-btn" onclick="filterSvcCat('utility', this)" data-i18n="bills_cards">Bills & Cards</button>
+      </div>
+
+      <div class="services-grid" id="servicesGrid"></div>
+    </div>
+
+    <!-- SCREEN 4: ABOUT PAGE -->
+    <div id="screen-about" class="screen">
+      <button class="back-btn" onclick="goScreen('home')">&larr; <span data-i18n="back_menu">Back to Menu</span></button>
+      <h2 class="page-title" data-i18n="about_heading">About Eko SBI Kiosk Platform</h2>
+      <p class="page-desc" data-i18n="about_sub">Empowering last-mile communities with branch-grade banking rigor.</p>
+
+      <div class="about-card">
+        <h3 data-i18n="about_sec1_title">🏛️ Top Ranked SBI Business Correspondent</h3>
+        <p data-i18n="about_sec1_p">Eko is a certified national Business Correspondent for State Bank of India, operating under strict RBI master directions and banking compliance.</p>
+        <ul>
+          <li data-i18n="about_sec1_l1">Direct integration with SBI CBS & AePS payment gateways</li>
+          <li data-i18n="about_sec1_l2">IIBF certified professional CSP operators</li>
+          <li data-i18n="about_sec1_l3">GPS-verified and biometric tokenized transactions</li>
+        </ul>
+      </div>
+
+      <div class="about-card">
+        <h3 data-i18n="about_sec2_title">⚡ Real-Time Digital Slips</h3>
+        <p data-i18n="about_sec2_p">Fill deposit, withdrawal, account opening, or NEFT/RTGS details from your phone before visiting the outlet.</p>
+        <ul>
+          <li data-i18n="about_sec2_l1">Generate standard bank-compliant slips with instant QR/token</li>
+          <li data-i18n="about_sec2_l2">Skip counter waiting times and manual form filling errors</li>
+          <li data-i18n="about_sec2_l3">Automated denomination breakdown and total calculations</li>
+        </ul>
+      </div>
+
+      <div class="about-card">
+        <h3 data-i18n="about_sec3_title">🛡️ Zero Overcharging & Consumer Protection</h3>
+        <p data-i18n="about_sec3_p">Customer security is paramount under RBI Consumer Protection norms:</p>
+        <ul>
+          <li data-i18n="about_sec3_l1">Zero unauthorized service charges — strictly official bank fees</li>
+          <li data-i18n="about_sec3_l2">Instant SMS alerts and printed thermal receipts for every transaction</li>
+          <li data-i18n="about_sec3_l3">Live cash tracking preventing trips to empty counters</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- SCREEN 5: ALL CSPS DIRECTORY PAGE -->
+    <div id="screen-directory" class="screen">
+      <button class="back-btn" onclick="goScreen('home')">&larr; <span data-i18n="back_menu">Back to Menu</span></button>
+      <h2 class="page-title" data-i18n="card_dir_title">All Customer Service Points (CSPs)</h2>
+      <p class="page-desc" data-i18n="card_dir_desc">Browse and search all authorized SBI kiosks across the network.</p>
+
+      <div class="filter-row">
+        <input type="text" id="dirSearchInput" class="filter-input" placeholder="Search by name, district, or landmark..." oninput="renderDirectoryTable()"/>
+        <select id="dirStatusSelect" class="filter-select" onchange="renderDirectoryTable()">
+          <option value="ALL">All Statuses</option>
+          <option value="OPEN">Open Only</option>
+          <option value="CLOSED">Closed Only</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="th_center">CSP Center</th>
+              <th data-i18n="th_loc">Location</th>
+              <th data-i18n="th_op">Operator</th>
+              <th data-i18n="th_cash">Cash Service</th>
+              <th data-i18n="th_status">Status</th>
+              <th data-i18n="th_act">Action</th>
+            </tr>
+          </thead>
+          <tbody id="directoryTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SCREEN: FEEDBACK ON OPERATOR SERVICE -->
+    <div id="screen-feedback" class="screen">
+      <button class="back-btn" onclick="goScreen('home')">&larr; <span data-i18n="back_menu">Back to Menu</span></button>
+      <h2 class="page-title">Rate Your Service</h2>
+      <p class="page-desc">Tell us how the operator served you. Your feedback goes to the kiosk operator and Eko management.</p>
+
+      <div class="fb-form">
+        <label class="fb-label" for="fbCsp">Which kiosk did you visit?</label>
+        <select id="fbCsp" class="fb-select"></select>
+
+        <label class="fb-label">Service quality (stars)</label>
+        <div class="fb-stars" data-key="serviceRating"></div>
+
+        <label class="fb-label">Operator behaviour &amp; courtesy (stars)</label>
+        <div class="fb-stars" data-key="behaviourRating"></div>
+
+        <label class="fb-label">What is this about? (optional)</label>
+        <div class="fb-topics" id="fbTopics"></div>
+
+        <label class="fb-label" for="fbComment">Comments (optional)</label>
+        <textarea id="fbComment" class="fb-textarea" maxlength="500" placeholder="What went well, or what should improve?"
+          oninput="document.getElementById('fbCount').textContent = this.value.length"></textarea>
+        <div style="font-size:12px; color:var(--ink-light); text-align:right; margin-top:4px;"><span id="fbCount">0</span>/500</div>
+
+        <label class="fb-label" for="fbName">Your name (optional)</label>
+        <input id="fbName" class="fb-input" maxlength="60" placeholder="Leave blank to stay anonymous"/>
+
+        <button class="btn" id="fbSubmit" onclick="submitFeedback()" style="margin-top:18px;">Submit Feedback</button>
+        <div id="fbMsg" class="fb-msg" role="status"></div>
+      </div>
+    </div>
+
+    <!-- SCREEN 6: SUPPORT PAGE -->
+    <div id="screen-support" class="screen">
+      <button class="back-btn" onclick="goScreen('home')">&larr; <span data-i18n="back_menu">Back to Menu</span></button>
+      <h2 class="page-title" data-i18n="card_support_title">Customer Support & Helpdesk</h2>
+      <p class="page-desc" data-i18n="card_support_desc">Reach out for transaction inquiries, kiosk support, or grievance redressal.</p>
+
+      <div class="support-box">
+        <h3 data-i18n="sup_direct">📞 Direct Assistance</h3>
+        <div class="contact-line">
+          <span>📱</span>
+          <div>
+            <b data-i18n="sup_phone">Helpline & WhatsApp Support</b><br/>
+            <a href="https://wa.me/918527931552?text=Hi%2C%20I%20have%20a%20query%20about%20SBI%20Kiosk" target="_blank">+91 8527931552</a>
+          </div>
+        </div>
+        <div class="contact-line">
+          <span>✉️</span>
+          <div>
+            <b data-i18n="sup_email">Email Support</b><br/>
+            <a href="mailto:kiosk@eko.co.in">kiosk@eko.co.in</a>
+          </div>
+        </div>
+        <div class="contact-line">
+          <span>🏢</span>
+          <div>
+            <b data-i18n="sup_office">Corporate Office</b><br/>
+            Eko Bharat Ventures Pvt Ltd<br/>
+            68, Phase IV, Udyog Vihar, Sector 18, Gurugram, Haryana 122015
+          </div>
+        </div>
+      </div>
+
+      <div class="support-box">
+        <h3 data-i18n="sup_griev">🛡️ Grievance Redressal & Ombudsman</h3>
+        <p style="font-size:13.5px; color:var(--ink); margin-bottom:12px;" data-i18n="sup_griev_p">
+          All customer interactions are protected under RBI Master Directions:
+        </p>
+        <ul style="font-size:13px; color:var(--ink); padding-left:18px; margin-bottom:14px;">
+          <li data-i18n="sup_l1">Always demand an official printed thermal receipt and SMS.</li>
+          <li data-i18n="sup_l2">Report any unauthorized commission demands immediately.</li>
+          <li>SBI Central Toll-Free Helpline: <b>1800 1234 / 1800 2100</b></li>
+        </ul>
+        <button class="btn" onclick="alert('To lodge a grievance, please call +91 8527931552 or email kiosk@eko.co.in with your transaction slip ID.')" data-i18n="btn_lodge">Lodge a Grievance</button>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- DIGITAL SLIP & OTP MODAL -->
+<div id="action-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">&times;</button>
+
+    <div id="svcScreen" class="flow-screen">
+      <h3 style="margin:0 0 8px; color:var(--ink-dark); font-size:17px;">Select Service</h3>
+      <div class="chosen" id="modalChosenCsp"></div>
+      <div id="modalClosedNote" class="fb-msg err" style="display:none; margin:0 0 10px;"></div>
+      <div id="modalSvcList"></div>
+      <button class="btn" id="modalSvcNext" disabled onclick="nextFromService()" style="margin-top:10px;">Continue</button>
+    </div>
+
+    <!-- OTP LOGIN -->
+    <div id="otpScreen" class="flow-screen">
+      <button class="back-btn" onclick="showModalFlow('svcScreen')">&larr; Back</button>
+      <h3 style="margin:0 0 6px; color:var(--ink-dark); font-size:17px;">Verify Mobile Number</h3>
+      <p style="font-size:12.5px; margin:0 0 14px; color:var(--ink-light);">Verify with an Indian mobile number to associate your customer ID and slips.</p>
+      
+      <div id="mobStep">
+        <div style="display:flex;gap:8px">
+          <input value="+91" disabled style="width:65px;text-align:center"/>
+          <input id="loginMobile" placeholder="10-digit mobile number" inputmode="numeric" maxlength="10"/>
+        </div>
+        <button class="btn" onclick="sendOtp()">Send OTP</button>
+      </div>
+
+      <div id="codeStep" hidden>
+        <div class="chosen" id="devOtpBox" hidden></div>
+        <input id="otpCode" placeholder="Enter 6-digit OTP" inputmode="numeric" maxlength="6" style="text-align:center;letter-spacing:6px;font-size:18px"/>
+        <button class="btn" onclick="verifyOtp()">Verify OTP</button>
+        <p style="text-align:center;margin-top:10px;font-size:12.5px;">
+          <a href="#" onclick="sendOtp();return false" style="color:var(--primary);font-weight:700">Resend OTP</a> &middot; 
+          <a href="#" onclick="changeMobile();return false" style="color:var(--primary);font-weight:700">Change number</a>
+        </p>
+      </div>
+      <p id="otpMsg" style="text-align:center;margin-top:8px;font-size:12.5px;color:var(--red);"></p>
+    </div>
+
+    <!-- CASH DEPOSIT -->
+    <div id="depositScreen" class="flow-screen">
+      <button class="back-btn" onclick="showModalFlow('svcScreen')">&larr; Back</button>
+      <h3 style="margin:0 0 8px; color:var(--ink-dark); font-size:17px;">Generate Deposit Slip</h3>
+      <div class="chosen" id="depCsp"></div>
+      <input id="dName" placeholder="Your Name"/>
+      <input id="dPhone" placeholder="Mobile Number" readonly/>
+      <input id="dAcc" placeholder="SBI Account Number (optional)" inputmode="numeric" maxlength="18"/>
+      <p style="font-size:12.5px; font-weight:600; margin:4px 0 6px;">Denominations:</p>
+      <div id="noteRows"></div>
+      <div class="noterow"><span class="nl">Coins (₹ value)</span><input id="coins" type="number" min="0" placeholder="0" oninput="calcDep()"/></div>
+      <div class="totalbar">Total Deposit: <b id="depTotal">₹ 0</b></div>
+      <button class="btn" onclick="submitDeposit()">Generate Digital Slip</button>
+    </div>
+
+    <!-- CASH WITHDRAWAL -->
+    <div id="withdrawScreen" class="flow-screen">
+      <button class="back-btn" onclick="showModalFlow('svcScreen')">&larr; Back</button>
+      <h3 style="margin:0 0 8px; color:var(--ink-dark); font-size:17px;">Cash Withdrawal Slip</h3>
+      <div class="chosen" id="wdCsp"></div>
+      <input id="wName" placeholder="Account Holder Name"/>
+      <input id="wPhone" placeholder="Mobile Number" readonly/>
+      <input id="wAcc" placeholder="SBI Account Number (9-18 digits)" inputmode="numeric" maxlength="18"/>
+      <input id="wAmount" type="number" min="1" placeholder="Amount in ₹" oninput="wdWords()"/>
+      <p id="wWords" style="font-size:12px; color:var(--primary); margin:-6px 0 10px; font-weight:600;"></p>
+      <button class="btn" onclick="submitWithdraw()">Generate Withdrawal Slip</button>
+    </div>
+
+    <!-- MONEY TRANSFER -->
+    <div id="transferScreen" class="flow-screen">
+      <button class="back-btn" onclick="showModalFlow('svcScreen')">&larr; Back</button>
+      <h3 style="margin:0 0 8px; color:var(--ink-dark); font-size:17px;">Money Transfer (NEFT / RTGS)</h3>
+      <div class="chosen" id="trCsp"></div>
+      <select id="tMode" onchange="trMode()"><option value="NEFT">NEFT (Cash or SBI Account)</option><option value="RTGS">RTGS (Min ₹2,00,000)</option></select>
+      <p id="tModeNote" style="font-size:12px; color:var(--ink-light); margin:-6px 0 10px;">Cash NEFT up to ₹50,000 per transfer.</p>
+      <input id="tName" placeholder="Applicant Name"/>
+      <input id="tPhone" placeholder="Mobile Number" readonly/>
+      <input id="tAddr" placeholder="Applicant Address"/>
+      <input id="tDebit" placeholder="Your SBI Account No (Required for RTGS, optional for Cash NEFT)"/>
+      <input id="tAmount" type="number" min="1" placeholder="Transfer Amount in ₹" oninput="trWords()"/>
+      <p id="tWords" style="font-size:12px; color:var(--primary); margin:-6px 0 10px; font-weight:600;"></p>
+      <input id="tBenName" placeholder="Beneficiary Full Name"/>
+      <input id="tBenBank" placeholder="Beneficiary Bank & Branch"/>
+      <input id="tIfsc" placeholder="IFSC Code (e.g. SBIN0001234)" maxlength="11" style="text-transform:uppercase"/>
+      <input id="tBenAcc" placeholder="Beneficiary Account Number" inputmode="numeric"/>
+      <input id="tBenAcc2" placeholder="Confirm Beneficiary Account Number" inputmode="numeric"/>
+      <button class="btn" onclick="submitTransfer()">Generate Transfer Slip</button>
+    </div>
+
+    <!-- ACCOUNT OPENING -->
+    <div id="openaccScreen" class="flow-screen">
+      <button class="back-btn" onclick="showModalFlow('svcScreen')">&larr; Back</button>
+      <h3 style="margin:0 0 8px; color:var(--ink-dark); font-size:17px;">Open New SBI Account</h3>
+      <div class="chosen" id="oaCsp"></div>
+      <select id="oType"><option>Savings Bank Account</option><option>Zero Balance Account (PMJDY / BSBDA)</option></select>
+      <input id="oName" placeholder="Full Name (as per Aadhaar)"/>
+      <input id="oPhone" placeholder="Mobile Number" readonly/>
+      <label style="font-size:12px; font-weight:600; color:var(--ink); display:block; margin-bottom:4px;">Date of Birth</label>
+      <input id="oDob" type="date"/>
+      <select id="oIdType"><option>Aadhaar Card</option><option>Voter ID</option><option>Driving Licence</option><option>Passport</option></select>
+      <input id="oIdNo" placeholder="Identity Document Number"/>
+      <input id="oAddr" placeholder="Full Address with Pincode"/>
+      <input id="oPan" placeholder="PAN Number (e.g. ABCDE1234F)" maxlength="10" style="text-transform:uppercase"/>
+      <button class="btn" onclick="submitOpenAcc()">Generate Application Slip</button>
+    </div>
+
+    <!-- GENERAL DETAILS -->
+    <div id="detailsScreen" class="flow-screen">
+      <button class="back-btn" onclick="showModalFlow('svcScreen')">&larr; Back</button>
+      <h3 style="margin:0 0 8px; color:var(--ink-dark); font-size:17px;">Confirm Service Request</h3>
+      <div class="chosen" id="summary"></div>
+      <input id="cName" placeholder="Your Name"/>
+      <input id="cPhone" placeholder="Mobile Number" readonly/>
+      <button class="btn" onclick="submitReq()">Send Request to CSP</button>
+    </div>
+
+    <!-- DONE SLIP -->
+    <div id="doneScreen" class="flow-screen">
+      <div style="text-align:center;">
+        <h3 style="margin:0 0 8px; color:var(--green); font-size:20px;">✓ Slip Generated</h3>
+        <p id="doneText" style="font-size:13.5px; color:var(--ink); margin-bottom:12px;"></p>
+        <div id="slipBox" style="text-align:left;"></div>
+        <button class="btn" onclick="window.print()" style="margin-top:12px;">🖨️ Print / Save Slip</button>
+        <button class="btn ghost" onclick="closeModal()">Close</button>
+      </div>
+    </div>
+
+    <!-- MY PROFILE SCREEN -->
+    <div id="profileScreen" class="flow-screen">
+      <h3 style="margin:0 0 14px; color:var(--ink-dark); font-size:18px;">👤 Customer Profile</h3>
+      
+      <div id="profileLoggedInView">
+        <div style="background:#f8fafc; border:1.5px solid var(--line); border-radius:14px; padding:16px; margin-bottom:18px;">
+          <div style="font-size:12px; color:var(--ink-light); text-transform:uppercase; font-weight:700; letter-spacing:0.5px;">Login Details</div>
+          <div style="margin-top:6px; display:flex; align-items:center; justify-content:space-between;">
+            <div>
+              <div style="font-size:16px; font-weight:700; color:var(--ink-dark);" id="profMobile">+91 ----------</div>
+              <div style="font-size:12px; color:var(--green); font-weight:600; margin-top:2px;">● Verified Mobile Number</div>
+            </div>
+            <button class="btn" style="background:#fee2e2; color:var(--red); border:1px solid #fca5a5; width:auto; padding:6px 14px; font-size:12.5px;" onclick="logout()">Log Out</button>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h4 style="margin:0; font-size:15px; color:var(--ink-dark);">My Generated Slips</h4>
+          <span style="font-size:12px; color:var(--ink-light);" id="profSlipCount">0 slips</span>
+        </div>
+        <div id="profileSlipList" style="max-height:260px; overflow-y:auto;"></div>
+      </div>
+
+      <div id="profileLoggedOutView" style="display:none; text-align:center; padding:20px 10px;">
+        <div style="font-size:42px; margin-bottom:12px;">🔒</div>
+        <h4 style="margin:0 0 6px; color:var(--ink-dark); font-size:16px;">You are not logged in</h4>
+        <p style="font-size:13px; color:var(--ink-light); margin:0 0 18px;">Verify your mobile number to view your profile and saved banking slips.</p>
+        <button class="btn" onclick="requireOtp()">Log In with Mobile OTP</button>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS SCREEN -->
+    <div id="notifScreen" class="flow-screen">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="margin:0; color:var(--ink-dark); font-size:18px;">🔔 Operator Announcements</h3>
+        <button class="back-btn" style="margin:0; padding:0;" onclick="closeModal()">Close</button>
+      </div>
+      <p style="font-size:13px; color:var(--ink-light); margin:0 0 14px;">Live broadcasts and messages from your local CSP operators and SBI Helpdesk.</p>
+      <div id="notifListContainer" style="display:flex; flex-direction:column; gap:10px; max-height:360px; overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
+<script src="slip.js"></script>
+<script>
+const EMBEDDED_CSPS = [{"id":"GGN-CSP-01","name":"Eko SBI Grahak Seva Kendra – DLF Phase 3","operatorName":"Suresh Yadav","operatorPhone":"+91 98683 21045","address":"Shop No. 7, U-Block Market, DLF Phase 3, Sector 24, Gurgaon – 122002","landmark":"Near U-Block Community Centre","area":"DLF Phase 3, Sector 24","city":"Gurgaon","pincode":"122002","coordinates":{"lat":28.4982,"lng":77.0901},"distanceKm":0.4,"status":"OPEN","statusReason":null,"operatingHours":"09:00 AM – 07:00 PM","operatingDays":"Monday – Saturday","sundayOpen":false,"cashAvailable":62000,"cashLastUpdated":"2026-11-25T18:30:43.767Z","cashUpdatedMinsAgo":18,"cashUpdateStatus":"FRESH","services":["Cash Deposit","Cash Withdrawal (AePS / Micro-ATM)","New Account Opening (Savings / PMJDY)","Money Transfer (IMPS / NEFT / RTGS)","Bill & Utility Payments","Aadhaar Seeding & Update","Passbook Printing","Balance Enquiry"],"rating":4.7,"totalReviews":143,"issuesReported":[],"sbiLinked":true,"ekoId":"EKO-GGN-7701"},{"id":"GGN-CSP-02","name":"Eko SBI Banking Point – Cyber City Sector 24","operatorName":"Meena Devi","operatorPhone":"+91 97111 56340","address":"Ground Floor, Plot 14, Sector 24 Chowk, Near Cyber City Metro Exit-2, Gurgaon – 122002","landmark":"Opposite Cyber City Gate No. 2 Footover Bridge","area":"Sector 24, Cyber City","city":"Gurgaon","pincode":"122002","coordinates":{"lat":28.4971,"lng":77.0808},"distanceKm":0.9,"status":"OPEN","statusReason":null,"operatingHours":"09:30 AM – 08:00 PM","operatingDays":"Monday – Saturday","sundayOpen":true,"cashAvailable":85000,"cashLastUpdated":"2026-11-25T18:06:43.769Z","cashUpdatedMinsAgo":42,"cashUpdateStatus":"FRESH","services":["Cash Deposit","Cash Withdrawal (AePS / Micro-ATM)","New Account Opening (Savings / PMJDY)","Money Transfer (IMPS / NEFT)","FASTag Recharge","Bill & Utility Payments","LIC Premium Payment","Aadhaar Seeding"],"rating":4.9,"totalReviews":221,"issuesReported":[],"sbiLinked":true,"ekoId":"EKO-GGN-7702"},{"id":"GGN-CSP-03","name":"Eko SBI Kiosk – Sector 25 DLF","operatorName":"Ramesh Chandra Gupta","operatorPhone":"+91 99100 87432","address":"Shop 3, A-Block Market, Sector 25, DLF Phase 2, Gurgaon – 122002","landmark":"Adjacent to Sector 25 SBI ATM Booth","area":"Sector 25, DLF Phase 2","city":"Gurgaon","pincode":"122002","coordinates":{"lat":28.489,"lng":77.0821},"distanceKm":1.4,"status":"TEMPORARILY_UNAVAILABLE","statusReason":"SBI Core Banking server maintenance. Expected to resume by 5:00 PM today.","operatingHours":"09:00 AM – 06:30 PM","operatingDays":"Monday – Saturday","sundayOpen":false,"cashAvailable":34000,"cashLastUpdated":"2026-11-25T15:43:43.769Z","cashUpdatedMinsAgo":185,"cashUpdateStatus":"OUTDATED","services":["Cash Deposit","Cash Withdrawal (AePS)","Money Transfer (IMPS / NEFT)","Balance Enquiry","Aadhaar Seeding"],"rating":4.2,"totalReviews":68,"issuesReported":["SBI terminal goes offline occasionally during server maintenance windows"],"sbiLinked":true,"ekoId":"EKO-GGN-7703"},{"id":"GGN-CSP-04","name":"Eko SBI Jan Seva Kendra – Sikanderpur","operatorName":"Deepak Negi","operatorPhone":"+91 96503 44120","address":"Shop 22, Basement Market, Sikanderpur Village, Sector 26, Gurgaon – 122003","landmark":"100m from Sikanderpur Metro Station Gate 3","area":"Sikanderpur, Sector 26","city":"Gurgaon","pincode":"122003","coordinates":{"lat":28.4805,"lng":77.0963},"distanceKm":2.1,"status":"OPEN","statusReason":null,"operatingHours":"08:30 AM – 08:00 PM","operatingDays":"Monday – Sunday","sundayOpen":true,"cashAvailable":120000,"cashLastUpdated":"2026-11-25T18:39:43.769Z","cashUpdatedMinsAgo":9,"cashUpdateStatus":"FRESH","services":["Cash Deposit","Cash Withdrawal (AePS / Micro-ATM / Debit Card)","New Account Opening (Savings / PMJDY / Current)","Money Transfer (IMPS / NEFT / RTGS)","FASTag Recharge","Bill Payments (Electricity, Gas, Water)","Govt Scheme Enrolment (PMJJBY / PMSBY / APY)","Aadhaar Seeding & Update","Passbook Update","LIC & Insurance Premium Payment"],"rating":4.8,"totalReviews":376,"issuesReported":[],"sbiLinked":true,"ekoId":"EKO-GGN-7704"},{"id":"GGN-CSP-05","name":"Eko SBI Sahayata Kendra – MG Road","operatorName":"Pooja Rawat","operatorPhone":"+91 95403 11982","address":"Shop 5, Plaza Market, MG Road, Sector 28, Gurgaon – 122002","landmark":"Near IFFCO Chowk Metro Station, Opposite Sahara Mall","area":"MG Road, Sector 28","city":"Gurgaon","pincode":"122002","coordinates":{"lat":28.474,"lng":77.0745},"distanceKm":2.8,"status":"OPEN","statusReason":null,"operatingHours":"10:00 AM – 07:30 PM","operatingDays":"Monday – Saturday","sundayOpen":false,"cashAvailable":48000,"cashLastUpdated":"2026-11-25T17:43:43.769Z","cashUpdatedMinsAgo":65,"cashUpdateStatus":"FRESH","services":["Cash Deposit","Cash Withdrawal (AePS / Micro-ATM)","New Account Opening (Savings / PMJDY)","Money Transfer (IMPS / NEFT)","Bill Payments","Aadhaar Seeding"],"rating":4.3,"totalReviews":112,"issuesReported":[],"sbiLinked":true,"ekoId":"EKO-GGN-7705"},{"id":"GGN-CSP-06","name":"Eko SBI Kiosk – South City 1 Market","operatorName":"Vikas Sharma","operatorPhone":"+91 98211 09876","address":"SCO-18, South City 1 Shopping Complex, Sector 41, Gurgaon – 122001","landmark":"Near South City 1 Club Gate, Sector 41","area":"South City 1, Sector 41","city":"Gurgaon","pincode":"122001","coordinates":{"lat":28.4668,"lng":77.0831},"distanceKm":3.5,"status":"OPEN","statusReason":null,"operatingHours":"09:00 AM – 06:00 PM","operatingDays":"Monday – Saturday","sundayOpen":false,"cashAvailable":9500,"cashLastUpdated":"2026-11-25T16:56:43.769Z","cashUpdatedMinsAgo":112,"cashUpdateStatus":"LOW","services":["Cash Deposit","Cash Withdrawal (AePS)","Money Transfer (IMPS / NEFT)","Balance Enquiry","Passbook Printing"],"rating":3.9,"totalReviews":44,"issuesReported":["Cash frequently runs low by afternoon on paydays"],"sbiLinked":true,"ekoId":"EKO-GGN-7706"},{"id":"GGN-CSP-07","name":"Eko SBI Banking Kiosk – Sector 56 Chowk","operatorName":"Anita Kumari","operatorPhone":"+91 94601 33210","address":"Ground Floor, Huda Market, Sector 56 Main Road, Gurgaon – 122011","landmark":"Opposite SBI Branch Sector 56, Near Vatika Chowk","area":"Sector 56","city":"Gurgaon","pincode":"122011","coordinates":{"lat":28.4581,"lng":77.1025},"distanceKm":4.2,"status":"OPEN","statusReason":null,"operatingHours":"09:30 AM – 07:00 PM","operatingDays":"Monday – Saturday","sundayOpen":false,"cashAvailable":73000,"cashLastUpdated":"2026-11-25T18:17:43.769Z","cashUpdatedMinsAgo":31,"cashUpdateStatus":"FRESH","services":["Cash Deposit","Cash Withdrawal (AePS / Micro-ATM)","New Account Opening (Savings / PMJDY)","Money Transfer (IMPS / NEFT)","FASTag Recharge","Govt Scheme Enrolment (PMJJBY / PMSBY / APY)","Bill Payments","Aadhaar Seeding"],"rating":4.6,"totalReviews":189,"issuesReported":[],"sbiLinked":true,"ekoId":"EKO-GGN-7707"},{"id":"GGN-CSP-08","name":"Eko SBI Grahak Point – Palam Vihar Extension","operatorName":"Mukesh Saini","operatorPhone":"+91 99581 70023","address":"Shop 11, B-Block Market, Palam Vihar Extension, Sector 2, Gurgaon – 122017","landmark":"Near Palam Vihar Extension Bus Stand, B-Block","area":"Palam Vihar Extension","city":"Gurgaon","pincode":"122017","coordinates":{"lat":28.5061,"lng":77.0612},"distanceKm":5,"status":"CLOSED","statusReason":"Operator on medical leave. Kiosk will reopen on 27-Nov-2026.","operatingHours":"09:00 AM – 06:00 PM","operatingDays":"Monday – Friday","sundayOpen":false,"cashAvailable":0,"cashLastUpdated":"2026-11-24T18:48:43.769Z","cashUpdatedMinsAgo":1440,"cashUpdateStatus":"OUTDATED","services":["Cash Deposit","Cash Withdrawal (AePS)","Money Transfer (IMPS / NEFT)","Balance Enquiry"],"rating":4,"totalReviews":57,"issuesReported":["Extended closure due to operator leave"],"sbiLinked":true,"ekoId":"EKO-GGN-7708"},{"id":"GGN-CSP-09","name":"Eko SBI Mini Branch – Sector 14 Huda Market","operatorName":"Bhagwan Das Verma","operatorPhone":"+91 98731 55009","address":"Shop 3, Huda Shopping Complex, Sector 14, Old Gurgaon – 122001","landmark":"Ground Floor, Beside PNB ATM, Sector 14 Market","area":"Sector 14, Old Gurgaon","city":"Gurgaon","pincode":"122001","coordinates":{"lat":28.5112,"lng":77.0734},"distanceKm":5.9,"status":"OPEN","statusReason":null,"operatingHours":"09:00 AM – 05:30 PM","operatingDays":"Monday – Saturday","sundayOpen":false,"cashAvailable":54000,"cashLastUpdated":"2026-11-25T17:53:43.769Z","cashUpdatedMinsAgo":55,"cashUpdateStatus":"FRESH","services":["Cash Deposit","Cash Withdrawal (AePS / Micro-ATM)","New Account Opening (Savings / PMJDY)","Money Transfer (IMPS / NEFT)","Social Security Schemes","Bill Payments","Aadhaar Seeding & Update","Passbook Printing"],"rating":4.4,"totalReviews":98,"issuesReported":[],"sbiLinked":true,"ekoId":"EKO-GGN-7709"},{"id":"GGN-CSP-10","name":"Eko SBI Kiosk – Udyog Vihar Phase 5","operatorName":"Santosh Kumar Pandey","operatorPhone":"+91 97400 28811","address":"Plot No. 423, Udyog Vihar Phase 5, Near IMT Manesar Highway, Gurgaon – 122016","landmark":"Ground Floor, opposite BATA Factory Gate, Udyog Vihar Phase 5","area":"Udyog Vihar Phase 5","city":"Gurgaon","pincode":"122016","coordinates":{"lat":28.4699,"lng":77.0532},"distanceKm":7.3,"status":"OPEN","statusReason":null,"operatingHours":"08:00 AM – 05:00 PM","operatingDays":"Monday – Saturday","sundayOpen":false,"cashAvailable":150000,"cashLastUpdated":"2026-11-25T18:26:43.769Z","cashUpdatedMinsAgo":22,"cashUpdateStatus":"FRESH","services":["Cash Deposit","Cash Withdrawal (AePS / Micro-ATM / Debit Card)","New Account Opening (Savings / PMJDY / Current)","Money Transfer (IMPS / NEFT / RTGS)","Salary Account Processing Assistance","Bill Payments","FASTag Recharge","Govt Scheme Enrolment","Aadhaar Seeding"],"rating":4.5,"totalReviews":267,"issuesReported":[],"sbiLinked":true,"ekoId":"EKO-GGN-7710"}];
+window.EMBEDDED_CSPS = EMBEDDED_CSPS;
+const I18N = {
+  en: {
+    welcome_title: "Welcome to SBI Eko Kiosk",
+    welcome_sub: "Choose an option below to get started with your banking services.",
+    my_profile: "👤 My Profile",
+    csp_login: "CSP Login",
+    card_find_title: "Find CSP",
+    card_find_desc: "Detect your location & compare nearest CSPs with live cash service",
+    card_services_title: "Services",
+    card_services_desc: "Explore all 44+ official banking, AePS, and financial services",
+    card_about_title: "About",
+    card_about_desc: "Learn about Eko's 17+ year SBI partnership, security, & digital slips",
+    card_dir_title: "CSP Directory",
+    card_dir_desc: "Search & browse the complete list of all registered CSP kiosks",
+    card_support_title: "Support",
+    card_support_desc: "24x7 helpline, WhatsApp, customer care, and grievance redressal",
+    back_menu: "Back to Menu",
+    find_title: "Find Nearest SBI CSP",
+    find_desc: "Fetching live GPS coordinates to compare and display nearest kiosks with real-time status.",
+    detecting_loc: "Detecting your location...",
+    redetect_loc: "Re-detect Location",
+    comparing_csp: "Comparing nearest CSP kiosks...",
+    cash_service: "Cash Service",
+    available: "Available",
+    limited: "Limited",
+    select_slip: "Select & Pre-fill Slip",
+    directions: "Directions",
+    away: "away from you",
+    all_svcs: "All Services",
+    core_banking: "Core Banking & Cash",
+    money_transfer: "Money Transfer",
+    account_kyc: "Account & KYC",
+    govt_schemes: "Govt Schemes & Loans",
+    bills_cards: "Bills & Cards",
+    about_heading: "About Eko SBI Kiosk Platform",
+    about_sub: "Empowering last-mile communities with branch-grade banking rigor.",
+    about_sec1_title: "🏛️ Top Ranked SBI Business Correspondent",
+    about_sec1_p: "Eko is a certified national Business Correspondent for State Bank of India, operating under strict RBI master directions and banking compliance.",
+    about_sec1_l1: "Direct integration with SBI CBS & AePS payment gateways",
+    about_sec1_l2: "IIBF certified professional CSP operators",
+    about_sec1_l3: "GPS-verified and biometric tokenized transactions",
+    about_sec2_title: "⚡ Real-Time Digital Slips",
+    about_sec2_p: "Fill deposit, withdrawal, account opening, or NEFT/RTGS details from your phone before visiting the outlet.",
+    about_sec2_l1: "Generate standard bank-compliant slips with instant QR/token",
+    about_sec2_l2: "Skip counter waiting times and manual form filling errors",
+    about_sec2_l3: "Automated denomination breakdown and total calculations",
+    about_sec3_title: "🛡️ Zero Overcharging & Consumer Protection",
+    about_sec3_p: "Customer security is paramount under RBI Consumer Protection norms:",
+    about_sec3_l1: "Zero unauthorized service charges — strictly official bank fees",
+    about_sec3_l2: "Instant SMS alerts and printed thermal receipts for every transaction",
+    about_sec3_l3: "Live cash tracking preventing trips to empty counters",
+    th_center: "CSP Center",
+    th_loc: "Location",
+    th_op: "Operator",
+    th_cash: "Cash Service",
+    th_status: "Status",
+    th_act: "Action",
+    sup_direct: "📞 Direct Assistance",
+    sup_phone: "Helpline & WhatsApp Support",
+    sup_email: "Email Support",
+    sup_office: "Corporate Office",
+    sup_griev: "🛡️ Grievance Redressal & Ombudsman",
+    sup_griev_p: "All customer interactions are protected under RBI Master Directions:",
+    sup_l1: "Always demand an official printed thermal receipt and SMS.",
+    sup_l2: "Report any unauthorized commission demands immediately.",
+    btn_lodge: "Lodge a Grievance"
+  },
+  hi: {
+    welcome_title: "भारतीय स्टेट बैंक (SBI) इको कियोस्क में आपका स्वागत है",
+    welcome_sub: "अपनी बैंकिंग सेवाओं के लिए नीचे दिए गए विकल्पों में से चुनें।",
+    my_profile: "👤 मेरी प्रोफ़ाइल",
+    csp_login: "सीएसपी लॉगिन",
+    card_find_title: "नज़दीकी सीएसपी खोजें",
+    card_find_desc: "अपना स्थान खोजें और नज़दीकी कियोस्क की तुलना करें",
+    card_services_title: "बैंकिंग सेवाएँ",
+    card_services_desc: "सभी 44+ आधिकारिक एसबीआई व आधार बैंकिंग सेवाएँ देखें",
+    card_about_title: "इको कियोस्क के बारे में",
+    card_about_desc: "एसबीआई के साथ 17+ वर्षों की साझेदारी व सुरक्षा के बारे में जानें",
+    card_dir_title: "सीएसपी सूची",
+    card_dir_desc: "सभी पंजीकृत ग्राहक सेवा केंद्रों (CSP) की पूरी सूची देखें",
+    card_support_title: "सहायता व संपर्क",
+    card_support_desc: "24x7 हेल्पलाइन, व्हाट्सएप, शिकायत निवारण और सहायता",
+    back_menu: "मुख्य मेनू पर वापस जाएँ",
+    find_title: "नज़दीकी एसबीआई सीएसपी खोजें",
+    find_desc: "जीपीएस के माध्यम से आपके सबसे नज़दीकी सक्रिय कियोस्क ढूँढे जा रहे हैं।",
+    detecting_loc: "आपके स्थान का पता लगाया जा रहा है...",
+    redetect_loc: "पुनः स्थान खोजें",
+    comparing_csp: "नज़दीकी ग्राहक सेवा केंद्रों की तुलना की जा रही है...",
+    cash_service: "नकद सेवा",
+    available: "उपलब्ध",
+    limited: "सीमित",
+    select_slip: "चुनें और पर्ची भरें",
+    directions: "रास्ता देखें",
+    away: "आपसे दूरी पर",
+    all_svcs: "सभी सेवाएँ",
+    core_banking: "मुख्य बैंकिंग व नकद",
+    money_transfer: "पैसे भेजें (मनी ट्रांसफर)",
+    account_kyc: "खाता खोलना व केवाईसी",
+    govt_schemes: "सरकारी योजनाएँ व ऋण",
+    bills_cards: "बिल भुगतान व कार्ड",
+    about_heading: "इको एसबीआई कियोस्क के बारे में",
+    about_sub: "शाखा-स्तरीय विश्वसनीयता के साथ ग्रामीण व शहरी क्षेत्रों में बैंकिंग।",
+    about_sec1_title: "🏛️ शीर्ष रैंक वाला एसबीआई बिजनेस कॉरेस्पोंडेंट",
+    about_sec1_p: "इको भारतीय स्टेट बैंक का आधिकारिक राष्ट्रीय बीसी है, जो आरबीआई के सख्त नियमों का पालन करता है।",
+    about_sec1_l1: "एसबीआई सीबीएस व एनपीसीआई एईपीएस के साथ सीधा जुड़ाव",
+    about_sec1_l2: "आईआईबीएफ (IIBF) प्रमाणित पेशेवर संचालक",
+    about_sec1_l3: "जीपीएस-प्रमाणित और बायोमेट्रिक सुरक्षित लेनदेन",
+    about_sec2_title: "⚡ रीयल-टाइम डिजिटल पर्ची",
+    about_sec2_p: "शाखा या कियोस्क जाने से पहले अपने फोन से जमा, निकासी या खाते की पर्ची भरें।",
+    about_sec2_l1: "क्यूआर कोड के साथ त्वरित डिजिटल रसीद",
+    about_sec2_l2: "कतार में खड़े होने और फॉर्म भरने की गलती से मुक्ति",
+    about_sec2_l3: "नोटों की गिनती व कुल राशि की स्वचालित गणना",
+    about_sec3_title: "🛡️ शून्य अतिरिक्त शुल्क व उपभोक्ता संरक्षण",
+    about_sec3_p: "आरबीआई उपभोक्ता संरक्षण के तहत आपकी सुरक्षा सुनिश्चित है:",
+    about_sec3_l1: "शून्य अनधिकृत शुल्क - केवल आधिकारिक बैंक दरें",
+    about_sec3_l2: "हर लेनदेन के लिए तुरंत एसएमएस और मुद्रित थर्मल रसीद",
+    about_sec3_l3: "कियोस्क पर जाने से पहले नकद सेवा की जानकारी",
+    th_center: "सीएसपी केंद्र",
+    th_loc: "स्थान व पता",
+    th_op: "संचालक",
+    th_cash: "नकद सेवा",
+    th_status: "स्थिति",
+    th_act: "कार्रवाई",
+    sup_direct: "📞 सीधी सहायता",
+    sup_phone: "हेल्पलाइन व व्हाट्सएप सहायता",
+    sup_email: "ईमेल सहायता",
+    sup_office: "मुख्य कार्यालय",
+    sup_griev: "🛡️ शिकायत निवारण व लोकपाल",
+    sup_griev_p: "सभी ग्राहक अधिकार आरबीआई के मास्टर निर्देशों द्वारा सुरक्षित हैं:",
+    sup_l1: "हमेशा मुद्रित पर्ची और एसएमएस की मांग करें।",
+    sup_l2: "किसी भी अनुचित शुल्क की तत्काल रिपोर्ट करें।",
+    btn_lodge: "शिकायत दर्ज करें"
+  },
+  bn: {
+    welcome_title: "এসবিআই ইকো কিয়স্কে আপনাকে স্বাগতম",
+    welcome_sub: "আপনার ব্যাঙ্কিং পরিষেবা শুরু করতে নিচের যেকোনো একটি বিকল্প বেছে নিন।",
+    my_profile: "👤 আমার প্রোফাইল",
+    csp_login: "সিএসপি লগইন",
+    card_find_title: "নিকটস্থ সিএসপি খুঁজুন",
+    card_find_desc: "আপনার অবস্থান খুঁজুন এবং নিকটতম কিয়স্কগুলি দেখুন",
+    card_services_title: "পরিষেবাসমূহ",
+    card_services_desc: "সমস্ত ৪৪+ অফিসিয়াল ব্যাঙ্কিং এবং আর্থিক পরিষেবা দেখুন",
+    card_about_title: "ইকো সম্পর্কে",
+    card_about_desc: "এসবিআই-এর সাথে ১৭+ বছরের বিশ্বস্ত অংশীদারিত্ব সম্পর্কে জানুন",
+    card_dir_title: "সিএসপি ডিরেক্টরি",
+    card_dir_desc: "সমস্ত নিবন্ধিত সিএসপি কেন্দ্রের সম্পূর্ণ তালিকা দেখুন",
+    card_support_title: "সহায়তা ও যোগাযোগ",
+    card_support_desc: "২৪x৭ হেল্পলাইন, হোয়াটসঅ্যাপ এবং অভিযোগ প্রতিকার",
+    back_menu: "মূল মেনুতে ফিরে যান",
+    find_title: "নিকটস্থ এসবিআই সিএসপি খুঁজুন",
+    find_desc: "লাইভ জিপিএস অবস্থানের সাহায্যে নিকটতম কিয়স্কগুলি দেখাচ্ছে।",
+    detecting_loc: "আপনার অবস্থান শনাক্ত করা হচ্ছে...",
+    redetect_loc: "পুনরায় অবস্থান খুঁজুন",
+    comparing_csp: "নিকটতম সিএসপি কেন্দ্রগুলি তুলনা করা হচ্ছে...",
+    cash_service: "নগদ পরিষেবা",
+    available: "উপলব্ধ",
+    limited: "সীমিত",
+    select_slip: "নির্বাচন ও স্লিপ তৈরি করুন",
+    directions: "মানচিত্র দেখুন",
+    away: "আপনার থেকে দূরে",
+    all_svcs: "সমস্ত পরিষেবা",
+    core_banking: "কোর ব্যাঙ্কিং ও নগদ",
+    money_transfer: "মানি ট্রান্সফার",
+    account_kyc: "অ্যাকাউন্ট ও কেওয়াইসি",
+    govt_schemes: "সরকারি প্রকল্প ও ঋণ",
+    bills_cards: "বিল ও কার্ড",
+    about_heading: "ইকো এসবিআই কিয়স্ক সম্পর্কে",
+    about_sub: "শাখা-স্তরের নির্ভরযোগ্যতার সাথে প্রতিটি প্রান্তে ব্যাংকিং।",
+    about_sec1_title: "🏛️ শীর্ষস্থানীয় এসবিআই বিজনেস করেসপনডেন্ট",
+    about_sec1_p: "ইকো ভারতীয় স্টেট ব্যাংকের একটি প্রত্যয়িত জাতীয় অংশীদার।",
+    about_sec1_l1: "এসবিআই সিবিএস এবং এইপিএস এর সাথে সরাসরি সংযোগ",
+    about_sec1_l2: "আইআইবিএফ প্রত্যয়িত পেশাদার অপারেটর",
+    about_sec1_l3: "জিপিএস এবং বায়োমেট্রিক সুরক্ষিত লেনদেন",
+    about_sec2_title: "⚡ রিয়েল-টাইম ডিজিটাল স্লিপ",
+    about_sec2_p: "কিয়স্কে যাওয়ার আগে আপনার মোবাইল থেকে ফর্ম পূরণ করুন।",
+    about_sec2_l1: "তাত্ক্ষণিক কিউআর কোড সহ ডিজিটাল স্লিপ",
+    about_sec2_l2: "লাইনে অপেক্ষা এবং ভুল ফর্ম পূরণের ঝামেলা নেই",
+    about_sec2_l3: "টাকার নোট এবং পরিমাণের সঠিক গণনা",
+    about_sec3_title: "🛡️ কোনো অতিরিক্ত ফি নেই ও সুরক্ষা",
+    about_sec3_p: "আরবিআই সুরক্ষা নীতিমালার অধীনে আপনার প্রতিটি লেনদেন সুরক্ষিত:",
+    about_sec3_l1: "কোনো অতিরিক্ত চার্জ নেই - কেবল অফিসিয়াল ফি",
+    about_sec3_l2: "প্রতিটি লেনদেনের জন্য তাত্ক্ষণিক এসএমএস এবং মুদ্রিত রসিদ",
+    about_sec3_l3: "যাওয়ার আগেই নগদ পরিষেবার স্থিতি যাচাই",
+    th_center: "সিএসপি কেন্দ্র",
+    th_loc: "অবস্থান",
+    th_op: "অপারেটর",
+    th_cash: "নগদ পরিষেবা",
+    th_status: "অবস্থা",
+    th_act: "পদক্ষেপ",
+    sup_direct: "📞 সরাসরি সহায়তা",
+    sup_phone: "হেল্পলাইন এবং হোয়াটসঅ্যাপ",
+    sup_email: "ইমেল সহায়তা",
+    sup_office: "প্রধান কার্যালয়",
+    sup_griev: "🛡️ অভিযোগ প্রতিকার",
+    sup_griev_p: "আরবিআই নির্দেশিকা অনুসারে গ্রাহকের সমস্ত লেনদেন সুরক্ষিত:",
+    sup_l1: "সর্বদা মুদ্রিত রসিদ এবং এসএমএস সংগ্রহ করুন।",
+    sup_l2: "অননুমোদিত ফি চাওয়া হলে অবিলম্বে রিপোর্ট করুন।",
+    btn_lodge: "অভিযোগ দায়ের করুন"
+  },
+  mr: {
+    welcome_title: "SBI इको क्योस्क मध्ये आपले स्वागत आहे",
+    welcome_sub: "बँकिंग सेवांसाठी खालीलपैकी एक पर्याय निवडा.",
+    my_profile: "👤 माझी प्रोफाइल",
+    csp_login: "सीएसपी लॉगिन",
+    card_find_title: "जवळचे CSP शोधा",
+    card_find_desc: "आपले लोकेशन शोधा आणि जवळची ग्राहक सेवा केंद्र तपासा",
+    card_services_title: "सर्व सेवा",
+    card_services_desc: "सर्व ४४+ अधिकृत बँकिंग व आर्थिक सेवा पहा",
+    card_about_title: "इको बद्दल",
+    card_about_desc: "SBI सोबत १७+ वर्षांची विश्वासार्ह भागीदारी व सुरक्षितता",
+    card_dir_title: "CSP यादी",
+    card_dir_desc: "सर्व नोंदणीकृत CSP केंद्रांची संपूर्ण यादी",
+    card_support_title: "मदत व संपर्क",
+    card_support_desc: "२४x७ हेल्पलाइन, व्हॉट्सॲप आणि तक्रार निवारण",
+    back_menu: "मुख्य मेनूवर परत जा",
+    find_title: "जवळचे SBI CSP केंद्र शोधा",
+    find_desc: "GPS द्वारे सर्वात जवळची CSP केंद्र शोधली जात आहेत.",
+    detecting_loc: "आपले लोकेशन शोधत आहे...",
+    redetect_loc: "पुन्हा लोकेशन शोधा",
+    comparing_csp: "जवळच्या केंद्रांची माहिती तपासत आहे...",
+    cash_service: "रोख सेवा",
+    available: "उपलब्ध",
+    limited: "मर्यादित",
+    select_slip: "निवडा आणि पावती भरा",
+    directions: "दिशा व मार्ग",
+    away: "तुमच्यापासून अंतरावर",
+    all_svcs: "सर्व सेवा",
+    core_banking: "मुख्य बँकिंग व रोख",
+    money_transfer: "पैसे पाठवा",
+    account_kyc: "खाते व केवायसी",
+    govt_schemes: "सरकारी योजना व कर्ज",
+    bills_cards: "बिल व कार्ड",
+    about_heading: "इको एसबीआय क्योस्क बद्दल",
+    about_sub: "बँक शाखेसारखी अचूकता आणि गावागावात पोहोच.",
+    about_sec1_title: "🏛️ आघाडीचे एसबीआय बिझनेस करस्पॉन्डंट",
+    about_sec1_p: "इको हे स्टेट बँक ऑफ इंडियाचे अधिकृत राष्ट्रीय भागीदार आहे.",
+    about_sec1_l1: "एसबीआय सीबीएस आणि एनपीसीआय सोबत थेट जोडणी",
+    about_sec1_l2: "IIBF प्रमाणित व्यावसायिक ऑपरेटर",
+    about_sec1_l3: "जीपीएस आणि बायोमेट्रिक सुरक्षित व्यवहार",
+    about_sec2_title: "⚡ त्वरित डिजिटल पावती",
+    about_sec2_p: "क्योस्कवर जाण्यापूर्वी आपल्या फोनवरून पैसे जमा किंवा काढण्याची पावती भरा.",
+    about_sec2_l1: "क्यूआर कोडसह त्वरित डिजिटल पावती",
+    about_sec2_l2: "रांगेत थांबणे आणि फॉर्म भरण्याच्या चुका टाळा",
+    about_sec2_l3: "चलनी नोटा आणि एकूण रकमेची अचूक मोजणी",
+    about_sec3_title: "🛡️ शून्य अतिरिक्त शुल्क व ग्राहक सुरक्षा",
+    about_sec3_p: "आरबीआय नियमांनुसार आपली सुरक्षा पूर्णपणे निश्चित आहे:",
+    about_sec3_l1: "कोणतेही अतिरिक्त शुल्क नाही - केवळ अधिकृत दर",
+    about_sec3_l2: "प्रत्येक व्यवहारासाठी त्वरित एसएमएस आणि मुद्रित पावती",
+    about_sec3_l3: "जाण्यापूर्वीच रोख रकमेची उपलब्धता माहिती",
+    th_center: "सीएसपी केंद्र",
+    th_loc: "पत्ता व ठिकाण",
+    th_op: "ऑपरेटर",
+    th_cash: "रोख सेवा",
+    th_status: "स्थिती",
+    th_act: "कृती",
+    sup_direct: "📞 थेट मदत",
+    sup_phone: "हेल्पलाइन व व्हॉट्सॲप",
+    sup_email: "ईमेल मदत",
+    sup_office: "मुख्य कार्यालय",
+    sup_griev: "🛡️ तक्रार निवारण",
+    sup_griev_p: "सर्व व्यवहार आरबीआयच्या नियमांनुसार सुरक्षित आहेत:",
+    sup_l1: "प्रत्येक व्यवहाराची मुद्रित पावती व एसएमएस घ्या.",
+    sup_l2: "अतिरिक्त शुल्काची तात्काळ तक्रार नोंदवा.",
+    btn_lodge: "तक्रार नोंदवा"
+  },
+  te: {
+    welcome_title: "SBI ఎకో కియోస్క్‌కి స్వాగతం",
+    welcome_sub: "బ్యాంకింగ్ సేవల కోసం క్రింది ఎంపికలలో ఒకదాన్ని ఎంచుకోండి.",
+    my_profile: "👤 నా ప్రొఫైల్",
+    csp_login: "CSP లాగిన్",
+    card_find_title: "సమీప CSPని కనుగొనండి",
+    card_find_desc: "మీ లొకేషన్ ఆధారంగా సమీపంలోని కియోస్క్‌లను చూడండి",
+    card_services_title: "బ్యాంకింగ్ సేవలు",
+    card_services_desc: "అన్ని 44+ అధికారిక బ్యాంకింగ్ సేవలను అన్వేషించండి",
+    card_about_title: "ఎకో గురించి",
+    card_about_desc: "SBIతో 17+ సంవత్సరాల నమ్మకమైన భాగస్వామ్యం",
+    card_dir_title: "CSP డైరెక్టరీ",
+    card_dir_desc: "నమోదైన అన్ని CSP కేంద్రాల పూర్తి జాబితా",
+    card_support_title: "మద్దతు & సంప్రదించండి",
+    card_support_desc: "24x7 హెల్ప్‌లైన్, వాట్సాప్ మరియు ఫిర్యాదుల పరిష్కారం",
+    back_menu: "ప్రధాన మెనూకి తిరిగి వెళ్ళండి",
+    find_title: "సమీప SBI CSPని కనుగొనండి",
+    find_desc: "GPS ఆధారంగా దగ్గరగా ఉన్న అవుట్‌లెట్‌లు సరిపోల్చబడుతున్నాయి.",
+    detecting_loc: "లొకేషన్ గుర్తించబడుతోంది...",
+    redetect_loc: "మళ్లీ లొకేషన్ చూడండి",
+    comparing_csp: "సమీప కేంద్రాలను సరిపోలుస్తోంది...",
+    cash_service: "నగదు సేవ",
+    available: "అందుబాటులో ఉంది",
+    limited: "పరిమితం",
+    select_slip: "ఎంచుకోండి & స్లిప్ నింపండి",
+    directions: "రూట్ మ్యాప్",
+    away: "మీ నుండి దూరంలో",
+    all_svcs: "అన్ని సేవలు",
+    core_banking: "కోర్ బ్యాంకింగ్ & నగదు",
+    money_transfer: "మనీ ట్రాన్స్‌ఫర్",
+    account_kyc: "ఖాతా & KYC",
+    govt_schemes: "ప్రభుత్వ పథకాలు & రుణాలు",
+    bills_cards: "బిల్లులు & కార్డులు",
+    about_heading: "ఎకో ఎస్‌బీఐ కియోస్క్ గురించి",
+    about_sub: "గ్రామీణ ప్రాంతాలకు బ్యాంక్ స్థాయి భద్రతతో సేవలు.",
+    about_sec1_title: "🏛️ అగ్రగామి ఎస్‌బీఐ బిజినెస్ కరస్పాండెంట్",
+    about_sec1_p: "ఎకో స్టేట్ బ్యాంక్ ఆఫ్ ఇండియా అధికారిక భాగస్వామి.",
+    about_sec1_l1: "ఎస్‌బీఐ సీబీఎస్ మరియు ఎన్‌పీసీఐతో ప్రత్యక్ష అనుసంధానం",
+    about_sec1_l2: "IIBF సర్టిఫైడ్ ఆపరేటర్లు",
+    about_sec1_l3: "జీపీఎస్ మరియు బయోమెట్రిక్ రక్షిత లావాదేవీలు",
+    about_sec2_title: "⚡ డిజిటల్ స్లిప్పులు",
+    about_sec2_p: "కియోస్క్‌కు వెళ్లే ముందే మీ ఫోన్ నుండి డిపాజిట్ స్లిప్ నింపండి.",
+    about_sec2_l1: "క్యూఆర్ కోడ్‌తో తక్షణ డిజిటల్ స్లిప్",
+    about_sec2_l2: "కౌంటర్ వద్ద వేచి ఉండే సమయం ఆదా",
+    about_sec2_l3: "కరెన్సీ నోట్ల స్వయంచాలక లెక్కింపు",
+    about_sec3_title: "🛡️ సున్నా అదనపు రుసుము & భద్రత",
+    about_sec3_p: "ఆర్‌బీఐ నిబంధనల ప్రకారం పూర్తి వినియోగదారు రక్షణ:",
+    about_sec3_l1: "అదనపు రుసుము చెల్లించాల్సిన పనిలేదు",
+    about_sec3_l2: "ప్రతి లావాదేవీకి ఎస్ఎంఎస్ మరియు ప్రింటెడ్ రసీదు",
+    about_sec3_l3: "ముందే నగదు లభ్యత తెలుసుకునే సదుపాయం",
+    th_center: "సీఎస్‌పీ కేంద్రం",
+    th_loc: "చిరునామా",
+    th_op: "ఆపరేటర్",
+    th_cash: "నగదు సేవ",
+    th_status: "స్థితి",
+    th_act: "చర్య",
+    sup_direct: "📞 ప్రత్యక్ష సహాయం",
+    sup_phone: "హెల్ప్‌లైన్ మరియు వాట్సాప్",
+    sup_email: "ఈమెయిల్ మద్దతు",
+    sup_office: "కార్పొరేట్ కార్యాలయం",
+    sup_griev: "🛡️ ఫిర్యాదుల పరిష్కారం",
+    sup_griev_p: "వినియోగదారుల హక్కులు ఆర్‌బీఐ ద్వారా రక్షించబడ్డాయి:",
+    sup_l1: "ఎల్లప్పుడూ అధికారిక రసీదు మరియు ఎస్ఎంఎస్ పొందండి.",
+    sup_l2: "అనధికారిక రుసుములను వెంటనే నివేదించండి.",
+    btn_lodge: "ఫిర్యాదు నమోదు చేయండి"
+  },
+  ta: {
+    welcome_title: "எஸ்பிஐ ஈகோ கியோஸ்க்கிற்கு வரவேற்கிறோம்",
+    welcome_sub: "உங்கள் வங்கிச் சேவைகளைத் தொடங்க கீழே உள்ள விருப்பத்தைத் தேர்ந்தெடுக்கவும்.",
+    my_profile: "👤 எனது சுயவிவரம்",
+    csp_login: "CSP உள்நுழைவு",
+    card_find_title: "அருகிலுள்ள CSP-ஐக் கண்டறியவும்",
+    card_find_desc: "உங்கள் இருப்பிடத்தைக் கண்டறிந்து அருகிலுள்ள கியோஸ்க்குகளைப் பார்க்கவும்",
+    card_services_title: "சேவைகள்",
+    card_services_desc: "அனைத்து 44+ அதிகாரப்பூர்வ வங்கி மற்றும் நிதிச் சேவைகள்",
+    card_about_title: "ஈகோ பற்றி",
+    card_about_desc: "எஸ்பிஐயுடன் 17+ ஆண்டுகால நம்பகமான கூட்டாண்மை",
+    card_dir_title: "CSP பட்டியல்",
+    card_dir_desc: "பதிவுசெய்யப்பட்ட அனைத்து CSP மையங்களின் பட்டியல்",
+    card_support_title: "ஆதரவு & தொடர்பு",
+    card_support_desc: "24x7 உதவி எண், வாட்ஸ்அப் மற்றும் குறைதீர்ப்பு",
+    back_menu: "முதன்மை மெனுவுக்குத் திரும்பு",
+    find_title: "அருகிலுள்ள எஸ்பிஐ CSP மையத்தைக் கண்டறியவும்",
+    find_desc: "லைவ் ஜிபிஎஸ் மூலம் அருகிலுள்ள சேவை மையங்கள் ஒப்பிடப்படுகின்றன.",
+    detecting_loc: "இருப்பிடம் கண்டறியப்படுகிறது...",
+    redetect_loc: "மீண்டும் இருப்பிடத்தைக் கண்டறி",
+    comparing_csp: "அருகிலுள்ள மையங்களை ஒப்பிடுகிறது...",
+    cash_service: "பண சேவை",
+    available: "கிடைக்கிறது",
+    limited: "வரையறுக்கப்பட்ட",
+    select_slip: "தேர்ந்தெடுத்து சீட்டு நிரப்பவும்",
+    directions: "வழித்தடம்",
+    away: "தொலைவில்",
+    all_svcs: "அனைத்து சேவைகள்",
+    core_banking: "வங்கி & பணம்",
+    money_transfer: "பணப் பரிமாற்றம்",
+    account_kyc: "கணக்கு & KYC",
+    govt_schemes: "அரசுத் திட்டங்கள் & கடன்கள்",
+    bills_cards: "கட்டணங்கள் & கார்டுகள்",
+    about_heading: "ஈகோ எஸ்பிஐ கியோஸ்க் பற்றி",
+    about_sub: "வங்கி கிளை அளவிலான நம்பகத்தன்மையுடன் கிராமப்புற வங்கிச் சேவை.",
+    about_sec1_title: "🏛️ முன்னணி எஸ்பிஐ பிசினஸ் கரஸ்பாண்டன்ட்",
+    about_sec1_p: "ஈகோ ஸ்டேட் பேங்க் ஆஃப் இந்தியாவின் சான்றளிக்கப்பட்ட தேசிய கூட்டாளி.",
+    about_sec1_l1: "எஸ்பிஐ மற்றும் NPCI உடன் நேரடி இணைப்பு",
+    about_sec1_l2: "IIBF சான்றிதழ் பெற்ற வல்லுநர்கள்",
+    about_sec1_l3: "ஜிபிஎஸ் மற்றும் பயோமெட்ரிக் பாதுகாப்பான பரிவர்த்தனைகள்",
+    about_sec2_title: "⚡ நேரடி டிஜிட்டல் ரசீது",
+    about_sec2_p: "கியோஸ்க்கிற்குச் செல்வதற்கு முன் உங்கள் மொபைலில் படிவத்தை நிரப்பவும்.",
+    about_sec2_l1: "QR குறியீட்டுடன் உடனடி டிஜிட்டல் சீட்டு",
+    about_sec2_l2: "வரிசையில் காத்திருக்கும் நேரத்தை மிச்சப்படுத்துங்கள்",
+    about_sec2_l3: "ரூபாய் நோட்டுகளின் தானியங்கி கணக்கீடு",
+    about_sec3_title: "🛡️ கூடுதல் கட்டணமில்லை மற்றும் பாதுகாப்பு",
+    about_sec3_p: "ரிசர்வ் வங்கி விதிகளின்படி நுகர்வோர் பாதுகாப்பு உறுதி செய்யப்பட்டுள்ளது:",
+    about_sec3_l1: "அங்கீகரிக்கப்படாத கட்டணங்கள் எதுவும் இல்லை",
+    about_sec3_l2: "ஒவ்வொரு பரிவர்த்தனைக்கும் உடனடி எஸ்எம்எஸ் மற்றும் ரசீது",
+    about_sec3_l3: "செல்வதற்கு முன்பே பணக் கிடைக்கும் நிலையை அறியலாம்",
+    th_center: "சிஎஸ்பி மையம்",
+    th_loc: "இருப்பிடம்",
+    th_op: "இயக்குநர்",
+    th_cash: "பண சேவை",
+    th_status: "நிலை",
+    th_act: "செயல்பாடு",
+    sup_direct: "📞 நேரடி உதவி",
+    sup_phone: "உதவி எண் & வாட்ஸ்அப்",
+    sup_email: "மின்னஞ்சல் உதவி",
+    sup_office: "தலைமை அலுவலகம்",
+    sup_griev: "🛡️ குறைதீர்ப்பு",
+    sup_griev_p: "அனைத்து வாடிக்கையாளர் உரிமைகளும் ரிசர்வ் வங்கியால் பாதுகாக்கப்படுகின்றன:",
+    sup_l1: "எப்போதும் அச்சிடப்பட்ட ரசீது மற்றும் எஸ்எம்எஸ் பெறவும்.",
+    sup_l2: "கூடுதல் கட்டணம் கோரப்பட்டால் உடனடியாகப் புகாரளிக்கவும்.",
+    btn_lodge: "புகார் பதிவு செய்க"
+  },
+  gu: {
+    welcome_title: "SBI ઇકો કિઓસ્કમાં આપનું સ્વાગત છે",
+    welcome_sub: "તમારી બેંકિંગ સેવાઓ માટે નીચેનામાંથી વિકલ્પ પસંદ કરો.",
+    my_profile: "👤 મારી પ્રોફાઇલ",
+    csp_login: "CSP લૉગિન",
+    card_find_title: "નજીકનું CSP શોધો",
+    card_find_desc: "તમારું સ્થાન શોધો અને નજીકના કેન્દ્રો જુઓ",
+    card_services_title: "બેંકિંગ સેવાઓ",
+    card_services_desc: "તમામ 44+ સત્તાવાર બેંકિંગ સેવાઓ જુઓ",
+    card_about_title: "ઇકો વિશે",
+    card_about_desc: "SBI સાથે 17+ વર્ષની વિશ્વસનીય ભાગીદારી",
+    card_dir_title: "CSP ડિરેક્ટરી",
+    card_dir_desc: "નોંધાયેલા તમામ ગ્રાહક સેવા કેન્દ્રોની સંપૂર્ણ યાદી",
+    card_support_title: "સહાય અને સંપર્ક",
+    card_support_desc: "24x7 હેલ્પલાઇન, વોટ્સએપ અને ફરિયાદ નિવારણ",
+    back_menu: "મેનુ પર પાછા જાઓ",
+    find_title: "નજીકનું SBI CSP શોધો",
+    find_desc: "જીપીએસ દ્વારા નજીકના કેન્દ્રો સરખાવવામાં આવી રહ્યા છે.",
+    detecting_loc: "સ્થાન શોધાઈ રહ્યું છે...",
+    redetect_loc: "ફરીથી સ્થાન શોધો",
+    comparing_csp: "નજીકના કેન્દ્રોની સરખામણી...",
+    cash_service: "રોકડ સેવા",
+    available: "ઉપલબ્ધ",
+    limited: "મર્યાદિત",
+    select_slip: "પસંદ કરો અને સ્લિપ ભરો",
+    directions: "દિશા અને નકશો",
+    away: "તમારાથી દૂર",
+    all_svcs: "બધી સેવાઓ",
+    core_banking: "મુખ્ય બેંકિંગ અને રોકડ",
+    money_transfer: "મની ટ્રાન્સફર",
+    account_kyc: "ખાતું અને KYC",
+    govt_schemes: "સરકારી યોજનાઓ અને લોન",
+    bills_cards: "બિલ અને કાર્ડ",
+    about_heading: "ઇકો એસબીઆઇ કિઓસ્ક વિશે",
+    about_sub: "શાખા સ્તરની સુરક્ષા સાથે દરેક છેવાડે બેંકિંગ.",
+    about_sec1_title: "🏛️ અગ્રણી એસબીઆઈ બિઝનેસ કોરોસ્પોન્ડન્ટ",
+    about_sec1_p: "ઇકો સ્ટેટ બેંક ઓફ ઇન્ડિયાનું સત્તાવાર રાષ્ટ્રીય ભાગીદાર છે.",
+    about_sec1_l1: "એસબીઆઇ સીબીએસ અને એનપીસીઆઈ સાથે સીધું જોડાણ",
+    about_sec1_l2: "IIBF પ્રમાણિત વ્યાવસાયિક ઓપરેટરો",
+    about_sec1_l3: "જીપીએસ અને બાયોમેટ્રિક સુરક્ષિત વ્યવહારો",
+    about_sec2_title: "⚡ રિયલ-ટાઇમ ડિજિટલ સ્લિપ",
+    about_sec2_p: "કિઓસ્ક પર જતા પહેલા ફોન પરથી ફોર્મ ભરો.",
+    about_sec2_l1: "QR કોડ સાથે તાત્કાલિક ડિજિટલ સ્લિપ",
+    about_sec2_l2: "લાઇનમાં ઊભા રહેવાથી અને ભૂલોથી મુક્તિ",
+    about_sec2_l3: "ચલણી નોટોની સચોટ ગણતરી",
+    about_sec3_title: "🛡️ કોઈ વધારાનો ચાર્જ નહીં અને સુરક્ષા",
+    about_sec3_p: "આરબીઆઈ ગ્રાહક સુરક્ષા નિયમો હેઠળ પૂર્ણ સુરક્ષા:",
+    about_sec3_l1: "કોઈ વધારાનો ચાર્જ નહીં - માત્ર સત્તાવાર બેંક દરો",
+    about_sec3_l2: "દરેક વ્યવહાર માટે તાત્કાલિક એસએમએસ અને પ્રિન્ટેડ રસીદ",
+    about_sec3_l3: "પહેલાથી જ રોકડ સેવાની સ્થિતિ જાણી શકાય છે",
+    th_center: "સીએસપી કેન્દ્ર",
+    th_loc: "સ્થળ અને સરનામું",
+    th_op: "ઓપરેટર",
+    th_cash: "રોકડ સેવા",
+    th_status: "સ્થિતિ",
+    th_act: "પગલું",
+    sup_direct: "📞 સીધી સહાય",
+    sup_phone: "હેલ્પલાઇન અને વોટ્સએપ",
+    sup_email: "ઇમેઇલ સહાય",
+    sup_office: "મુખ્ય કચેરી",
+    sup_griev: "🛡️ ફરિયાદ નિવારણ",
+    sup_griev_p: "આરબીઆઈ દ્વારા તમામ ગ્રાહકોના હિત સુરક્ષિત છે:",
+    sup_l1: "હંમેશા પ્રિન્ટેડ રસીદ અને એસએમએસ મેળવો.",
+    sup_l2: "અનધિકૃત ફીની તાત્કાલિક જાણ કરો.",
+    btn_lodge: "ફરિયાદ નોંધાવો"
+  },
+  kn: {
+    welcome_title: "SBI ಇಕೋ ಕಿಯೋಸ್ಕ್‌ಗೆ ಸುಸ್ವಾಗತ",
+    welcome_sub: "ಬ್ಯಾಂಕಿಂಗ್ ಸೇವೆಗಳನ್ನು ಪ್ರಾರಂಭಿಸಲು ಕೆಳಗಿನ ಆಯ್ಕೆಯನ್ನು ಆರಿಸಿ.",
+    my_profile: "👤 ನನ್ನ ಪ್ರೊಫೈಲ್",
+    csp_login: "CSP ಲಾಗಿನ್",
+    card_find_title: "ಹತ್ತಿರದ CSP ಹುಡುಕಿ",
+    card_find_desc: "ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಪತ್ತೆಹಚ್ಚಿ ಹತ್ತಿರದ ಕಿಯೋಸ್ಕ್ ನೋಡಿ",
+    card_services_title: "ಸೇವೆಗಳು",
+    card_services_desc: "ಎಲ್ಲಾ 44+ ಅಧಿಕೃತ ಬ್ಯಾಂಕಿಂಗ್ ಮತ್ತು ಹಣಕಾಸು ಸೇವೆಗಳು",
+    card_about_title: "ಇಕೋ ಬಗ್ಗೆ",
+    card_about_desc: "SBI ನೊಂದಿಗೆ 17+ ವರ್ಷಗಳ ವಿಶ್ವಾಸಾರ್ಹ ಪಾಲುದಾರಿಕೆ",
+    card_dir_title: "CSP ಡೈರೆಕ್ಟರಿ",
+    card_dir_desc: "ನೋಂದಾಯಿತ ಎಲ್ಲಾ CSP ಕೇಂದ್ರಗಳ ಪಟ್ಟಿ",
+    card_support_title: "ಬೆಂಬಲ ಮತ್ತು ಸಂಪರ್ಕ",
+    card_support_desc: "24x7 ಸಹಾಯವಾಣಿ, ವಾಟ್ಸಾಪ್ ಮತ್ತು ಕುಂದುಕೊರತೆ ಪರಿಹಾರ",
+    back_menu: "ಮುಖ್ಯ ಮೆನುಗೆ ಹಿಂತಿರುಗಿ",
+    find_title: "ಹತ್ತಿರದ SBI CSP ಹುಡುಕಿ",
+    find_desc: "ಲೈವ್ ಜಿಪಿಎಸ್ ಮೂಲಕ ಹತ್ತಿರದ ಔಟ್‌ಲೆಟ್‌ಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.",
+    detecting_loc: "ಸ್ಥಳವನ್ನು ಪತ್ತೆಹಚ್ಚಲಾಗುತ್ತಿದೆ...",
+    redetect_loc: "ಮತ್ತೆ ಸ್ಥಳ ಹುಡುಕಿ",
+    comparing_csp: "ಕೇಂದ್ರಗಳನ್ನು ಹೋಲಿಸಲಾಗುತ್ತಿದೆ...",
+    cash_service: "ನಗದು ಸೇವೆ",
+    available: "ಲಭ್ಯವಿದೆ",
+    limited: "ಸೀಮಿತ",
+    select_slip: "ಆರಿಸಿ ಮತ್ತು ಸ್ಲಿಪ್ ಭರ್ತಿ ಮಾಡಿ",
+    directions: "ಮಾರ್ಗ ನಕ್ಷೆ",
+    away: "ನಿಮ್ಮಿಂದ ದೂರ",
+    all_svcs: "ಎಲ್ಲಾ ಸೇವೆಗಳು",
+    core_banking: "ಕೋರ್ ಬ್ಯಾಂಕಿಂಗ್ ಮತ್ತು ನಗದು",
+    money_transfer: "ಹಣ ವರ್ಗಾವಣೆ",
+    account_kyc: "ಖಾತೆ ಮತ್ತು ಕೆವೈಸಿ",
+    govt_schemes: "ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಮತ್ತು ಸಾಲ",
+    bills_cards: "ಬಿಲ್ಲುಗಳು ಮತ್ತು ಕಾರ್ಡ್‌ಗಳು",
+    about_heading: "ಇಕೋ ಎಸ್‌ಬಿಐ ಕಿಯೋಸ್ಕ್ ಬಗ್ಗೆ",
+    about_sub: "ಗ್ರಾಮೀಣ ಭಾಗಗಳಿಗೆ ಬ್ಯಾಂಕ್ ಮಟ್ಟದ ವಿಶ್ವಾಸಾರ್ಹತೆ.",
+    about_sec1_title: "🏛️ ಪ್ರಮುಖ ಎಸ್‌ಬಿಐ ಬಿಸಿನೆಸ್ ಕರೆಸ್ಪಾಂಡೆಂಟ್",
+    about_sec1_p: "ಇಕೋ ಸ್ಟೇಟ್ ಬ್ಯಾಂಕ್ ಆಫ್ ಇಂಡಿಯಾದ ಅಧಿಕೃತ ರಾಷ್ಟ್ರೀಯ ಪಾಲುದಾರ.",
+    about_sec1_l1: "ಎಸ್‌ಬಿಐ ಸಿಬಿಎಸ್ ಮತ್ತು ಎನ್‌ಪಿಸಿಐ ಜೊತೆ ನೇರ ಸಂಪರ್ಕ",
+    about_sec1_l2: "IIBF ಪ್ರಮಾಣೀಕೃತ ವೃತ್ತಿಪರ ಆಪರೇಟರ್‌ಗಳು",
+    about_sec1_l3: "ಜಿಪಿಎಸ್ ಮತ್ತು ಬಯೋಮೆಟ್ರಿಕ್ ಸುರಕ್ಷಿತ ವಹಿವಾಟುಗಳು",
+    about_sec2_title: "⚡ ನೈಜ ಸಮಯದ ಡಿಜಿಟಲ್ ಸ್ಲಿಪ್",
+    about_sec2_p: "ಕಿಯೋಸ್ಕ್‌ಗೆ ಹೋಗುವ ಮುನ್ನ ಮೊಬೈಲ್‌ನಿಂದ ಹಣ ಜಮೆ ಸ್ಲಿಪ್ ಭರ್ತಿ ಮಾಡಿ.",
+    about_sec2_l1: "ಕ್ಯೂಆರ್ ಕೋಡ್‌ನೊಂದಿಗೆ ತ್ವರಿತ ಡಿಜಿಟಲ್ ಸ್ಲಿಪ್",
+    about_sec2_l2: "ಸಾಲಿನಲ್ಲಿ ಕಾಯುವ ಸಮಯ ಉಳಿಸಿ",
+    about_sec2_l3: "ಕರೆನ್ಸಿ ನೋಟುಗಳ ಸ್ವಯಂಚಾಲಿತ ಲೆಕ್ಕಾಚಾರ",
+    about_sec3_title: "🛡️ ಹೆಚ್ಚುವರಿ ಶುಲ್ಕವಿಲ್ಲ ಮತ್ತು ಸಂಪೂರ್ಣ ಭದ್ರತೆ",
+    about_sec3_p: "ಆರ್‌ಬಿಐ ನಿಯಮಾವಳಿಗಳ ಅಡಿಯಲ್ಲಿ ಸಂಪೂರ್ಣ ಗ್ರಾಹಕ ರಕ್ಷಣೆ:",
+    about_sec3_l1: "ಯಾವುದೇ ಅನಧಿಕೃತ ಶುಲ್ಕವಿಲ್ಲ - ಕೇವಲ ಬ್ಯಾಂಕ್ ದರಗಳು",
+    about_sec3_l2: "ಪ್ರತಿ ವಹಿವಾಟಿಗೆ ತಕ್ಷಣ ಎಸ್‌ಎಂಎಸ್ ಮತ್ತು ಮುದ್ರಿತ ರಶೀದಿ",
+    about_sec3_l3: "ಹೋಗುವ ಮೊದಲೇ ನಗದು ಲಭ್ಯತೆಯ ಮಾಹಿತಿ",
+    th_center: "ಸಿಎಸ್‌ಪಿ ಕೇಂದ್ರ",
+    th_loc: "ವಿಳಾಸ",
+    th_op: "ಆಪರೇಟರ್",
+    th_cash: "ನಗದು ಸೇವೆ",
+    th_status: "ಸ್ಥಿತಿ",
+    th_act: "ಕ್ರಮ",
+    sup_direct: "📞 ನೇರ ನೆರವು",
+    sup_phone: "ಸಹಾಯವಾಣಿ ಮತ್ತು ವಾಟ್ಸಾಪ್",
+    sup_email: "ಇಮೇಲ್ ಬೆಂಬಲ",
+    sup_office: "ಕಾರ್ಪೊರೇಟ್ ಕಚೇರಿ",
+    sup_griev: "🛡️ ಕುಂದುಕೊರತೆ ಪರಿಹಾರ",
+    sup_griev_p: "ಗ್ರಾಹಕರ ಹಕ್ಕುಗಳನ್ನು ಆರ್‌ಬಿಐ ನಿಯಮಗಳು ರಕ್ಷಿಸುತ್ತವೆ:",
+    sup_l1: "ಯಾವಾಗಲೂ ಮುದ್ರಿತ ರಶೀದಿ ಮತ್ತು ಎಸ್‌ಎಂಎಸ್ ಪಡೆಯಿರಿ.",
+    sup_l2: "ಹೆಚ್ಚುವರಿ ಶುಲ್ಕ ಕೇಳಿದರೆ ತಕ್ಷಣ ದೂರು ನೀಡಿ.",
+    btn_lodge: "ದೂರು ದಾಖಲಿಸಿ"
+  },
+  ml: {
+    welcome_title: "എസ്.ബി.ഐ ഇക്കോ കിയോസ്കിലേക്ക് സ്വാഗതം",
+    welcome_sub: "ബാങ്കിംഗ് സേവനങ്ങൾക്കായി താഴെയുള്ള ഓപ്ഷനുകളിൽ ഒന്ന് തിരഞ്ഞെടുക്കുക.",
+    my_profile: "👤 എന്റെ പ്രൊഫൈൽ",
+    csp_login: "CSP ലോഗിൻ",
+    card_find_title: "അടുത്തുള്ള CSP കണ്ടെത്തുക",
+    card_find_desc: "നിങ്ങളുടെ ലൊക്കേഷൻ കണ്ടെത്തി അടുത്തുള്ള കിയോസ്കുകൾ കാണുക",
+    card_services_title: "സേവനങ്ങൾ",
+    card_services_desc: "44+ ഔദ്യോഗിക ബാങ്കിംഗ്, ധനകാര്യ സേവനങ്ങൾ",
+    card_about_title: "ഇക്കോയെക്കുറിച്ച്",
+    card_about_desc: "എസ്.ബി.ഐയുമായുള്ള 17+ വർഷത്തെ പങ്കാളിത്തം",
+    card_dir_title: "CSP ഡയറക്ടറി",
+    card_dir_desc: "രജിസ്റ്റർ ചെയ്ത എല്ലാ CSP കേന്ദ്രങ്ങളുടെയും പട്ടിക",
+    card_support_title: "സഹായവും ബന്ധപ്പെടലും",
+    card_support_desc: "24x7 ഹെൽപ്പ്‌ലൈൻ, വാട്ട്‌സ്ആപ്പ് സേവനങ്ങൾ",
+    back_menu: "പ്രധാന മെനുവിലേക്ക് മടങ്ങുക",
+    find_title: "അടുത്തുള്ള എസ്.ബി.ഐ CSP കണ്ടെത്തുക",
+    find_desc: "ജിപിഎസ് അടിസ്ഥാനത്തിൽ സമീപത്തുള്ള ഔട്ട്ലെറ്റുകൾ കണ്ടെത്തുന്നു.",
+    detecting_loc: "ലൊക്കേഷൻ കണ്ടെത്തുന്നു...",
+    redetect_loc: "വീണ്ടും ലൊക്കേഷൻ പരിശോധിക്കുക",
+    comparing_csp: "സമീപ കേന്ദ്രങ്ങൾ താരതമ്യം ചെയ്യുന്നു...",
+    cash_service: "ക്യാഷ് സർവീസ്",
+    available: "ലഭ്യമാണ്",
+    limited: "പരിമിതമാണ്",
+    select_slip: "തിരഞ്ഞെടുത്ത് സ്ലിപ്പ് പൂരിപ്പിക്കുക",
+    directions: "റൂട്ട് മാപ്പ്",
+    away: "ദൂരത്തിൽ",
+    all_svcs: "എല്ലാ സേവനങ്ങളും",
+    core_banking: "കോർ ബാങ്കിംഗ് & ക്യാഷ്",
+    money_transfer: "മണി ട്രാൻസ്ഫർ",
+    account_kyc: "അക്കൗണ്ട് & കെവൈസി",
+    govt_schemes: "സർക്കാർ പദ്ധതികൾ & വായ്പകൾ",
+    bills_cards: "ബില്ലുകൾ & കാർഡുകൾ",
+    about_heading: "ഇക്കോ എസ്.ബി.ഐ കിയോസ്കിനെക്കുറിച്ച്",
+    about_sub: "ബാങ്ക് ശാഖയുടെ കാര്യക്ഷമതയോടെ എല്ലാ പ്രദേശങ്ങളിലും ബാങ്കിംഗ്.",
+    about_sec1_title: "🏛️ മികച്ച എസ്.ബി.ഐ ബിസിനസ്സ് കറസ്പോണ്ടന്റ്",
+    about_sec1_p: "ഇക്കോ സ്റ്റേറ്റ് ബാങ്ക് ഓഫ് ഇന്ത്യയുടെ ഔദ്യോഗിക ദേശീയ പങ്കാളിയാണ്.",
+    about_sec1_l1: "എസ്.ബി.ഐ സി.ബി.എസും എൻ.പി.സി.ഐയുമായി നേരിട്ടുള്ള ബന്ധം",
+    about_sec1_l2: "IIBF സർട്ടിഫൈഡ് പ്രൊഫഷണൽ ഓപ്പറേറ്റർമാർ",
+    about_sec1_l3: "ജിപിഎസും ബയോമെട്രിക്കും ഉള്ള സുരക്ഷിത ഇടപാടുകൾ",
+    about_sec2_title: "⚡ തത്സമയ ഡിജിറ്റൽ സ്ലിപ്പ്",
+    about_sec2_p: "കിയോസ്കിൽ പോകുന്നതിനുമുമ്പ് ഫോണിൽ നിന്ന് സ്ലിപ്പ് പൂരിപ്പിക്കുക.",
+    about_sec2_l1: "ക്യുആർ കോഡുള്ള ഡിജിറ്റൽ സ്ലിപ്പ്",
+    about_sec2_l2: "ക്യൂവിൽ നിൽക്കുന്ന സമയം ലാഭിക്കാം",
+    about_sec2_l3: "കറൻസി നോട്ടുകളുടെ കൃത്യമായ കണക്കുകൂട്ടൽ",
+    about_sec3_title: "🛡️ അധിക ഫീസുകളില്ല & പൂർണ്ണ സുരക്ഷ",
+    about_sec3_p: "ആർ.ബി.ഐ നിയമപ്രകാരം ഉപഭോക്താക്കൾക്ക് പൂർണ്ണ സംരക്ഷണം:",
+    about_sec3_l1: "അധിക ചാർജുകളൊന്നുമില്ല - ബാങ്ക് നിരക്കുകൾ മാത്രം",
+    about_sec3_l2: "ഓരോ ഇടപാടിനും എസ്.എം.എസും പ്രിന്റഡ് രസീതും",
+    about_sec3_l3: "നേരത്തെ തന്നെ പണത്തിന്റെ ലഭ്യത അറിയാം",
+    th_center: "സി.എസ്.പി കേന്ദ്രം",
+    th_loc: "വിലാസം",
+    th_op: "ഓപ്പറേറ്റർ",
+    th_cash: "ക്യാഷ് സർവീസ്",
+    th_status: "നില",
+    th_act: "നടപടി",
+    sup_direct: "📞 നേരിട്ടുള്ള സഹായം",
+    sup_phone: "ഹെൽപ്പ്‌ലൈൻ & വാട്ട്‌സ്ആപ്പ്",
+    sup_email: "ഇമെയിൽ പിന്തുണ",
+    sup_office: "കോർപ്പറേറ്റ് ഓഫീസ്",
+    sup_griev: "🛡️ പരാതി പരിഹാരം",
+    sup_griev_p: "ഉപഭോക്തൃ അവകാശങ്ങൾ ആർ.ബി.ഐ സംരക്ഷിക്കുന്നു:",
+    sup_l1: "എപ്പോഴും പ്രിന്റ് ചെയ്ത രസീതും എസ്.എം.എസും വാങ്ങുക.",
+    sup_l2: "അനധികൃത ഫീസ് ആവശ്യപ്പെട്ടാൽ ഉടൻ പരാതിപ്പെടുക.",
+    btn_lodge: "പരാതി നൽകുക"
+  },
+  pa: {
+    welcome_title: "SBI ਈਕੋ ਕਿਓਸਕ ਵਿੱਚ ਜੀ ਆਇਆਂ ਨੂੰ",
+    welcome_sub: "ਬੈਂਕਿੰਗ ਸੇਵਾਵਾਂ ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਹੇਠਾਂ ਦਿੱਤੇ ਵਿਕਲਪਾਂ ਵਿੱਚੋਂ ਚੁਣੋ।",
+    my_profile: "👤 ਮੇਰੀ ਪ੍ਰੋਫਾਈਲ",
+    csp_login: "CSP ਲੌਗਇਨ",
+    card_find_title: "ਨੇੜਲਾ CSP ਲੱਭੋ",
+    card_find_desc: "ਆਪਣੀ ਲੋਕੇਸ਼ਨ ਰਾਹੀਂ ਨੇੜਲੇ ਕਿਓਸਕ ਵੇਖੋ",
+    card_services_title: "ਸੇਵਾਵਾਂ",
+    card_services_desc: "ਸਾਰੀਆਂ 44+ ਅਧਿਕਾਰਤ ਬੈਂਕਿੰਗ ਅਤੇ ਵਿੱਤੀ ਸੇਵਾਵਾਂ",
+    card_about_title: "ਈਕੋ ਬਾਰੇ",
+    card_about_desc: "SBI ਨਾਲ 17+ ਸਾਲਾਂ ਦੀ ਭਰੋਸੇਮੰਦ ਭਾਈਵਾਲੀ",
+    card_dir_title: "CSP ਸੂਚੀ",
+    card_dir_desc: "ਰਜਿਸਟਰਡ ਸਾਰੇ CSP ਕੇਂਦਰਾਂ ਦੀ ਸੂਚੀ",
+    card_support_title: "ਸਹਾਇਤਾ ਅਤੇ ਸੰਪਰਕ",
+    card_support_desc: "24x7 ਹੈਲਪਲਾਈਨ, ਵਟਸਐਪ ਅਤੇ ਸ਼ਿਕਾਇਤ ਨਿਵਾਰਨ",
+    back_menu: "ਮੁੱਖ ਮੀਨੂ 'ਤੇ ਵਾਪਸ ਜਾਓ",
+    find_title: "ਨੇੜਲਾ SBI CSP ਲੱਭੋ",
+    find_desc: "GPS ਰਾਹੀਂ ਸਭ ਤੋਂ ਨੇੜਲੇ ਕਿਓਸਕ ਲੱਭੇ ਜਾ ਰਹੇ ਹਨ।",
+    detecting_loc: "ਲੋਕੇਸ਼ਨ ਲੱਭੀ ਜਾ ਰਹੀ ਹੈ...",
+    redetect_loc: "ਦੁਬਾਰਾ ਲੋਕੇਸ਼ਨ ਲੱਭੋ",
+    comparing_csp: "ਨੇੜਲੇ ਕੇਂਦਰਾਂ ਦੀ ਜਾਂਚ ਹੋ ਰਹੀ ਹੈ...",
+    cash_service: "ਨਕਦ ਸੇਵਾ",
+    available: "ਉਪਲਬਧ",
+    limited: "ਸੀਮਤ",
+    select_slip: "ਚੁਣੋ ਅਤੇ ਪਰਚੀ ਭਰੋ",
+    directions: "ਦਿਸ਼ਾ ਵੇਖੋ",
+    away: "ਤੁਹਾਡੇ ਤੋਂ ਦੂਰ",
+    all_svcs: "ਸਾਰੀਆਂ ਸੇਵਾਵਾਂ",
+    core_banking: "ਕੋਰ ਬੈਂਕਿੰਗ ਅਤੇ ਨਕਦੀ",
+    money_transfer: "ਮਨੀ ਟ੍ਰਾਂਸਫਰ",
+    account_kyc: "ਖਾਤਾ ਅਤੇ ਕੇਵਾਈਸੀ",
+    govt_schemes: "ਸਰਕਾਰੀ ਸਕੀਮਾਂ ਅਤੇ ਕਰਜ਼ੇ",
+    bills_cards: "ਬਿੱਲ ਅਤੇ ਕਾਰਡ",
+    about_heading: "ਈਕੋ ਐਸਬੀਆਈ ਕਿਓਸਕ ਬਾਰੇ",
+    about_sub: "ਬੈਂਕ ਸ਼ਾਖਾ ਵਰਗੀ ਭਰੋਸੇਯੋਗਤਾ ਹਰ ਪਿੰਡ ਅਤੇ ਸ਼ਹਿਰ ਵਿੱਚ।",
+    about_sec1_title: "🏛️ ਪ੍ਰਮੁੱਖ ਐਸਬੀਆਈ ਬਿਜ਼ਨਸ ਕੋਰਸਪੌਂਡੈਂਟ",
+    about_sec1_p: "ਈਕੋ ਸਟੇਟ ਬੈਂਕ ਆਫ਼ ਇੰਡੀਆ ਦਾ ਪ੍ਰਮਾਣਿਤ ਰਾਸ਼ਟਰੀ ਭਾਈਵਾਲ ਹੈ।",
+    about_sec1_l1: "ਐਸਬੀਆਈ ਸੀਬੀਐਸ ਅਤੇ ਐਨਪੀਸੀਆਈ ਨਾਲ ਸਿੱਧਾ ਜੋੜ",
+    about_sec1_l2: "IIBF ਪ੍ਰਮਾਣਿਤ ਪੇਸ਼ੇਵਰ ਓਪਰੇਟਰ",
+    about_sec1_l3: "ਜੀਪੀਐਸ ਅਤੇ ਬਾਇਓਮੈਟ੍ਰਿਕ ਸੁਰੱਖਿਅਤ ਲੈਣ-ਦੇਣ",
+    about_sec2_title: "⚡ ਰੀਅਲ-ਟਾਈਮ ਡਿਜੀਟਲ ਪਰਚੀ",
+    about_sec2_p: "ਕਿਓਸਕ ਜਾਣ ਤੋਂ ਪਹਿਲਾਂ ਆਪਣੇ ਫੋਨ ਤੋਂ ਪਰਚੀ ਭਰੋ।",
+    about_sec2_l1: "QR ਕੋਡ ਨਾਲ ਤੁਰੰਤ ਡਿਜੀਟਲ ਪਰਚੀ",
+    about_sec2_l2: "ਲਾਈਨਾਂ ਵਿੱਚ ਖੜ੍ਹਨ ਅਤੇ ਗਲਤੀਆਂ ਤੋਂ ਛੁਟਕਾਰਾ",
+    about_sec2_l3: "ਕਰੰਸੀ ਨੋਟਾਂ ਦੀ ਸਹੀ ਗਿਣਤੀ",
+    about_sec3_title: "🛡️ ਕੋਈ ਵਾਧੂ ਫੀਸ ਨਹੀਂ ਅਤੇ ਪੂਰੀ ਸੁਰੱਖਿਆ",
+    about_sec3_p: "ਆਰਬੀਆਈ ਨਿਯਮਾਂ ਅਧੀਨ ਗਾਹਕਾਂ ਦੀ ਪੂਰੀ ਸੁਰੱਖਿਆ:",
+    about_sec3_l1: "ਕੋਈ ਵਾਧੂ ਖਰਚਾ ਨਹੀਂ - ਸਿਰਫ ਸਰਕਾਰੀ ਬੈਂਕ ਦਰਾਂ",
+    about_sec3_l2: "ਹਰ ਲੈਣ-ਦੇਣ ਲਈ ਤੁਰੰਤ ਐਸਐਮਐਸ ਅਤੇ ਪ੍ਰਿੰਟ ਕੀਤੀ ਰਸੀਦ",
+    about_sec3_l3: "ਜਾਣ ਤੋਂ ਪਹਿਲਾਂ ਨਕਦ ਸੇਵਾ ਦੀ ਜਾਣਕਾਰੀ",
+    th_center: "ਸੀਐਸਪੀ ਕੇਂਦਰ",
+    th_loc: "ਪਤਾ",
+    th_op: "ਓਪਰੇਟਰ",
+    th_cash: "ਨਕਦ ਸੇਵਾ",
+    th_status: "ਸਥਿਤੀ",
+    th_act: "ਕਾਰਵਾਈ",
+    sup_direct: "📞 ਸਿੱਧੀ ਸਹਾਇਤਾ",
+    sup_phone: "ਹੈਲਪਲਾਈਨ ਅਤੇ ਵਟਸਐਪ",
+    sup_email: "ਈਮੇਲ ਸਹਾਇਤਾ",
+    sup_office: "ਮੁੱਖ ਦਫ਼ਤਰ",
+    sup_griev: "🛡️ ਸ਼ਿਕਾਇਤ ਨਿਵਾਰਨ",
+    sup_griev_p: "ਗਾਹਕਾਂ ਦੇ ਹਿੱਤ ਆਰਬੀਆਈ ਦੁਆਰਾ ਸੁਰੱਖਿਅਤ ਹਨ:",
+    sup_l1: "ਹਮੇਸ਼ਾ ਪ੍ਰਿੰਟ ਕੀਤੀ ਰਸੀਦ ਅਤੇ ਐਸਐਮਐਸ ਲਵੋ।",
+    sup_l2: "ਵਾਧੂ ਫੀਸ ਮੰਗਣ 'ਤੇ ਤੁਰੰਤ ਸ਼ਿਕਾਇਤ ਕਰੋ।",
+    btn_lodge: "ਸ਼ਿਕਾਇਤ ਦਰਜ ਕਰੋ"
+  },
+  or: {
+    welcome_title: "SBI ଇକୋ କିଓସ୍କକୁ ସ୍ୱାଗତ",
+    welcome_sub: "ବ୍ୟାଙ୍କିଂ ସେବା ପାଇଁ ନିମ୍ନଲିଖିତ ବିକଳ୍ପ ମଧ୍ୟରୁ ବାଛନ୍ତୁ।",
+    my_profile: "👤 ମୋ ପ୍ରୋଫାଇଲ୍",
+    csp_login: "CSP ଲଗଇନ୍",
+    card_find_title: "ନିକଟତମ CSP ଖୋଜନ୍ତୁ",
+    card_find_desc: "ଆପଣଙ୍କ ଅବସ୍ଥାନ ଖୋଜି ନିକଟସ୍ଥ କିଓସ୍କ ଦେଖନ୍ତୁ",
+    card_services_title: "ସେବାସମୂହ",
+    card_services_desc: "ସମସ୍ତ 44+ ସରକାରୀ ବ୍ୟାଙ୍କିଂ ଏବଂ ଆର୍ଥିକ ସେବା",
+    card_about_title: "ଇକୋ ବିଷୟରେ",
+    card_about_desc: "SBI ସହିତ 17+ ବର୍ଷର ବିଶ୍ୱାସନୀୟ ଅଂଶୀଦାର",
+    card_dir_title: "CSP ତାଲିକା",
+    card_dir_desc: "ପଞ୍ଜୀକୃତ ସମସ୍ତ CSP କେନ୍ଦ୍ରର ସମ୍ପୂର୍ଣ୍ଣ ତାଲିକା",
+    card_support_title: "ସହାୟତା ଏବଂ ଯୋଗାଯୋଗ",
+    card_support_desc: "24x7 ହେଲ୍ପଲାଇନ, ହ୍ୱାଟ୍ସଆପ୍ ଏବଂ ଅଭିଯୋଗ ସମାଧାନ",
+    back_menu: "ମୁଖ୍ୟ ମେନୁକୁ ଫେରନ୍ତୁ",
+    find_title: "ନିକଟତମ SBI CSP ଖୋଜନ୍ତୁ",
+    find_desc: "ଜିପିଏସ୍ ଦ୍ୱାରା ନିକଟତମ କେନ୍ଦ୍ରଗୁଡ଼ିକ ଖୋଜାଯାଉଛି।",
+    detecting_loc: "ଅବସ୍ଥାନ ଚିହ୍ନଟ କରାଯାଉଛି...",
+    redetect_loc: "ପୁନର୍ବାର ଅବସ୍ଥାନ ଖୋଜନ୍ତୁ",
+    comparing_csp: "ନିକଟତମ କେନ୍ଦ୍ର ତୁଳନା କରାଯାଉଛି...",
+    cash_service: "ନଗଦ ସେବା",
+    available: "ଉପଲବ୍ଧ",
+    limited: "ସୀମିତ",
+    select_slip: "ବାଛନ୍ତୁ ଏବଂ ସ୍ଲିପ୍ ପୂରଣ କରନ୍ତୁ",
+    directions: "ରାସ୍ତା ଦେଖନ୍ତୁ",
+    away: "ଦୂରରେ",
+    all_svcs: "ସମସ୍ତ ସେବା",
+    core_banking: "ମୁଖ୍ୟ ବ୍ୟାଙ୍କିଂ ଏବଂ ନଗଦ",
+    money_transfer: "ଟଙ୍କା ପଠାନ୍ତୁ",
+    account_kyc: "ଖାତା ଏବଂ କେୱାଇସି",
+    govt_schemes: "ସରକାରୀ ଯୋଜନା ଓ ଋଣ",
+    bills_cards: "ବିଲ୍ ଏବଂ କାର୍ଡ",
+    about_heading: "ଇକୋ ଏସବିଆଇ କିଓସ୍କ ବିଷୟରେ",
+    about_sub: "ବ୍ୟାଙ୍କ ଶାଖା ସ୍ତରର ସୁରକ୍ଷା ସହିତ ଗ୍ରାମାଞ୍ଚଳରେ ବ୍ୟାଙ୍କିଂ।",
+    about_sec1_title: "🏛️ ଅଗ୍ରଣୀ ଏସବିଆଇ ବିଜନେସ କରେସପଣ୍ଡେଣ୍ଟ",
+    about_sec1_p: "ଇକୋ ଷ୍ଟେଟ ବ୍ୟାଙ୍କ ଅଫ ଇଣ୍ଡିଆର ପ୍ରମାଣିତ ଜାତୀୟ ଅଂଶୀଦାର।",
+    about_sec1_l1: "ଏସବିଆଇ ସିବିଏସ ଏବଂ ଏନପିସିଆଇ ସହିତ ସିଧାସଳଖ ସଂଯୋଗ",
+    about_sec1_l2: "IIBF ପ୍ରମାଣିତ ବୃତ୍ତିଗତ ଅପରେଟର",
+    about_sec1_l3: "ଜିପିଏସ ଏବଂ ବାୟୋମେଟ୍ରିକ ସୁରକ୍ଷିତ କାରବାର",
+    about_sec2_title: "⚡ ରିଅଲ-ଟାଇମ ଡିଜିଟାଲ ସ୍ଲିପ",
+    about_sec2_p: "କିଓସ୍କକୁ ଯିବା ପୂର୍ବରୁ ଫୋନରୁ ଟଙ୍କା ଜମା ସ୍ଲିପ ପୂରଣ କରନ୍ତୁ।",
+    about_sec2_l1: "QR କୋଡ ସହିତ ତୁରନ୍ତ ଡିଜିଟାଲ ସ୍ଲିପ",
+    about_sec2_l2: "ଲାଇନରେ ଛିଡ଼ା ହେବାରୁ ମୁକ୍ତି",
+    about_sec2_l3: "ମୁଦ୍ରା ନୋଟର ସଠିକ ଗଣନା",
+    about_sec3_title: "🛡️ କୌଣସି ଅତିରିକ୍ତ ଦେୟ ନାହିଁ ଏବଂ ସୁରକ୍ଷା",
+    about_sec3_p: "ଆରବିଆଇ ନିୟମ ଅନୁଯାୟୀ ସମ୍ପୂର୍ଣ୍ଣ ଗ୍ରାହକ ସୁରକ୍ଷା:",
+    about_sec3_l1: "କୌଣସି ଅତିରିକ୍ତ ଚାର୍ଜ ନାହିଁ - କେବଳ ବ୍ୟାଙ୍କ ଶୁଳ୍କ",
+    about_sec3_l2: "ପ୍ରତ୍ୟେକ କାରବାର ପାଇଁ ଏସଏମଏସ ଏବଂ ପ୍ରିଣ୍ଟେଡ ରସିଦ",
+    about_sec3_l3: "ଯିବା ପୂର୍ବରୁ ନଗଦ ଟଙ୍କା ଉପଲବ୍ଧତା ସୂଚନା",
+    th_center: "ସିଏସପି କେନ୍ଦ୍ର",
+    th_loc: "ଠିକଣା",
+    th_op: "ଅପରେଟର",
+    th_cash: "ନଗଦ ସେବା",
+    th_status: "ସ୍ଥିତି",
+    th_act: "ପଦକ୍ଷେପ",
+    sup_direct: "📞 ସିଧାସଳଖ ସହାୟତା",
+    sup_phone: "ହେଲ୍ପଲାଇନ ଏବଂ ହ୍ୱାଟ୍ସଆପ୍",
+    sup_email: "ଇମେଲ ସହାୟତା",
+    sup_office: "ମୁଖ୍ୟ କାର୍ଯ୍ୟାଳୟ",
+    sup_griev: "🛡️ ଅଭିଯୋଗ ସମାଧାନ",
+    sup_griev_p: "ଗ୍ରାହକଙ୍କ ଅଧିକାର ଆରବିଆଇ ଦ୍ୱାରା ସୁରକ୍ଷିତ:",
+    sup_l1: "ସର୍ବଦା ପ୍ରିଣ୍ଟେଡ ରସିଦ ଏବଂ ଏସଏମଏସ ସଂଗ୍ରହ କରନ୍ତୁ।",
+    sup_l2: "ଅତିରିକ୍ତ ଦେୟ ଦାବି ହେଲେ ତୁରନ୍ତ ଅଭିଯୋଗ କରନ୍ତୁ।",
+    btn_lodge: "ଅଭିଯୋଗ ଦାଖଲ କରନ୍ତୁ"
+  }
+};
+
+window.I18N = I18N;
+</script>
+
+
+
+<script>
+let currentLang = 'en';
+
+function changeLanguage(langKey) {
+  if (!window.I18N || !window.I18N[langKey]) langKey = 'en';
+  currentLang = langKey;
+  try { localStorage.setItem('eko_lang', langKey); } catch(e) {}
+  const sel = document.getElementById('langSelect');
+  if (sel) sel.value = langKey;
+
+  const t = window.I18N[langKey];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key]) el.textContent = t[key];
+  });
+
+  // Re-render nearby list if already loaded
+  if (nearbyCsps.length && document.getElementById('screen-find-csp').classList.contains('active')) {
+    renderNearbyListWithLang();
+  }
+}
+
+// Load saved language
+try {
+  const savedLang = localStorage.getItem('eko_lang') || 'en';
+  if (window.I18N && window.I18N[savedLang]) {
+    setTimeout(() => changeLanguage(savedLang), 30);
+  }
+} catch(e) {}
+
+const API = location.port === '5000' ? '' : 'http://localhost:5000';
+const DEFAULT_LOC = { lat: 28.4947, lng: 77.0892 };
+let allCsps = [];
+let nearbyCsps = [];
+let picked = null;
+let service = null;
+let auth = null;
+
+try { auth = JSON.parse(sessionStorage.getItem('eko_auth') || 'null'); } catch (e) {}
+
+function saveAuth(){ sessionStorage.setItem('eko_auth', JSON.stringify(auth)); paintUser(); }
+function paintUser(){
+  document.getElementById('userChip').textContent = auth ? '✓ +91 ' + auth.mobile : '';
+}
+paintUser();
+
+// Navigation between screens
+function goScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('screen-' + screenId);
+  if (target) target.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// 1. Find CSP Action
+async function openFindCsp() {
+  goScreen('find-csp');
+  detectAndCompare();
+}
+
+function km(a, b){
+  const R = 6371, rad = x => x * Math.PI / 180;
+  const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat/2)**2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+function getLocation(){
+  return new Promise(resolve => {
+    if (!navigator.geolocation) return resolve({ loc: DEFAULT_LOC, fallback: true });
+    navigator.geolocation.getCurrentPosition(
+      p => resolve({ loc: { lat: p.coords.latitude, lng: p.coords.longitude }, fallback: false }),
+      () => resolve({ loc: DEFAULT_LOC, fallback: true }),
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  });
+}
+
+function renderNearbyListWithLang() {
+  const listContainer = document.getElementById('nearbyCspList');
+  const t = I18N[currentLang] || I18N.en;
+  listContainer.innerHTML = nearbyCsps.map(c => {
+    const open = c.status === 'OPEN';
+    const isAvail = (c.cashAvailable || 0) > 5000;
+    return `
+      <div class="csp-card">
+        <div class="csp-header-row">
+          <div class="csp-title">${c.name}</div>
+          <span class="badge ${open ? 'open' : 'closed'}">${open ? (currentLang === 'hi' ? 'खुला है' : 'Open') : (currentLang === 'hi' ? 'बंद है' : 'Closed')}</span>
+        </div>
+        <div class="csp-meta">
+          📍 ${c.address}<br>
+          📏 <b>${c.dist.toFixed(1)} km ${t.away}</b><br>
+          💵 ${t.cash_service}: <span class="badge ${isAvail ? 'open' : 'closed'}">${isAvail ? t.available : t.limited}</span> &middot; 🕒 ${c.operatingHours || '09:00 AM – 07:00 PM'}
+        </div>
+        <div class="csp-actions">
+          <button class="btn-select" onclick="selectCsp('${c.id}')">${t.select_slip}</button>
+          <a class="btn-map" target="_blank" rel="noopener"
+             href="https://www.google.com/maps/dir/?api=1&destination=${c.coordinates.lat},${c.coordinates.lng}&travelmode=driving">
+             🚗 ${t.directions}
+          </a>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function detectAndCompare() {
+  const loader = document.getElementById('cspLoader');
+  const listContainer = document.getElementById('nearbyCspList');
+  const bannerText = document.getElementById('locBannerText');
+  const t = I18N[currentLang] || I18N.en;
+  
+  loader.style.display = 'block';
+  listContainer.style.display = 'none';
+  bannerText.textContent = t.detecting_loc;
+
+  if (!allCsps || !allCsps.length) {
+    if (typeof EMBEDDED_CSPS !== 'undefined' && EMBEDDED_CSPS.length) {
+      allCsps = [...EMBEDDED_CSPS];
+    } else {
+      try {
+        const res = await fetch(API + '/api/csps');
+        allCsps = await res.json();
+      } catch(e) {}
+    }
+  }
+
+  const { loc, fallback } = await getLocation();
+  
+  if (fallback) {
+    bannerText.innerHTML = '⚠️ GPS permission not granted. Showing outlets near <b>DLF Phase 3, Gurgaon (Default)</b>:';
+  } else {
+    bannerText.innerHTML = `🎯 <b>GPS:</b> (${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)})`;
+  }
+
+  nearbyCsps = allCsps.map(c => ({
+    ...c,
+    dist: km(loc, c.coordinates)
+  })).sort((a, b) => a.dist - b.dist);
+
+  loader.style.display = 'none';
+  listContainer.style.display = 'block';
+
+  renderNearbyListWithLang();
+}
+
+// 2. Services Page Action
+const SERVICES_DATA = [
+  { name: "Cash Deposit (Own Bank)", cat: "core", icon: "📥", desc: "Deposit cash directly into your SBI account with instant credit." },
+  { name: "Cash Withdrawal (AePS / Micro-ATM)", cat: "core", icon: "🏧", desc: "Biometric Aadhaar or RuPay debit card cash withdrawal." },
+  { name: "Fund Transfer (AePS / Own Bank)", cat: "core", icon: "↔️", desc: "Transfer money between SBI accounts or AePS banks." },
+  { name: "Balance Enquiry", cat: "core", icon: "👁️", desc: "Instant biometric or card-based balance verification." },
+  { name: "Mini Statement", cat: "core", icon: "📜", desc: "Print or view last 10 transactions of your bank account." },
+  { name: "Passbook Printing & Update", cat: "core", icon: "🖨️", desc: "Automated barcode passbook printing for complete record." },
+  { name: "IMPS - Instant Money Transfer", cat: "transfer", icon: "⚡", desc: "24x7 instant remittance to any bank account in India." },
+  { name: "NEFT - National Electronic Fund Transfer", cat: "transfer", icon: "🏦", desc: "Scheduled electronic batch transfer for cash or account." },
+  { name: "RTGS - High Value Settlement", cat: "transfer", icon: "🚀", desc: "Real-time settlement for transfers ₹2,00,000 and above." },
+  { name: "Indo-Nepal Remittance", cat: "transfer", icon: "🌏", desc: "Direct cross-border remittance to Nepal via SBI Prabhu Money." },
+  { name: "New Account Opening (Savings / PMJDY)", cat: "account", icon: "📝", desc: "Zero-balance BSBDA and Jan Dhan accounts via e-KYC." },
+  { name: "Aadhaar Seeding & Authentication", cat: "account", icon: "🆔", desc: "Link Aadhaar to receive DBT government subsidies directly." },
+  { name: "Re-KYC at CSP Outlet", cat: "account", icon: "🔄", desc: "Periodic KYC refresh for active and dormant accounts." },
+  { name: "Activation of In-operative Accounts", cat: "account", icon: "🔓", desc: "Revive inactive accounts without visiting the base branch." },
+  { name: "Nomination Facility", cat: "account", icon: "👥", desc: "Register or modify bank account nominee details." },
+  { name: "PMSBY (Accident Insurance ₹20/yr)", cat: "gov", icon: "🛡️", desc: "₹2 Lakh accident cover under Pradhan Mantri Suraksha Bima Yojana." },
+  { name: "PMJJBY (Life Insurance ₹436/yr)", cat: "gov", icon: "❤️", desc: "₹2 Lakh renewable life insurance under Jeevan Jyoti Bima Yojana." },
+  { name: "APY - Atal Pension Yojana", cat: "gov", icon: "👵", desc: "Guaranteed monthly pension of ₹1,00,00 post 60 years." },
+  { name: "Mudra Loan Lead Sourcing", cat: "gov", icon: "💼", desc: "Collateral-free micro loans for small enterprises." },
+  { name: "Bill Payment (BBPS)", cat: "utility", icon: "💡", desc: "Pay electricity, water, gas, broadband and municipal taxes." },
+  { name: "Mobile & DTH Recharge", cat: "utility", icon: "📶", desc: "Instant recharge for all major telecom operators." },
+  { name: "Debit Card Request & Green PIN", cat: "utility", icon: "💳", desc: "Apply for RuPay debit cards and generate instant ATM PIN." }
+];
+
+function openServices() {
+  goScreen('services');
+  renderServicesList('all');
+}
+
+function renderServicesList(cat) {
+  const container = document.getElementById('servicesGrid');
+  const filtered = cat === 'all' ? SERVICES_DATA : SERVICES_DATA.filter(s => s.cat === cat);
+  container.innerHTML = filtered.map(s => `
+    <div class="service-item">
+      <div class="svc-ico">${s.icon}</div>
+      <h4>${s.name}</h4>
+      <p>${s.desc}</p>
+    </div>
+  `).join('');
+}
+
+function filterSvcCat(cat, btn) {
+  document.querySelectorAll('.svc-tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderServicesList(cat);
+}
+
+// 4. Directory Action
+async function openDirectory() {
+  goScreen('directory');
+  if (!allCsps || !allCsps.length) {
+    if (typeof EMBEDDED_CSPS !== 'undefined' && EMBEDDED_CSPS.length) {
+      allCsps = [...EMBEDDED_CSPS];
+    } else {
+      try {
+        const res = await fetch(API + '/api/csps');
+        allCsps = await res.json();
+      } catch(e) {}
+    }
+  }
+  renderDirectoryTable();
+}
+
+function renderDirectoryTable() {
+  const tbody = document.getElementById('directoryTableBody');
+  const q = (document.getElementById('dirSearchInput').value || '').toLowerCase().trim();
+  const statusFilter = document.getElementById('dirStatusSelect').value;
+
+  let list = allCsps;
+  if (statusFilter !== 'ALL') {
+    list = list.filter(c => c.status === statusFilter);
+  }
+  if (q) {
+    list = list.filter(c => 
+      c.name.toLowerCase().includes(q) || 
+      c.address.toLowerCase().includes(q) || 
+      (c.city && c.city.toLowerCase().includes(q)) ||
+      (c.id && c.id.toLowerCase().includes(q))
+    );
+  }
+
+  tbody.innerHTML = list.map(c => `
+    <tr>
+      <td><b>${c.name}</b><br><small style="color:var(--ink-light);">${c.id}</small></td>
+      <td>${c.address}</td>
+      <td>${c.operatorName || 'SBI CSP'}<br><small><a href="tel:${c.operatorPhone}" style="color:var(--primary);">${c.operatorPhone || ''}</a></small></td>
+      <td><span class="badge ${c.cashAvailable > 5000 ? 'open' : 'closed'}">${c.cashAvailable > 5000 ? 'Available' : 'Limited'}</span></td>
+      <td><span class="badge ${c.status === 'OPEN' ? 'open' : 'closed'}">${c.status}</span></td>
+      <td><button class="btn" style="padding:6px 12px; font-size:12px; width:auto;" onclick="selectCsp('${c.id}')">Select</button></td>
+    </tr>
+  `).join('');
+}
+
+// Modal handling
+function openModal() { document.getElementById('action-modal').classList.add('show'); }
+function closeModal() { document.getElementById('action-modal').classList.remove('show'); }
+const SLIP_SCREENS = ['depositScreen', 'withdrawScreen', 'transferScreen', 'openaccScreen', 'detailsScreen'];
+
+function showModalFlow(id) {
+  document.querySelectorAll('.flow-screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  // A slip for a closed kiosk is shown locked: pre-filled fields and its submit button are disabled
+  const locked = SLIP_SCREENS.includes(id) && isCspClosed(picked);
+  document.querySelectorAll(`#${id} input, #${id} textarea, #${id} select, #${id} .btn`).forEach(el => { el.disabled = locked; });
+}
+
+function isCspClosed(csp) {
+  return !!csp && csp.status === 'CLOSED';
+}
+
+function selectCsp(cspId) {
+  picked = allCsps.find(c => c.id === cspId) || nearbyCsps.find(c => c.id === cspId);
+  if (!picked) return;
+  service = null;
+  const closed = isCspClosed(picked);
+  document.getElementById('modalChosenCsp').innerHTML = `<b>${picked.name}</b><br>${picked.address}`;
+  document.getElementById('modalSvcList').innerHTML = (picked.services || [
+    "Cash Deposit", "Cash Withdrawal (AePS / Micro-ATM)", "New Account Opening (Savings / PMJDY)", "Money Transfer (IMPS / NEFT / RTGS)", "Bill & Utility Payments"
+  ]).map((s, j) => `
+    <div class="svc-item ${closed ? 'disabled' : ''}" ${closed ? '' : `onclick="modalPickSvc(${j}, '${s}')"`}>
+      <span>${s}</span>
+      <span class="tick"></span>
+    </div>
+  `).join('');
+  const note = document.getElementById('modalClosedNote');
+  note.style.display = closed ? 'block' : 'none';
+  note.textContent = closed
+    ? 'This kiosk is closed right now' + (picked.statusReason ? ': ' + picked.statusReason : '') + '. Services cannot be requested.'
+    : '';
+  document.getElementById('modalSvcNext').disabled = true;
+  openModal();
+  showModalFlow('svcScreen');
+}
+
+function modalPickSvc(j, sName) {
+  if (isCspClosed(picked)) return;
+  service = sName;
+  document.querySelectorAll('#modalSvcList .svc-item').forEach((el, k) => el.classList.toggle('sel', k === j));
+  document.getElementById('modalSvcNext').disabled = false;
+  document.getElementById('summary').innerHTML = `<b>${service}</b><br>at ${picked.name}`;
+}
+
+function nextFromService() {
+  if (isCspClosed(picked)) return;
+  if (!auth) return requireOtp();
+  if (/^cash deposit/i.test(service)) {
+    document.getElementById('depCsp').innerHTML = `<b>${picked.name}</b>`;
+    document.getElementById('noteRows').innerHTML = SlipLib.DENOMS.map(d =>
+      `<div class="noterow"><span class="nl">₹${d} notes</span><input type="number" min="0" placeholder="0" data-d="${d}" oninput="calcDep()"/><span class="sub2" id="r${d}"></span></div>`).join('');
+    document.getElementById('coins').value = '';
+    lockId('dName','dPhone');
+    calcDep();
+    showModalFlow('depositScreen');
+  } else if (/^money transfer/i.test(service)) {
+    document.getElementById('trCsp').innerHTML = `<b>${picked.name}</b>`;
+    lockId('tName', 'tPhone');
+    showModalFlow('transferScreen');
+  } else if (/^new account opening/i.test(service)) {
+    document.getElementById('oaCsp').innerHTML = `<b>${picked.name}</b>`;
+    lockId('oName', 'oPhone');
+    document.getElementById('oName').readOnly = false;
+    showModalFlow('openaccScreen');
+  } else if (/^cash withdrawal/i.test(service)) {
+    document.getElementById('wdCsp').innerHTML = `<b>${picked.name}</b>`;
+    lockId('wName', 'wPhone');
+    document.getElementById('wAmount').value = '';
+    document.getElementById('wWords').textContent = '';
+    showModalFlow('withdrawScreen');
+  } else {
+    lockId('cName','cPhone');
+    showModalFlow('detailsScreen');
+  }
+}
+
+// 6. Customer feedback on the operator's service and behaviour
+const FB_TOPICS = [
+  ['SERVICE_QUALITY', 'Service quality'],
+  ['OPERATOR_CONDUCT', 'Operator behaviour'],
+  ['CASH_SHORTAGE', 'Cash shortage'],
+  ['AVAILABILITY_TIMING', 'Kiosk closed / timing'],
+  ['TECHNICAL_CONNECTIVITY', 'Network / machine issue'],
+  ['GENERAL', 'Other']
+];
+const fbState = { serviceRating: 0, behaviourRating: 0, topic: null };
+
+function renderFeedbackForm() {
+  document.querySelectorAll('#screen-feedback .fb-stars').forEach(box => {
+    const key = box.dataset.key;
+    box.innerHTML = [1, 2, 3, 4, 5].map(n =>
+      `<button type="button" class="fb-star ${fbState[key] >= n ? 'on' : ''}" onclick="setFbStars('${key}', ${n})" aria-label="${n} star${n > 1 ? 's' : ''}">★</button>`
+    ).join('');
+  });
+  document.getElementById('fbTopics').innerHTML = FB_TOPICS.map(([value, label]) =>
+    `<button type="button" class="fb-topic ${fbState.topic === value ? 'on' : ''}" onclick="setFbTopic('${value}')">${label}</button>`
+  ).join('');
+}
+function setFbStars(key, n) { fbState[key] = n; renderFeedbackForm(); }
+function setFbTopic(value) { fbState.topic = fbState.topic === value ? null : value; renderFeedbackForm(); }
+
+async function openFeedback(cspId) {
+  const sel = document.getElementById('fbCsp');
+  let list = allCsps;
+  if (!list.length) list = await fetch(API + '/api/csps').then(r => r.json()).catch(() => []);
+  sel.innerHTML = '';
+  sel.appendChild(new Option('Choose a kiosk…', ''));
+  list.forEach(c => sel.appendChild(new Option(c.name, c.id)));
+  if (cspId) sel.value = cspId;
+  document.getElementById('fbMsg').textContent = '';
+  goScreen('feedback');
+  renderFeedbackForm();
+}
+
+async function submitFeedback() {
+  const msg = document.getElementById('fbMsg');
+  const btn = document.getElementById('fbSubmit');
+  const show = (text, ok) => { msg.textContent = text; msg.className = 'fb-msg ' + (ok ? 'ok' : 'err'); };
+
+  const cspId = document.getElementById('fbCsp').value;
+  if (!cspId) return show('Please choose the kiosk you visited.', false);
+  if (!fbState.serviceRating || !fbState.behaviourRating) return show('Please give both a service and a behaviour star rating.', false);
+
+  btn.disabled = true;
+  show('Sending…', true);
+  try {
+    const res = await fetch(API + '/api/agents/feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        cspId,
+        serviceRating: fbState.serviceRating,
+        behaviourRating: fbState.behaviourRating,
+        topic: fbState.topic,
+        comment: document.getElementById('fbComment').value.trim(),
+        customerName: document.getElementById('fbName').value.trim()
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) return show(data.error || 'Could not save your feedback. Please try again.', false);
+
+    show('Thank you! Your feedback ID is ' + data.feedback.id + '.', true);
+    fbState.serviceRating = 0;
+    fbState.behaviourRating = 0;
+    fbState.topic = null;
+    document.getElementById('fbComment').value = '';
+    document.getElementById('fbCount').textContent = '0';
+    renderFeedbackForm();
+  } catch (e) {
+    show('Could not reach the server. Please try again.', false);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// Mobile OTP Handling
+let otpMobile = '', pendingProfile = false;
+
+function openProfile(){
+  openModal();
+  if (!auth) {
+    document.getElementById('profileLoggedInView').style.display = 'none';
+    document.getElementById('profileLoggedOutView').style.display = 'block';
+    showModalFlow('profileScreen');
+    return;
+  }
+  
+  document.getElementById('profileLoggedInView').style.display = 'block';
+  document.getElementById('profileLoggedOutView').style.display = 'none';
+  document.getElementById('profMobile').textContent = '+91 ' + auth.mobile;
+  showModalFlow('profileScreen');
+  loadProfileSlips();
+}
+
+function logout(){
+  if (confirm('Are you sure you want to log out?')) {
+    auth = null;
+    sessionStorage.removeItem('eko_auth');
+    paintUser();
+    openProfile();
+  }
+}
+
+async function loadProfileSlips(){
+  const container = document.getElementById('profileSlipList');
+  const countSpan = document.getElementById('profSlipCount');
+  container.innerHTML = '<div style="text-align:center; padding:16px;"><div class="spin" style="width:24px; height:24px; margin:0 auto 8px;"></div>Loading slips...</div>';
+  
+  try {
+    const r = await fetch(API + '/api/my-requests', { headers: { 'Authorization': 'Bearer ' + auth.token } });
+    if (r.status === 401) { logout(); return; }
+    const hist = await r.json();
+    countSpan.textContent = hist.length + (hist.length === 1 ? ' slip' : ' slips');
+    container.innerHTML = hist.length ? hist.map((r) => {
+      const csp = allCsps.find(c => c.id === r.targetCspId);
+      const amt = r.details && r.details.total ? ' · ₹' + Number(r.details.total).toLocaleString('en-IN') : '';
+      return `<div style="border:1.5px solid var(--line); border-radius:10px; padding:12px; margin-bottom:8px; background:#fff;">
+        <div style="font-weight:700; color:var(--ink-dark);">${r.serviceType} ${amt}</div>
+        <div style="font-size:12px; color:var(--ink-light); margin-top:2px;">${csp ? csp.name : r.targetCspId} &middot; ${new Date(r.createdAt).toLocaleDateString('en-IN', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'})}</div>
+        <div style="margin-top:6px; font-size:11.5px;">Status: <span class="badge ${r.status === 'COMPLETED' ? 'open' : 'closed'}">${r.status}</span></div>
+      </div>`;
+    }).join('') : '<div style="text-align:center; padding:20px; color:var(--ink-light); font-size:13px;">No slips created yet.</div>';
+  } catch (e) {
+    container.innerHTML = '<div style="text-align:center; padding:16px; color:var(--red); font-size:13px;">Failed to load slips.</div>';
+  }
+}
+
+function lockId(n, p){
+  const a = document.getElementById(n), b = document.getElementById(p);
+  if (b) { b.value = auth.mobile; b.readOnly = true; }
+}
+
+// Mobile OTP Functions
+async function requireOtp(){
+  changeMobile();
+  showModalFlow('otpScreen');
+}
+function changeMobile(){
+  document.getElementById('mobStep').hidden = false;
+  document.getElementById('codeStep').hidden = true;
+  document.getElementById('otpMsg').textContent = '';
+  document.getElementById('otpCode').value = '';
+}
+async function sendOtp(){
+  const m = document.getElementById('loginMobile').value.replace(/\D/g, '');
+  const msg = document.getElementById('otpMsg');
+  if (!/^[6-9]\d{9}$/.test(m)) { msg.textContent = 'Enter a valid 10-digit Indian mobile number.'; return false; }
+  otpMobile = m; msg.textContent = 'Sending OTP...';
+  try {
+    const res = await fetch(API + '/api/auth/otp/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mobile: m }) });
+    const d = await res.json();
+    if (!res.ok) { msg.textContent = d.error; return false; }
+    document.getElementById('mobStep').hidden = true;
+    document.getElementById('codeStep').hidden = false;
+    const box = document.getElementById('devOtpBox');
+    box.hidden = !d.devOtp; if (d.devOtp) { box.innerHTML = 'Test OTP: <b>' + d.devOtp + '</b>'; document.getElementById('otpCode').value = d.devOtp; }
+    msg.textContent = 'OTP sent to +91 ' + m;
+    return true;
+  } catch (e) { msg.textContent = 'Could not reach server.'; return false; }
+}
+async function verifyOtp(){
+  const code = document.getElementById('otpCode').value.trim(), msg = document.getElementById('otpMsg');
+  if (!/^\d{6}$/.test(code)) { msg.textContent = 'Enter 6-digit OTP.'; return; }
+  try {
+    const res = await fetch(API + '/api/auth/otp/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mobile: otpMobile, otp: code }) });
+    const d = await res.json();
+    if (!res.ok) { msg.textContent = d.error; return; }
+    auth = { token: d.token, mobile: d.mobile };
+    saveAuth();
+    if (pendingProfile) { pendingProfile = false; openProfile(); } else if (picked && service) { nextFromService(); } else { openProfile(); }
+  } catch (e) { msg.textContent = 'Could not reach server.'; }
+}
+function readNotes(){
+  const notes = {};
+  document.querySelectorAll('#noteRows input').forEach(i => { const n = parseInt(i.value, 10); if (n > 0) notes[i.dataset.d] = n; });
+  return notes;
+}
+function calcDep(){
+  const notes = readNotes();
+  SlipLib.DENOMS.forEach(d => { document.getElementById('r' + d).textContent = notes[d] ? '₹ ' + (d * notes[d]).toLocaleString('en-IN') : ''; });
+  const total = SlipLib.calcTotal(notes, document.getElementById('coins').value);
+  document.getElementById('depTotal').textContent = '₹ ' + total.toLocaleString('en-IN');
+  return total;
+}
+async function submitDeposit(){
+  const name = document.getElementById('dName').value.trim();
+  const phone = document.getElementById('dPhone').value.trim();
+  const acc = document.getElementById('dAcc').value.trim();
+  const notes = readNotes();
+  const coins = Number(document.getElementById('coins').value || 0);
+  const total = calcDep();
+  if (!name) return alert('Enter name');
+  if (total <= 0) return alert('Enter count of notes');
+  try {
+    const res = await fetch(API + '/api/agents/service-request', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.token },
+      body: JSON.stringify({ customerName: name, customerPhone: '+91 ' + phone, serviceType: 'Cash Deposit', targetCspId: picked.id, details: { accountNo: acc, notes, coins, total } })
+    });
+    const data = await res.json();
+    document.getElementById('doneText').textContent = 'Deposit slip created for ' + picked.name + '.';
+    document.getElementById('slipBox').innerHTML = SlipLib.renderSlip(data.request, picked);
+    showModalFlow('doneScreen');
+  } catch (e) { alert('Could not submit.'); }
+}
+
+function wdWords(){
+  const a = Number(document.getElementById('wAmount').value || 0);
+  document.getElementById('wWords').textContent = a > 0 ? SlipLib.words(a) : '';
+}
+async function submitWithdraw(){
+  const name = document.getElementById('wName').value.trim();
+  const phone = document.getElementById('wPhone').value.trim();
+  const acc = document.getElementById('wAcc').value.trim();
+  const amount = Math.floor(Number(document.getElementById('wAmount').value || 0));
+  if (!name) return alert('Enter name');
+  if (amount <= 0) return alert('Enter amount');
+  if (amount > Number(picked.cashAvailable || 0)) return alert('Amount exceeds CSP available cash of ₹' + Number(picked.cashAvailable || 0).toLocaleString('en-IN'));
+  try {
+    const res = await fetch(API + '/api/agents/service-request', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.token },
+      body: JSON.stringify({ customerName: name, customerPhone: '+91 ' + phone, serviceType: 'Cash Withdrawal', targetCspId: picked.id, details: { accountNo: acc, amount, total: amount } })
+    });
+    const data = await res.json();
+    document.getElementById('doneText').textContent = 'Withdrawal slip created for ' + picked.name + '.';
+    document.getElementById('slipBox').innerHTML = SlipLib.renderSlip(data.request, picked);
+    showModalFlow('doneScreen');
+  } catch (e) { alert('Could not submit.'); }
+}
+
+function trWords(){
+  const a = Number(document.getElementById('tAmount').value || 0);
+  document.getElementById('tWords').textContent = a > 0 ? SlipLib.words(a) : '';
+}
+function trMode(){
+  document.getElementById('tModeNote').textContent = document.getElementById('tMode').value === 'RTGS'
+    ? 'RTGS minimum ₹2,00,000.' : 'Cash NEFT up to ₹50,000 per transfer.';
+}
+async function submitTransfer(){
+  const v = id => document.getElementById(id).value.trim();
+  const mode = v('tMode'), amount = Math.floor(Number(v('tAmount') || 0)), ifsc = v('tIfsc').toUpperCase();
+  const debit = v('tDebit'), acc = v('tBenAcc'), acc2 = v('tBenAcc2');
+  if (v('tName').length < 2) return alert('Enter name');
+  if (amount <= 0) return alert('Enter amount');
+  if (acc !== acc2) return alert('Account numbers do not match');
+  const details = { mode, amount, total: amount, payBy: debit ? 'Account' : 'Cash', debitAccount: debit, address: v('tAddr'), beneficiaryName: v('tBenName'), beneficiaryBank: v('tBenBank'), ifsc, beneficiaryAccount: acc };
+  try {
+    const res = await fetch(API + '/api/agents/service-request', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.token },
+      body: JSON.stringify({ customerName: v('tName'), customerPhone: '+91 ' + v('tPhone'), serviceType: 'Money Transfer (' + mode + ')', targetCspId: picked.id, details })
+    });
+    const data = await res.json();
+    document.getElementById('doneText').textContent = 'Transfer slip created for ' + picked.name + '.';
+    document.getElementById('slipBox').innerHTML = SlipLib.renderSlip(data.request, picked);
+    showModalFlow('doneScreen');
+  } catch (e) { alert('Could not submit.'); }
+}
+
+async function submitOpenAcc(){
+  const v = id => document.getElementById(id).value.trim();
+  const name = v('oName'), dob = v('oDob'), idType = v('oIdType'), idNo = v('oIdNo').replace(/\s/g, ''), pan = v('oPan').toUpperCase();
+  if (name.length < 3) return alert('Enter name');
+  if (!dob) return alert('Enter date of birth');
+  const mask = (s, n) => 'X'.repeat(Math.max(s.length - n, 0)) + s.slice(-n);
+  const details = { acctType: v('oType'), dob, idType, idMasked: mask(idNo, 4), address: v('oAddr'), form60: true, panMasked: '', total: 0 };
+  try {
+    const res = await fetch(API + '/api/agents/service-request', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.token },
+      body: JSON.stringify({ customerName: name, customerPhone: '+91 ' + v('oPhone'), serviceType: 'New Account Opening', targetCspId: picked.id, details })
+    });
+    const data = await res.json();
+    document.getElementById('doneText').textContent = 'Account application ready for ' + picked.name + '.';
+    document.getElementById('slipBox').innerHTML = SlipLib.renderSlip(data.request, picked);
+    showModalFlow('doneScreen');
+  } catch (e) { alert('Could not submit.'); }
+}
+
+async function submitReq(){
+  const name = document.getElementById('cName').value.trim();
+  const phone = document.getElementById('cPhone').value.trim();
+  if (!name) return alert('Enter name');
+  try {
+    await fetch(API + '/api/agents/service-request', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.token },
+      body: JSON.stringify({ customerName: name, customerPhone: '+91 ' + phone, serviceType: service, targetCspId: picked.id, details: {} })
+    });
+    document.getElementById('doneText').textContent = `${service} request submitted to ${picked.name}.`;
+    document.getElementById('slipBox').innerHTML = '';
+    showModalFlow('doneScreen');
+  } catch (e) { alert('Could not submit.'); }
+}
+
+async function openHistory(){
+  if (!auth) { pendingHistory = true; openModal(); return requireOtp(); }
+  document.getElementById('histId').textContent = 'Customer Verified ID: ' + auth.mobile;
+  openModal();
+  showModalFlow('historyScreen');
+  try {
+    const r = await fetch(API + '/api/my-requests', { headers: { 'Authorization': 'Bearer ' + auth.token } });
+    const hist = await r.json();
+    document.getElementById('histList').innerHTML = hist.length ? hist.map((r) => {
+      const csp = allCsps.find(c => c.id === r.targetCspId);
+      const amt = r.details && r.details.total ? ' · ₹' + Number(r.details.total).toLocaleString('en-IN') : '';
+      return `<div style="border:1.5px solid var(--line); border-radius:10px; padding:10px; margin-bottom:8px;">
+        <div style="font-weight:700; color:var(--ink-dark);">${r.serviceType} ${amt}</div>
+        <div style="font-size:12px; color:var(--ink-light);">${csp ? csp.name : r.targetCspId} · ${new Date(r.createdAt).toLocaleString('en-IN')}</div>
+      </div>`;
+    }).join('') : '<div style="text-align:center; padding:16px; color:var(--ink-light);">No previous slips found.</div>';
+  } catch (e) {
+    alert('Cannot fetch history.');
+    closeModal();
+  }
+}
+
+// Notification System for Customers
+let notifications = [];
+
+async function fetchNotifications() {
+  try {
+    const res = await fetch(API + '/api/notifications');
+    if (res.ok) {
+      notifications = await res.json();
+      updateNotifBadge();
+    }
+  } catch (e) {}
+}
+
+function updateNotifBadge() {
+  const badge = document.getElementById('notifBadge');
+  if (!badge) return;
+  const count = notifications.length;
+  if (count > 0) {
+    badge.textContent = count;
+    badge.style.display = 'block';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function toggleNotifPanel() {
+  openModal();
+  showModalFlow('notifScreen');
+  renderNotifications();
+}
+
+function renderNotifications() {
+  const container = document.getElementById('notifListContainer');
+  if (!notifications.length) {
+    container.innerHTML = '<div style="text-align:center; padding:24px; color:var(--ink-light); font-size:13.5px;">No announcements from operators right now.</div>';
+    return;
+  }
+  container.innerHTML = notifications.map(n => `
+    <div style="border:1.5px solid var(--line); border-left:4px solid var(--primary); border-radius:10px; padding:12px 14px; background:#fff;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:4px;">
+        <b style="font-size:14px; color:var(--ink-dark);">${n.title}</b>
+        <span style="font-size:11px; color:var(--ink-light);">${new Date(n.time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+      </div>
+      <p style="font-size:13px; color:var(--ink); margin:0 0 6px; line-height:1.4;">${n.message}</p>
+      <div style="font-size:11.5px; color:var(--primary); font-weight:600;">📣 ${n.sender || 'CSP Operator'}</div>
+    </div>
+  `).join('');
+}
+
+// Initial fetch & recurring poll every 10 seconds for real-time messages
+fetchNotifications();
+setInterval(fetchNotifications, 10000);
+
+// Initial load of CSPs
+if (typeof EMBEDDED_CSPS !== 'undefined' && EMBEDDED_CSPS.length) {
+  allCsps = [...EMBEDDED_CSPS];
+}
+fetch(API + '/api/csps').then(r => r.json()).then(data => { if (data && data.length) allCsps = data; }).catch(() => {});
+</script>
+</body>
+</html>
