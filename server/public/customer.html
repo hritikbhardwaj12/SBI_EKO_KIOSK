@@ -1641,7 +1641,7 @@ try {
   }
 } catch(e) {}
 
-const API = location.port === '5000' ? '' : 'http://localhost:5000';
+const API = location.protocol.startsWith('http') ? '' : 'http://localhost:5000';
 const DEFAULT_LOC = { lat: 28.4947, lng: 77.0892 };
 let allCsps = [];
 let nearbyCsps = [];
