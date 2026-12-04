@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const DB_FILE = path.join(__dirname, 'data.json');
 
@@ -521,36 +522,65 @@ const initialData = {
   ]
 };
 
+// ---- Encryption at rest -------------------------------------------------
+// data.json holds customer data, so it is stored as AES-256-GCM ciphertext.
+// The key comes from DATA_KEY in server/.env (never committed). Either 64 hex
+// characters or any passphrase (hashed with SHA-256).
+// Files written before encryption was added (plain JSON) are still read and
+// are re-encrypted on the next save.
+const ENVELOPE = 'aes-256-gcm-v1';
+
+function dataKey() {
+  const raw = process.env.DATA_KEY;
+  if (!raw) throw new Error('DATA_KEY is not set. Add it to server/.env (see .env.example).');
+  return /^[0-9a-f]{64}$/i.test(raw)
+    ? Buffer.from(raw, 'hex')
+    : crypto.createHash('sha256').update(raw).digest();
+}
+
+function encrypt(plainText) {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', dataKey(), iv);
+  const data = Buffer.concat([cipher.update(plainText, 'utf8'), cipher.final()]);
+  return JSON.stringify({
+    enc: ENVELOPE,
+    iv: iv.toString('base64'),
+    tag: cipher.getAuthTag().toString('base64'),
+    data: data.toString('base64')
+  });
+}
+
+function decrypt(envelopeText) {
+  const env = JSON.parse(envelopeText);
+  const decipher = crypto.createDecipheriv('aes-256-gcm', dataKey(), Buffer.from(env.iv, 'base64'));
+  decipher.setAuthTag(Buffer.from(env.tag, 'base64'));
+  return Buffer.concat([decipher.update(Buffer.from(env.data, 'base64')), decipher.final()]).toString('utf8');
+}
+
+function readDbFile() {
+  const text = fs.readFileSync(DB_FILE, 'utf-8');
+  const parsed = JSON.parse(text);
+  return parsed && parsed.enc === ENVELOPE ? JSON.parse(decrypt(text)) : parsed;
+}
+
+function writeDbFile(data) {
+  // Write to a temp file first, so a crash never leaves a half-written database
+  const tmp = DB_FILE + '.tmp';
+  fs.writeFileSync(tmp, encrypt(JSON.stringify(data)));
+  fs.renameSync(tmp, DB_FILE);
+}
+
 function getDb() {
   if (!fs.existsSync(DB_FILE)) {
-    fs.writeFileSync(DB_FILE, JSON.stringify(initialData, null, 2));
+    writeDbFile(initialData);
     return initialData;
   }
-  try {
-    const raw = fs.readFileSync(DB_FILE, 'utf-8');
-    return JSON.parse(raw);
-  } catch (e) {
-    return initialData;
-  }
+  // A wrong or missing key throws here on purpose, so seed data can never overwrite real records
+  return readDbFile();
 }
 
 function saveDb(data) {
-  fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
-}
-
-// Force-reset data.json with fresh Gurgaon data each server start
-// (remove this line in production once data is seeded)
-if (fs.existsSync(DB_FILE)) {
-  try {
-    const existing = JSON.parse(fs.readFileSync(DB_FILE, 'utf-8'));
-    // Migrate if old Delhi-based data detected
-    if (existing.csps && existing.csps[0] && existing.csps[0].id === 'CSP-101') {
-      fs.writeFileSync(DB_FILE, JSON.stringify(initialData, null, 2));
-      console.log('[DB] Migrated: Old Delhi data replaced with Gurgaon CSP dataset.');
-    }
-  } catch(e) {
-    fs.writeFileSync(DB_FILE, JSON.stringify(initialData, null, 2));
-  }
+  writeDbFile(data);
 }
 
 module.exports = { getDb, saveDb, initialData };

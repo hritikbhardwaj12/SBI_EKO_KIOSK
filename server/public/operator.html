@@ -67,7 +67,15 @@
   .chip button{border:0;background:none;color:var(--red);font-weight:900;cursor:pointer;padding:0 2px;}
   .toast{font-size:13px;font-weight:700;color:var(--green);margin-left:10px;}
   .empty{text-align:center;color:#888;padding:24px;font-size:14px;}
+  .slider-wrap{margin-top:6px;}
+  #stSlider{width:100%;accent-color:var(--amber);cursor:pointer;}
+  .slider-labels{display:flex;justify-content:space-between;gap:6px;font-size:12px;font-weight:700;color:#888;margin-top:6px;}
+  .slider-labels span{cursor:pointer;text-align:center;flex:1;}
+  .slider-labels span.on{color:var(--ink-dark);}
   .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;}
+  .fgrid label{font-size:12.5px;color:var(--ink-dark);display:flex;justify-content:space-between;align-items:center;gap:6px;}
+  .fgrid input{width:90px;}
 </style>
 </head>
 <body>
@@ -90,8 +98,22 @@
         <span class="badge b-closed" id="floatBadge">Not entered</span>
       </div>
       <label class="lbl" for="floatAmt">Opening float (₹)</label>
-      <div class="addrow"><input type="number" id="floatAmt" min="0" step="1" placeholder="e.g. 50000"/><button class="btn btn-amber btn-sm" onclick="saveFloat()">Save float</button></div>
+      <div class="addrow"><input type="number" id="floatAmt" min="10000" max="100000" step="1" placeholder="10,000 to 1,00,000"/><button class="btn btn-amber btn-sm" id="floatSaveBtn" onclick="saveFloat()">Save float</button></div>
       <div class="muted" id="floatInfo" style="margin-top:10px;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;">
+        <div style="background:#e6f7ee;border-radius:10px;padding:12px 14px;">
+          <div class="muted">Deposits today (completed)</div>
+          <div style="font-size:18px;font-weight:800;color:var(--green);margin-top:3px;" id="cDep">–</div>
+        </div>
+        <div style="background:#fdeaea;border-radius:10px;padding:12px 14px;">
+          <div class="muted">Withdrawals today (completed)</div>
+          <div style="font-size:18px;font-weight:800;color:var(--red);margin-top:3px;" id="cWd">–</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;background:var(--cream);border:1.5px solid var(--amber);border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-weight:700;color:var(--ink-dark);">Money left in the CSP</div>
+        <div style="font-size:24px;font-weight:900;color:var(--amber-dark);" id="cLeft">–</div>
+      </div>
       <div class="toast" id="floatToast"></div>
     </div>
 
@@ -127,8 +149,19 @@
           <div><b id="dName" style="color:var(--ink-dark);font-size:15px;"></b><div class="muted" id="dMeta"></div></div>
           <button class="btn btn-ghost btn-sm" onclick="closeDetail()">✕ Close</button>
         </div>
+        <div id="holdInfo" style="display:none;background:#fef3c7;color:#92400e;font-weight:600;font-size:13px;border-radius:8px;padding:10px 12px;margin-bottom:10px;"></div>
+        <div id="histBox" style="display:none;font-size:13px;border-radius:8px;padding:10px 12px;margin-bottom:10px;"></div>
+        <div id="contBox" style="display:none;font-size:13px;border-radius:8px;padding:10px 12px;margin-bottom:10px;"></div>
         <div class="slipwrap" id="dSlip"></div>
+        <div id="editBox" style="display:none;margin:10px 0;background:#fffbeb;border:1.5px solid var(--amber);border-radius:12px;padding:14px;">
+          <div class="head" style="margin-bottom:6px;"><b style="color:var(--ink-dark)">Edit customer form</b><span class="muted">Totals are recalculated when you save</span></div>
+          <div id="editFields"></div>
+          <div id="editMsg" style="color:var(--red);font-weight:700;font-size:13px;margin-top:8px;"></div>
+          <div style="display:flex;gap:8px;margin-top:12px;"><button class="btn btn-amber btn-sm" onclick="saveEdit()">Save changes</button><button class="btn btn-ghost btn-sm" onclick="closeEdit()">Cancel</button></div>
+        </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-ghost" id="btnEdit" disabled onclick="openEdit()">✎ Edit form</button>
+          <button class="btn btn-amber" id="btnStart" disabled onclick="setStatus('IN_PROGRESS')">▶ Start serving</button>
           <button class="btn btn-green" id="btnComplete" disabled onclick="setStatus('COMPLETED')">✓ Mark completed</button>
           <button class="btn btn-red" id="btnReject" disabled onclick="setStatus('REJECTED')">Reject</button>
           <button class="btn btn-ghost" onclick="window.print()">Print slip</button>
@@ -144,22 +177,28 @@
       </div>
 
       <label class="lbl">Status</label>
-      <div class="pills">
-        <button class="pill" id="p-OPEN" onclick="pick('OPEN')">🟢 Open</button>
-        <button class="pill" id="p-TEMPORARILY_UNAVAILABLE" onclick="pick('TEMPORARILY_UNAVAILABLE')">🟡 Temporarily closed</button>
-        <button class="pill" id="p-CLOSED" onclick="pick('CLOSED')">🔴 Closed</button>
+      <div class="slider-wrap">
+        <input type="range" id="stSlider" min="0" max="2" step="1" value="0" oninput="pickIndex(this.value)"/>
+        <div class="slider-labels">
+          <span id="sl-OPEN" onclick="pick('OPEN')">🟢 Open</span>
+          <span id="sl-TEMPORARILY_UNAVAILABLE" onclick="pick('TEMPORARILY_UNAVAILABLE')">🟡 Temporarily closed</span>
+          <span id="sl-CLOSED" onclick="pick('CLOSED')">🔴 Closed</span>
+        </div>
       </div>
 
-      <label class="lbl">Reason shown to customers</label>
-      <input id="reason" style="width:100%" placeholder="e.g. Server maintenance, back by 5 PM"/>
+      <!-- Shown only when the kiosk is not open -->
+      <div id="detailsBox">
+        <label class="lbl">Reason shown to customers</label>
+        <input id="reason" style="width:100%" placeholder="e.g. Server maintenance, back by 5 PM"/>
 
-      <label class="lbl">Holidays (closed on these dates)</label>
-      <div class="addrow"><input type="date" id="hDate"/><button class="btn btn-ghost btn-sm" onclick="addHoliday()">Add</button></div>
-      <div class="chips" id="hChips"></div>
+        <label class="lbl">Closed on these dates (one day, or From and To for several days)</label>
+        <div class="addrow"><input type="date" id="hFrom" title="From" onchange="addHoliday()"/><input type="date" id="hTo" title="To (optional)" onchange="addHoliday()"/></div>
+        <div class="chips" id="hChips"></div>
 
-      <label class="lbl">Issues / notes for the record</label>
-      <div class="addrow"><input id="iText" placeholder="e.g. Biometric device glitch"/><button class="btn btn-ghost btn-sm" onclick="addIssue()">Add</button></div>
-      <div class="chips" id="iChips"></div>
+        <label class="lbl">Issues / notes for the record</label>
+        <div class="addrow"><input id="iText" placeholder="e.g. Biometric device glitch (press Enter)" onkeydown="if(event.key==='Enter'){event.preventDefault();addIssue();}"/></div>
+        <div class="chips" id="iChips"></div>
+      </div>
 
       <div style="margin-top:18px;display:flex;align-items:center;">
         <button class="btn btn-amber" onclick="saveAvail()">Save availability</button>
@@ -202,8 +241,36 @@ function switchCsp(){
 }
 
 // Refresh cash, chart and requests. Availability form is not touched, so typing is never lost.
+// AI Closure Agent: shows the cause and the customer options for this request, so the operator knows what happened
+function renderContingency(r){
+  const box = document.getElementById('contBox');
+  const c = r && r.contingency;
+  if (!c || c.state === 'NONE' || c.state === 'RESOLVED') { box.style.display = 'none'; return; }
+  const state = {
+    OFFERED: 'Options sent to the customer. Waiting for their choice.',
+    MOVED: 'The customer moved this request to another CSP.' + (c.movedTo ? ' New CSP: ' + c.movedTo + '.' : ''),
+    WAITING: 'The customer chose to keep waiting for this CSP.',
+    CANCELLED: 'The customer cancelled this request.'
+  }[c.state] || c.state;
+  const cause = c.reason ? 'Reason given: ' + c.reason + '.' : (c.cause === 'NOT_ONLINE' ? 'Not online for a long time, no reason given.' : 'Closed with no reason given.');
+  box.style.display = 'block';
+  box.style.background = '#eff6ff';
+  box.style.color = '#1e3a8a';
+  box.innerHTML = '<b>AI Closure Agent</b><div style="margin-top:4px;">' + esc(cause) + '</div><div>' + esc(state) +
+    (c.recommended ? ' Recommended for the customer: ' + esc(c.recommended === 'WAIT' ? 'keep waiting' : 'move') + '.' : '') + '</div>';
+}
+
+// Operator heartbeat: lets the AI tell "closed" from "operator not online" (sent at most once a minute)
+let lastBeat = 0;
+function sendHeartbeat(){
+  if (!csp || Date.now() - lastBeat < 60000) return;
+  lastBeat = Date.now();
+  fetch(API + '/api/csp/' + encodeURIComponent(csp.id) + '/heartbeat', { method: 'POST' }).catch(() => {});
+}
+
 async function refresh(){
   if (!csp) return;
+  sendHeartbeat();
   try {
     document.getElementById('offline').style.display = 'none';
     summary = await api('/api/csp/' + csp.id + '/summary');
@@ -220,10 +287,23 @@ function renderCash(){
   badge.className = 'badge ' + (f == null ? 'b-closed' : 'b-open');
   document.getElementById('floatInfo').textContent = f == null
     ? "Transactions are locked until today's float is entered."
-    : "Today's float: " + inr(f) + '. You can correct it later today.';
+    : "Saved for today: " + inr(f) + '. The opening float is entered once per day.';
+  // Once saved for today, the amount stays in the box and cannot be changed
+  const amtBox = document.getElementById('floatAmt');
+  const saveBtn = document.getElementById('floatSaveBtn');
+  if (f != null) {
+    amtBox.value = f;
+    amtBox.readOnly = true;
+    saveBtn.disabled = true;
+  } else {
+    amtBox.readOnly = false;
+    saveBtn.disabled = false;
+  }
+  document.getElementById('cDep').textContent = inr(summary.cash.deposits);
+  document.getElementById('cWd').textContent = inr(summary.cash.withdrawals);
   document.getElementById('floatNote').style.display = f == null ? 'block' : 'none';
-  document.getElementById('btnComplete').disabled = f == null;
-  document.getElementById('btnReject').disabled = f == null;
+  document.getElementById('cLeft').textContent = inr(summary.cash.cashAvailable);
+  updateActions();
   document.getElementById('pendCount').textContent = summary.pendingCount;
 }
 
@@ -231,7 +311,9 @@ async function saveFloat(){
   const input = document.getElementById('floatAmt');
   const toast = document.getElementById('floatToast');
   const show = (text, ok) => { toast.style.color = ok ? '' : 'var(--red)'; toast.textContent = text; };
-  if (input.value.trim() === '' || Number(input.value) < 0) return show('Enter the opening float amount.', false);
+  const amt = Number(input.value);
+  if (input.value.trim() === '' || !Number.isFinite(amt)) return show('Enter the opening float amount.', false);
+  if (amt < 10000 || amt > 100000) return show('Opening float must be between ₹10,000 and ₹1,00,000.', false);
   try {
     const res = await fetch(API + '/api/csp/' + csp.id + '/opening-float', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ amount: Number(input.value) })
@@ -277,14 +359,15 @@ function drawChart(){
 
 function renderRequests(){
   const filter = document.getElementById('reqFilter').value;
-  const list = reqs.filter(r => filter === 'all' || r.status === 'PENDING_OPERATOR_VERIFICATION');
+  const list = reqs.filter(r => filter === 'all' || r.status === 'PENDING_OPERATOR_VERIFICATION' || r.status === 'WAITING_FOR_CASH');
   const box = document.getElementById('reqList');
   if (!list.length) { box.innerHTML = '<div class="empty">' + (filter === 'pending' ? 'No pending requests.' : 'No requests yet.') + '</div>'; return; }
   box.innerHTML = list.map(r => {
     const i = reqs.indexOf(r);
     const amt = r.details && (r.details.total || r.details.amount) ? ' · ' + inr(r.details.total || r.details.amount) : '';
-    const cls = r.status === 'COMPLETED' ? 'b-done' : r.status === 'REJECTED' ? 'b-rej' : 'b-pend';
-    const lbl = r.status === 'COMPLETED' ? 'Completed' : r.status === 'REJECTED' ? 'Rejected' : 'Pending';
+    const held = r.status === 'WAITING_FOR_CASH';
+    const cls = r.status === 'COMPLETED' ? 'b-done' : r.status === 'REJECTED' ? 'b-rej' : held ? 'b-temp' : 'b-pend';
+    const lbl = r.status === 'COMPLETED' ? 'Completed' : r.status === 'REJECTED' ? 'Rejected' : held ? 'Waiting for cash' : 'Pending';
     return `<div class="req ${cur && cur.id === r.id ? 'sel' : ''}" onclick="openReq(${i})">
       <div><div class="n">${esc(r.customerName)}</div><div class="m">${esc(r.serviceType)}${amt} · ${new Date(r.createdAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</div></div>
       <span class="badge ${cls}">${lbl}</span></div>`;
@@ -297,9 +380,143 @@ function openReq(i){
   document.getElementById('dMeta').textContent = 'Mobile ' + cur.customerPhone + ' · Request ' + cur.id;
   document.getElementById('dSlip').innerHTML = SlipLib.hasSlip(cur) ? SlipLib.renderSlip(cur, csp) : '<div class="empty">No slip for this service. Verify the customer in person.</div>';
   document.getElementById('detail').style.display = 'block';
+  closeEdit();
+  updateActions();
   renderRequests();
+  loadHistoryCheck(cur.id);
+  renderContingency(cur);
+  // The detail panel sits under the request list, so bring it into view
+  document.getElementById('detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
-function closeDetail(){ cur = null; document.getElementById('detail').style.display = 'none'; }
+function closeDetail(){ cur = null; closeEdit(); document.getElementById('detail').style.display = 'none'; }
+
+// AI history check: compares this request with earlier transactions on the same account and mobile.
+// It only points out what does not match. The operator re-verifies; nothing is changed automatically.
+async function loadHistoryCheck(id){
+  const box = document.getElementById('histBox');
+  box.style.display = 'block';
+  box.style.background = '#f1f5f9';
+  box.style.color = '#334155';
+  box.innerHTML = 'Checking earlier transactions on this account…';
+  try {
+    const c = await api('/api/service-requests/' + id + '/history-check');
+    if (!cur || cur.id !== id) return; // the operator has moved on
+    if (c.status === 'OK') {
+      box.style.background = '#ecfdf5'; box.style.color = '#065f46';
+      box.innerHTML = '<b>AI check:</b> ' + esc(c.issues.length ? c.issues[0].message : 'Matches the earlier record.');
+      return;
+    }
+    box.style.background = '#fff7ed'; box.style.color = '#9a3412';
+    // Field by field against the earlier record: the mismatched field is highlighted in red
+    const rows = (c.comparison || []).map(row => `<tr style="${row.match ? '' : 'background:#fee2e2;color:#991b1b;font-weight:700;'}">
+      <td style="padding:4px 8px;">${esc(row.field)}</td>
+      <td style="padding:4px 8px;">${esc(row.current)}</td>
+      <td style="padding:4px 8px;">${esc(row.previous)}</td>
+      <td style="padding:4px 8px;">${row.match ? 'Match' : esc(row.note || 'Mismatch')}</td></tr>`).join('');
+    const table = rows ? `<table style="width:100%;border-collapse:collapse;margin-top:8px;background:#fff;color:#111;font-size:12.5px;">
+      <tr style="text-align:left;"><th style="padding:4px 8px;">Field</th><th style="padding:4px 8px;">This request</th><th style="padding:4px 8px;">Earlier record</th><th style="padding:4px 8px;">Result</th></tr>${rows}</table>` : '';
+    box.innerHTML = '<b>AI check: please re-verify the highlighted field</b><ul style="margin:6px 0 0 18px;">' +
+      c.issues.map(i => '<li>' + esc(i.message) + '</li>').join('') + '</ul>' + table;
+  } catch (e) {
+    if (cur && cur.id === id) box.innerHTML = 'The account history check could not run. Verify the details in person.';
+  }
+}
+
+// Buttons for the open request: all need today's float; editing only while the request is still open
+function updateActions(){
+  const locked = !(summary && summary.floatToday != null);
+  const held = !!cur && cur.status === 'WAITING_FOR_CASH';
+  const editable = !!cur && ['PENDING_OPERATOR_VERIFICATION', 'IN_PROGRESS', 'WAITING_FOR_CASH'].includes(cur.status);
+  document.getElementById('btnComplete').disabled = locked || held;
+  document.getElementById('btnReject').disabled = locked;
+  // "Start serving" records when work began, so the agent can learn real service times
+  const startBtn = document.getElementById('btnStart');
+  if (startBtn) startBtn.disabled = locked || held || !cur || cur.status !== 'PENDING_OPERATOR_VERIFICATION';
+  document.getElementById('btnEdit').disabled = locked || !editable;
+  // Explain a held withdrawal instead of leaving the buttons to fail
+  const info = document.getElementById('holdInfo');
+  info.style.display = held ? 'block' : 'none';
+  if (held) {
+    const need = Number((cur.details && (cur.details.total || cur.details.amount)) || 0);
+    const have = summary ? summary.cash.cashAvailable : 0;
+    info.textContent = 'Waiting for cash. The kiosk has ' + inr(have) + ' cash now and this withdrawal needs ' + inr(need) +
+      '. It moves to your queue automatically when enough cash is available. You can edit or reject it meanwhile.';
+  }
+}
+
+// ----- Edit a customer's submitted form -----
+const DENOMS_OP = [500, 200, 100, 50, 20, 10, 5];
+const FIELD_LABELS = {
+  acctType: 'Account type', dob: 'Date of birth', idType: 'ID proof', idMasked: 'ID number (masked)',
+  addrProof: 'Address proof', address: 'Address', form60: 'Form 60 (no PAN)', panMasked: 'PAN (masked)',
+  email: 'Email', nominee: 'Nominee', accountNo: 'Account number', amount: 'Amount (₹)',
+  transferAmount: 'Transfer amount (₹)', beneficiaryBank: 'Beneficiary bank', beneficiaryName: 'Beneficiary name',
+  beneficiaryAccount: 'Beneficiary account', ifsc: 'IFSC', debitAccount: 'Debit account', payBy: 'Pay by',
+  mode: 'Mode', idProofType: 'ID proof', idNumberMasked: 'ID number (masked)', addressProof: 'Address proof',
+  initialDepositExpected: 'Initial deposit expected (₹)', notes: 'Notes'
+};
+const humanize = k => k.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
+
+function openEdit(){
+  if (!cur) return;
+  const d = cur.details || {};
+  const hasNotes = !!d.notes && typeof d.notes === 'object';
+  let h = `<div class="lbl">Customer name</div><input data-cname style="width:100%" value="${esc(cur.customerName)}"/>`;
+  Object.keys(d).forEach(k => {
+    if (['customerId', 'mobileVerified', 'total'].includes(k)) return;
+    if (k === 'coins' && hasNotes) return;
+    const v = d[k], label = FIELD_LABELS[k] || humanize(k);
+    if (k === 'notes' && hasNotes) {
+      h += `<div class="lbl">Notes (number of notes per denomination)</div><div class="fgrid">` +
+        DENOMS_OP.map(n => `<label>₹${n} <input type="number" min="0" step="1" data-note="${n}" value="${Number(d.notes[n] || 0)}"/></label>`).join('') +
+        `<label>Coins (₹) <input type="number" min="0" step="1" data-coins value="${Number(d.coins || 0)}"/></label></div>`;
+    } else if (typeof v === 'boolean') {
+      h += `<label class="lbl"><input type="checkbox" data-key="${k}" data-type="bool" ${v ? 'checked' : ''}/> ${label}</label>`;
+    } else if (typeof v === 'number') {
+      h += `<div class="lbl">${label}</div><input type="number" min="0" step="any" data-key="${k}" data-type="num" value="${v}" style="width:100%"/>`;
+    } else if (typeof v === 'string') {
+      h += `<div class="lbl">${label}</div><input data-key="${k}" data-type="str" value="${esc(v)}" style="width:100%"/>`;
+    }
+  });
+  document.getElementById('editFields').innerHTML = h;
+  document.getElementById('editMsg').textContent = '';
+  document.getElementById('editBox').style.display = 'block';
+}
+function closeEdit(){
+  const box = document.getElementById('editBox');
+  if (box) box.style.display = 'none';
+}
+
+async function saveEdit(){
+  if (!cur) return;
+  const details = {};
+  document.querySelectorAll('#editFields [data-key]').forEach(el => {
+    const t = el.dataset.type;
+    details[el.dataset.key] = t === 'bool' ? el.checked : t === 'num' ? Number(el.value) : el.value;
+  });
+  const noteInputs = document.querySelectorAll('#editFields [data-note]');
+  if (noteInputs.length) {
+    const notes = {};
+    noteInputs.forEach(el => { notes[el.dataset.note] = Number(el.value) || 0; });
+    details.notes = notes;
+    details.coins = Number(document.querySelector('#editFields [data-coins]').value) || 0;
+  }
+  const msg = document.getElementById('editMsg');
+  try {
+    const res = await fetch(API + '/api/service-requests/' + cur.id + '/details', {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ customerName: document.querySelector('#editFields [data-cname]').value, details })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { msg.textContent = data.error || 'Could not save the form.'; return; }
+    cur = data.request;
+    document.getElementById('dName').textContent = cur.customerName + ' – ' + cur.serviceType;
+    document.getElementById('dMeta').textContent = 'Mobile ' + cur.customerPhone + ' · Request ' + cur.id;
+    document.getElementById('dSlip').innerHTML = SlipLib.hasSlip(cur) ? SlipLib.renderSlip(cur, csp) : '<div class="empty">No slip for this service. Verify the customer in person.</div>';
+    closeEdit();
+    refresh();
+  } catch (e) { msg.textContent = 'Could not reach the server.'; }
+}
 
 async function setStatus(status){
   if (!cur) return;
@@ -319,22 +536,34 @@ function loadAvail(c){
   pick(avail.status, true);
   drawChips();
 }
+const STATUS_ORDER = ['OPEN', 'TEMPORARILY_UNAVAILABLE', 'CLOSED'];
+function pickIndex(i){ pick(STATUS_ORDER[Number(i)]); }
 function pick(st, silent){
   avail.status = st;
-  ['OPEN', 'TEMPORARILY_UNAVAILABLE', 'CLOSED'].forEach(s => {
-    const el = document.getElementById('p-' + s);
-    el.className = 'pill' + (s === st ? ' on-' + (s === 'OPEN' ? 'open' : s === 'CLOSED' ? 'closed' : 'temp') : '');
+  const idx = STATUS_ORDER.indexOf(st);
+  document.getElementById('stSlider').value = idx < 0 ? 0 : idx;
+  STATUS_ORDER.forEach(s => {
+    document.getElementById('sl-' + s).classList.toggle('on', s === st);
   });
+  // Open: nothing else is shown. Temporarily closed or closed: reason, dates and notes appear
+  document.getElementById('detailsBox').style.display = st === 'OPEN' ? 'none' : 'block';
   const b = document.getElementById('stBadge');
   b.textContent = st === 'TEMPORARILY_UNAVAILABLE' ? 'TEMP CLOSED' : st;
   b.className = 'badge ' + (st === 'OPEN' ? 'b-open' : st === 'CLOSED' ? 'b-closed' : 'b-temp');
 }
+// Adds one closed day, or every day from From to To (inclusive), e.g. 2 or 4 days
 function addHoliday(){
-  const d = document.getElementById('hDate').value;
-  if (!d) return;
-  if (!avail.holidays.includes(d)) avail.holidays.push(d);
+  const from = document.getElementById('hFrom').value;
+  const to = document.getElementById('hTo').value || from;
+  if (!from) return alert('Pick the first closed date.');
+  if (to < from) return alert('The To date must be on or after the From date.');
+  const days = Math.round((new Date(to) - new Date(from)) / 86400000) + 1;
+  if (days > 60) return alert('A closure can be at most 60 days at a time.');
+  for (let i = 0; i < days; i++) {
+    const d = new Date(new Date(from).getTime() + i * 86400000).toISOString().slice(0, 10);
+    if (!avail.holidays.includes(d)) avail.holidays.push(d);
+  }
   avail.holidays.sort();
-  document.getElementById('hDate').value = '';
   drawChips();
 }
 function addIssue(){
@@ -353,7 +582,10 @@ function drawChips(){
 }
 async function saveAvail(){
   const toast = document.getElementById('saveToast');
-  avail.reason = document.getElementById('reason').value.trim();
+  // A note still typed in the box is added when saving
+  if (avail.status !== 'OPEN' && document.getElementById('iText').value.trim()) addIssue();
+  // An open kiosk has no reason to show customers
+  avail.reason = avail.status === 'OPEN' ? '' : document.getElementById('reason').value.trim();
   try {
     const res = await fetch(API + '/api/csp/' + csp.id + '/availability', {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' },

@@ -341,7 +341,20 @@
   .fb-msg { margin-top: 12px; font-size: 13.5px; font-weight: 600; min-height: 18px; }
   .fb-msg.ok { color: var(--green); }
   .fb-msg.err { color: #b91c1c; }
+  .fb-msg.warn { color: #b45309; }
+  .badge.temp { background: #fef3c7; color: #b45309; }
+  .live-pop-wrap { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: flex; align-items: center; justify-content: center; z-index: 500; padding: 16px; }
+  .live-pop { background: #fff; border-radius: 16px; padding: 22px; max-width: 380px; width: 100%; text-align: center; box-shadow: 0 18px 40px rgba(0,0,0,.25); }
+  .live-pop-tag { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 20px; margin-bottom: 10px; }
+  .live-pop-tag.warn { background: #fef3c7; color: #b45309; }
+  .live-pop-tag.good { background: #e6f7ee; color: var(--green); }
+  .live-pop h3 { margin: 0 0 8px; font-size: 18px; color: var(--ink-dark); }
+  .live-pop p { font-size: 13.5px; color: var(--ink); margin: 0 0 8px; line-height: 1.45; }
+  .live-pop .live-pop-sub { color: var(--ink-light); font-size: 12.5px; margin-bottom: 14px; }
   .svc-item.disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+  .csp-tap { cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+  .csp-tap:hover, .csp-tap:focus { border-color: var(--amber); box-shadow: 0 2px 10px rgba(255,168,0,.18); }
+  tr.csp-tap:hover td { background: #fff7e6; }
 
   /* Digital Slip Modal */
   #action-modal {
@@ -373,6 +386,18 @@
   .totalbar { display: flex; justify-content: space-between; background: var(--amber-soft); border-radius: 8px; padding: 10px; margin: 10px 0; font-size: 15px; color: var(--ink-dark); }
   .spin { width: 34px; height: 34px; border: 3px solid var(--line); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 12px; }
   @keyframes spin { to { transform: rotate(360deg); } }
+/* AI form assistant: hints and autofill (advisory only) */
+.fa-tools { display:flex; justify-content:flex-end; margin:-2px 0 8px; }
+.fa-btn { background:none; border:1px solid var(--primary); color:var(--primary); border-radius:8px; padding:6px 10px; font-size:12px; font-weight:700; cursor:pointer; }
+.fa-box { display:none; margin:-2px 0 12px; padding:10px 12px; border-radius:10px; font-size:12.5px; line-height:1.45; }
+.fa-box.show { display:block; }
+.fa-box.ok { background:#eef7f0; color:#1f5d33; }
+.fa-box.check { background:#fff7e6; color:#7a4a00; }
+.fa-box ul { margin:4px 0 0 16px; padding:0; }
+input.fa-bad { border:2px solid #dc2626 !important; background:#fef2f2 !important; }
+input.fa-warn { border:2px solid #f59e0b !important; background:#fffbeb !important; }
+.fa-field-msg { font-size:12px; line-height:1.35; color:#b91c1c; margin:-6px 0 10px 4px; font-weight:600; }
+.fa-field-msg.warn { color:#92400e; }
 </style>
 </head>
 <body>
@@ -422,13 +447,13 @@
       </div>
 
       <div class="cards-grid">
-        <!-- 1. Find CSP -->
+        <!-- 1. CSP Near Me (1-tap AI location finder) -->
         <div class="section-card" onclick="openFindCsp()">
           <div class="card-left">
             <div class="card-icon">📍</div>
             <div class="card-text">
-              <h3 data-i18n="card_find_title">Find CSP</h3>
-              <p data-i18n="card_find_desc">Detect your location & compare nearest CSPs with live cash balance</p>
+              <h3>CSP Near Me</h3>
+              <p>Tap once to fetch your location and see nearby open CSPs</p>
             </div>
           </div>
           <div class="card-arrow">&rarr;</div>
@@ -610,30 +635,15 @@
       <h2 class="page-title">Rate Your Service</h2>
       <p class="page-desc">Tell us how the operator served you. Your feedback goes to the kiosk operator and Eko management.</p>
 
-      <div class="fb-form">
-        <label class="fb-label" for="fbCsp">Which kiosk did you visit?</label>
-        <select id="fbCsp" class="fb-select"></select>
+      <!-- The feedback form is rendered here by JS (see mountFeedback) -->
+      <div id="fbHost"></div>
+    </div>
 
-        <label class="fb-label">Service quality (stars)</label>
-        <div class="fb-stars" data-key="serviceRating"></div>
-
-        <label class="fb-label">Operator behaviour &amp; courtesy (stars)</label>
-        <div class="fb-stars" data-key="behaviourRating"></div>
-
-        <label class="fb-label">What is this about? (optional)</label>
-        <div class="fb-topics" id="fbTopics"></div>
-
-        <label class="fb-label" for="fbComment">Comments (optional)</label>
-        <textarea id="fbComment" class="fb-textarea" maxlength="500" placeholder="What went well, or what should improve?"
-          oninput="document.getElementById('fbCount').textContent = this.value.length"></textarea>
-        <div style="font-size:12px; color:var(--ink-light); text-align:right; margin-top:4px;"><span id="fbCount">0</span>/500</div>
-
-        <label class="fb-label" for="fbName">Your name (optional)</label>
-        <input id="fbName" class="fb-input" maxlength="60" placeholder="Leave blank to stay anonymous"/>
-
-        <button class="btn" id="fbSubmit" onclick="submitFeedback()" style="margin-top:18px;">Submit Feedback</button>
-        <div id="fbMsg" class="fb-msg" role="status"></div>
-      </div>
+    <!-- KIOSK PAGE: everything about one CSP, with a feedback form for that CSP -->
+    <div id="screen-csp" class="screen">
+      <button class="back-btn" id="cspBack" onclick="cspGoBack()">&larr; Back</button>
+      <div id="cspInfo"></div>
+      <div id="cspFbBox"></div>
     </div>
 
     <!-- SCREEN 6: SUPPORT PAGE -->
@@ -728,10 +738,13 @@
     <div id="depositScreen" class="flow-screen">
       <button class="back-btn" onclick="showModalFlow('svcScreen')">&larr; Back</button>
       <h3 style="margin:0 0 8px; color:var(--ink-dark); font-size:17px;">Generate Deposit Slip</h3>
+      <p style="font-size:12.5px; color:var(--amber-dark); font-weight:700; margin:0 0 10px;">Limit: ₹50,000 deposit per bank account and per mobile number per day, at any kiosk.</p>
       <div class="chosen" id="depCsp"></div>
-      <input id="dName" placeholder="Your Name"/>
       <input id="dPhone" placeholder="Mobile Number" readonly/>
-      <input id="dAcc" placeholder="SBI Account Number (optional)" inputmode="numeric" maxlength="18"/>
+      <input id="dName" placeholder="Your Name" oninput="faSchedule('depositScreen')"/>
+      <input id="dAcc" placeholder="SBI Account Number (optional)" inputmode="numeric" maxlength="18" oninput="faSchedule('depositScreen')"/>
+      <div class="fa-tools"><button class="fa-btn" type="button" onclick="faAutofill('depositScreen')">Fill from my last deposit</button></div>
+      <div class="fa-box" id="faDepBox"></div>
       <p style="font-size:12.5px; font-weight:600; margin:4px 0 6px;">Denominations:</p>
       <div id="noteRows"></div>
       <div class="noterow"><span class="nl">Coins (₹ value)</span><input id="coins" type="number" min="0" placeholder="0" oninput="calcDep()"/></div>
@@ -743,11 +756,14 @@
     <div id="withdrawScreen" class="flow-screen">
       <button class="back-btn" onclick="showModalFlow('svcScreen')">&larr; Back</button>
       <h3 style="margin:0 0 8px; color:var(--ink-dark); font-size:17px;">Cash Withdrawal Slip</h3>
+      <p style="font-size:12.5px; color:var(--amber-dark); font-weight:700; margin:0 0 10px;">Limit: ₹30,000 withdrawal per bank account and per mobile number per day, at any kiosk.</p>
       <div class="chosen" id="wdCsp"></div>
-      <input id="wName" placeholder="Account Holder Name"/>
       <input id="wPhone" placeholder="Mobile Number" readonly/>
-      <input id="wAcc" placeholder="SBI Account Number (9-18 digits)" inputmode="numeric" maxlength="18"/>
-      <input id="wAmount" type="number" min="1" placeholder="Amount in ₹" oninput="wdWords()"/>
+      <input id="wName" placeholder="Account Holder Name" oninput="faSchedule('withdrawScreen')"/>
+      <input id="wAcc" placeholder="SBI Account Number (9-18 digits)" inputmode="numeric" maxlength="18" oninput="faSchedule('withdrawScreen')"/>
+      <div class="fa-tools"><button class="fa-btn" type="button" onclick="faAutofill('withdrawScreen')">Fill from my last withdrawal</button></div>
+      <div class="fa-box" id="faWdBox"></div>
+      <input id="wAmount" type="number" min="1" placeholder="Amount in ₹" oninput="wdWords();faSchedule('withdrawScreen')"/>
       <p id="wWords" style="font-size:12px; color:var(--primary); margin:-6px 0 10px; font-weight:600;"></p>
       <button class="btn" onclick="submitWithdraw()">Generate Withdrawal Slip</button>
     </div>
@@ -757,18 +773,20 @@
       <button class="back-btn" onclick="showModalFlow('svcScreen')">&larr; Back</button>
       <h3 style="margin:0 0 8px; color:var(--ink-dark); font-size:17px;">Money Transfer (NEFT / RTGS)</h3>
       <div class="chosen" id="trCsp"></div>
-      <select id="tMode" onchange="trMode()"><option value="NEFT">NEFT (Cash or SBI Account)</option><option value="RTGS">RTGS (Min ₹2,00,000)</option></select>
+      <select id="tMode" onchange="trMode();faSchedule('transferScreen')"><option value="NEFT">NEFT (Cash or SBI Account)</option><option value="RTGS">RTGS (Min ₹2,00,000)</option></select>
       <p id="tModeNote" style="font-size:12px; color:var(--ink-light); margin:-6px 0 10px;">Cash NEFT up to ₹50,000 per transfer.</p>
-      <input id="tName" placeholder="Applicant Name"/>
+      <input id="tName" placeholder="Applicant Name" oninput="faSchedule('transferScreen')"/>
       <input id="tPhone" placeholder="Mobile Number" readonly/>
       <input id="tAddr" placeholder="Applicant Address"/>
-      <input id="tDebit" placeholder="Your SBI Account No (Required for RTGS, optional for Cash NEFT)"/>
-      <input id="tAmount" type="number" min="1" placeholder="Transfer Amount in ₹" oninput="trWords()"/>
+      <input id="tDebit" placeholder="Your SBI Account No (Required for RTGS, optional for Cash NEFT)" oninput="faSchedule('transferScreen')"/>
+      <input id="tAmount" type="number" min="1" placeholder="Transfer Amount in ₹" oninput="trWords();faSchedule('transferScreen')"/>
       <p id="tWords" style="font-size:12px; color:var(--primary); margin:-6px 0 10px; font-weight:600;"></p>
-      <input id="tBenName" placeholder="Beneficiary Full Name"/>
+      <input id="tBenName" placeholder="Beneficiary Full Name" oninput="faSchedule('transferScreen')"/>
       <input id="tBenBank" placeholder="Beneficiary Bank & Branch"/>
-      <input id="tIfsc" placeholder="IFSC Code (e.g. SBIN0001234)" maxlength="11" style="text-transform:uppercase"/>
-      <input id="tBenAcc" placeholder="Beneficiary Account Number" inputmode="numeric"/>
+      <input id="tIfsc" placeholder="IFSC Code (e.g. SBIN0001234)" maxlength="11" style="text-transform:uppercase" oninput="faSchedule('transferScreen')"/>
+      <input id="tBenAcc" placeholder="Beneficiary Account Number" inputmode="numeric" oninput="faSchedule('transferScreen')"/>
+      <div class="fa-tools"><button class="fa-btn" type="button" onclick="faAutofill('transferScreen')">Fill from my last transfer</button></div>
+      <div class="fa-box" id="faTrBox"></div>
       <input id="tBenAcc2" placeholder="Confirm Beneficiary Account Number" inputmode="numeric"/>
       <button class="btn" onclick="submitTransfer()">Generate Transfer Slip</button>
     </div>
@@ -803,10 +821,11 @@
     <!-- DONE SLIP -->
     <div id="doneScreen" class="flow-screen">
       <div style="text-align:center;">
-        <h3 style="margin:0 0 8px; color:var(--green); font-size:20px;">✓ Slip Generated</h3>
+        <h3 id="doneTitle" style="margin:0 0 8px; color:var(--ink-dark); font-size:20px;">Review Your Slip</h3>
         <p id="doneText" style="font-size:13.5px; color:var(--ink); margin-bottom:12px;"></p>
         <div id="slipBox" style="text-align:left;"></div>
-        <button class="btn" onclick="window.print()" style="margin-top:12px;">🖨️ Print / Save Slip</button>
+        <button class="btn" id="submitReqBtn" onclick="submitPendingRequest()" style="margin-top:12px;">✓ Submit</button>
+        <button class="btn" id="printBtn" onclick="window.print()" style="margin-top:12px; display:none;">🖨️ Print / Save Slip</button>
         <button class="btn ghost" onclick="closeModal()">Close</button>
       </div>
     </div>
@@ -1670,6 +1689,22 @@ function getLocation(){
   });
 }
 
+// Status wording: Open, Closing soon, Temporarily closed, Unknown, and Closed
+function statusLabel(status) {
+  const hi = currentLang === 'hi';
+  if (status === 'OPEN') return hi ? 'खुला है' : 'Open';
+  if (status === 'CLOSING_SOON') return hi ? 'जल्द बंद होगा' : 'Closing soon';
+  if (status === 'TEMPORARILY_UNAVAILABLE') return hi ? 'अस्थायी रूप से बंद' : 'Temporarily closed';
+  if (status === 'UNKNOWN') return hi ? 'स्थिति अज्ञात' : 'Status unknown';
+  return hi ? 'बंद है' : 'Closed';
+}
+function statusBadgeClass(status) {
+  return status === 'OPEN' ? 'open' : (status === 'TEMPORARILY_UNAVAILABLE' || status === 'CLOSING_SOON') ? 'temp' : 'closed';
+}
+function escHtml(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
 function renderNearbyListWithLang() {
   const listContainer = document.getElementById('nearbyCspList');
   const t = I18N[currentLang] || I18N.en;
@@ -1677,10 +1712,10 @@ function renderNearbyListWithLang() {
     const open = c.status === 'OPEN';
     const isAvail = (c.cashAvailable || 0) > 5000;
     return `
-      <div class="csp-card">
+      <div class="csp-card csp-tap" onclick="openCspPage('${c.id}')">
         <div class="csp-header-row">
           <div class="csp-title">${c.name}</div>
-          <span class="badge ${open ? 'open' : 'closed'}">${open ? (currentLang === 'hi' ? 'खुला है' : 'Open') : (currentLang === 'hi' ? 'बंद है' : 'Closed')}</span>
+          <span class="badge ${statusBadgeClass(c.status)}">${statusLabel(c.status)}</span>
         </div>
         <div class="csp-meta">
           📍 ${c.address}<br>
@@ -1688,8 +1723,8 @@ function renderNearbyListWithLang() {
           💵 ${t.cash_service}: <span class="badge ${isAvail ? 'open' : 'closed'}">${isAvail ? t.available : t.limited}</span> &middot; 🕒 ${c.operatingHours || '09:00 AM – 07:00 PM'}
         </div>
         <div class="csp-actions">
-          <button class="btn-select" onclick="selectCsp('${c.id}')">${t.select_slip}</button>
-          <a class="btn-map" target="_blank" rel="noopener"
+          <button class="btn-select" onclick="event.stopPropagation(); selectCsp('${c.id}')">${t.select_slip}</button>
+          <a class="btn-map" target="_blank" rel="noopener" onclick="event.stopPropagation()"
              href="https://www.google.com/maps/dir/?api=1&destination=${c.coordinates.lat},${c.coordinates.lng}&travelmode=driving">
              🚗 ${t.directions}
           </a>
@@ -1725,13 +1760,54 @@ async function detectAndCompare() {
   if (fallback) {
     bannerText.innerHTML = '⚠️ GPS permission not granted. Showing outlets near <b>DLF Phase 3, Gurgaon (Default)</b>:';
   } else {
-    bannerText.innerHTML = `🎯 <b>GPS:</b> (${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)})`;
+    bannerText.innerHTML = `🎯 <b>Location found</b> (${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)})`;
   }
 
-  nearbyCsps = allCsps.map(c => ({
-    ...c,
-    dist: km(loc, c.coordinates)
-  })).sort((a, b) => a.dist - b.dist);
+  // Ask the AI CSP Locator Agent to fetch, evaluate live schedules, and rank nearby CSPs
+  let aiResults = null;
+  try {
+    const sid = sessionStorage.getItem('customer_loc_sid') || ('c_' + Math.random().toString(36).slice(2));
+    sessionStorage.setItem('customer_loc_sid', sid);
+    const aiRes = await fetch(API + '/api/locator/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sessionId: sid,
+        message: 'Find the nearest open CSPs to me',
+        location: { lat: loc.lat, lng: loc.lng },
+        radiusKm: 5
+      })
+    });
+    if (aiRes.ok) {
+      const data = await aiRes.json();
+      if (Array.isArray(data.results) && data.results.length) {
+        aiResults = data.results;
+      }
+    }
+  } catch(e) {}
+
+  if (aiResults) {
+    const byId = new Map((allCsps || []).map(c => [c.id, c]));
+    nearbyCsps = aiResults.map(r => {
+      const local = byId.get(r.id) || {};
+      return {
+        ...local,
+        id: r.id,
+        name: r.name,
+        address: r.address,
+        coordinates: local.coordinates || { lat: r.lat, lng: r.lng },
+        status: r.status && r.status.code ? r.status.code : (local.status || 'OPEN'),
+        operatingHours: r.operatingHours || local.operatingHours,
+        cashAvailable: local.cashAvailable != null ? local.cashAvailable : 25000,
+        dist: r.distanceKm != null ? r.distanceKm : km(loc, { lat: r.lat, lng: r.lng })
+      };
+    });
+  } else {
+    nearbyCsps = allCsps.map(c => ({
+      ...c,
+      dist: km(loc, c.coordinates)
+    })).sort((a, b) => a.dist - b.dist);
+  }
 
   loader.style.display = 'none';
   listContainer.style.display = 'block';
@@ -1823,13 +1899,13 @@ function renderDirectoryTable() {
   }
 
   tbody.innerHTML = list.map(c => `
-    <tr>
+    <tr class="csp-tap" onclick="openCspPage('${c.id}')">
       <td><b>${c.name}</b><br><small style="color:var(--ink-light);">${c.id}</small></td>
       <td>${c.address}</td>
       <td>${c.operatorName || 'SBI CSP'}<br><small><a href="tel:${c.operatorPhone}" style="color:var(--primary);">${c.operatorPhone || ''}</a></small></td>
       <td><span class="badge ${c.cashAvailable > 5000 ? 'open' : 'closed'}">${c.cashAvailable > 5000 ? 'Available' : 'Limited'}</span></td>
-      <td><span class="badge ${c.status === 'OPEN' ? 'open' : 'closed'}">${c.status}</span></td>
-      <td><button class="btn" style="padding:6px 12px; font-size:12px; width:auto;" onclick="selectCsp('${c.id}')">Select</button></td>
+      <td><span class="badge ${statusBadgeClass(c.status)}">${statusLabel(c.status)}</span></td>
+      <td><button class="btn" style="padding:6px 12px; font-size:12px; width:auto;" onclick="event.stopPropagation(); selectCsp('${c.id}')">Select</button></td>
     </tr>
   `).join('');
 }
@@ -1842,8 +1918,10 @@ const SLIP_SCREENS = ['depositScreen', 'withdrawScreen', 'transferScreen', 'open
 function showModalFlow(id) {
   document.querySelectorAll('.flow-screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
-  // A slip for a closed kiosk is shown locked: pre-filled fields and its submit button are disabled
-  const locked = SLIP_SCREENS.includes(id) && isCspClosed(picked);
+  // A slip for a closed kiosk is shown locked: pre-filled fields and its submit button are disabled.
+  // Other screens (service list, OTP, profile) keep their own button state.
+  if (!SLIP_SCREENS.includes(id)) return;
+  const locked = isCspClosed(picked);
   document.querySelectorAll(`#${id} input, #${id} textarea, #${id} select, #${id} .btn`).forEach(el => { el.disabled = locked; });
 }
 
@@ -1865,11 +1943,15 @@ function selectCsp(cspId) {
       <span class="tick"></span>
     </div>
   `).join('');
+  const temp = picked.status === 'TEMPORARILY_UNAVAILABLE';
   const note = document.getElementById('modalClosedNote');
-  note.style.display = closed ? 'block' : 'none';
+  note.className = 'fb-msg ' + (closed ? 'err' : 'warn');
+  note.style.display = closed || temp ? 'block' : 'none';
   note.textContent = closed
     ? 'This kiosk is closed right now' + (picked.statusReason ? ': ' + picked.statusReason : '') + '. Services cannot be requested.'
-    : '';
+    : temp
+      ? 'This kiosk is temporarily closed' + (picked.statusReason ? ': ' + picked.statusReason : '') + '.'
+      : '';
   document.getElementById('modalSvcNext').disabled = true;
   openModal();
   showModalFlow('svcScreen');
@@ -1927,7 +2009,7 @@ const FB_TOPICS = [
 const fbState = { serviceRating: 0, behaviourRating: 0, topic: null };
 
 function renderFeedbackForm() {
-  document.querySelectorAll('#screen-feedback .fb-stars').forEach(box => {
+  document.querySelectorAll('.fb-stars').forEach(box => {
     const key = box.dataset.key;
     box.innerHTML = [1, 2, 3, 4, 5].map(n =>
       `<button type="button" class="fb-star ${fbState[key] >= n ? 'on' : ''}" onclick="setFbStars('${key}', ${n})" aria-label="${n} star${n > 1 ? 's' : ''}">★</button>`
@@ -1940,18 +2022,177 @@ function renderFeedbackForm() {
 function setFbStars(key, n) { fbState[key] = n; renderFeedbackForm(); }
 function setFbTopic(value) { fbState.topic = fbState.topic === value ? null : value; renderFeedbackForm(); }
 
+// The feedback form, rendered into the feedback screen (kiosk picker) or the kiosk page (kiosk fixed)
+function feedbackFormHTML(showSelect) {
+  return `
+    <div class="fb-form">
+      ${showSelect
+        ? `<label class="fb-label" for="fbCsp">Which kiosk did you visit?</label><select id="fbCsp" class="fb-select"></select>`
+        : `<input type="hidden" id="fbCsp"/>`}
+
+      <label class="fb-label">Service quality (stars)</label>
+      <div class="fb-stars" data-key="serviceRating"></div>
+
+      <label class="fb-label">Operator behaviour &amp; courtesy (stars)</label>
+      <div class="fb-stars" data-key="behaviourRating"></div>
+
+      <label class="fb-label">What is this about? (optional)</label>
+      <div class="fb-topics" id="fbTopics"></div>
+
+      <label class="fb-label" for="fbComment">Comments (optional)</label>
+      <textarea id="fbComment" class="fb-textarea" maxlength="500" placeholder="What went well, or what should improve?"
+        oninput="document.getElementById('fbCount').textContent = this.value.length"></textarea>
+      <div style="font-size:12px; color:var(--ink-light); text-align:right; margin-top:4px;"><span id="fbCount">0</span>/500</div>
+
+      <label class="fb-label" for="fbName">Your name (optional)</label>
+      <input id="fbName" class="fb-input" maxlength="60" placeholder="Leave blank to stay anonymous"/>
+
+      <button class="btn" id="fbSubmit" onclick="submitFeedback()" style="margin-top:18px;">Submit Feedback</button>
+      <div id="fbMsg" class="fb-msg" role="status"></div>
+    </div>`;
+}
+
+// Only one feedback form exists at a time: it is rendered into the host that is being shown
+function mountFeedback(where, showSelect, cspId) {
+  document.getElementById('fbHost').innerHTML = where === 'fbHost' ? feedbackFormHTML(showSelect) : '';
+  document.getElementById('cspFbBox').innerHTML = where === 'cspFbBox' ? feedbackFormHTML(false) : '';
+  if (cspId) document.getElementById('fbCsp').value = cspId;
+  fbState.serviceRating = 0;
+  fbState.behaviourRating = 0;
+  fbState.topic = null;
+  renderFeedbackForm();
+}
+
 async function openFeedback(cspId) {
-  const sel = document.getElementById('fbCsp');
   let list = allCsps;
   if (!list.length) list = await fetch(API + '/api/csps').then(r => r.json()).catch(() => []);
-  sel.innerHTML = '';
+  mountFeedback('fbHost', true);
+  const sel = document.getElementById('fbCsp');
   sel.appendChild(new Option('Choose a kiosk…', ''));
   list.forEach(c => sel.appendChild(new Option(c.name, c.id)));
   if (cspId) sel.value = cspId;
-  document.getElementById('fbMsg').textContent = '';
   goScreen('feedback');
-  renderFeedbackForm();
 }
+
+// ----- Kiosk page: details, latest updates, ratings and feedback for one CSP -----
+let cspPageId = null;
+let cspPageReturn = 'home';
+
+async function openCspPage(cspId) {
+  const active = document.querySelector('.screen.active');
+  cspPageReturn = active && active.id.startsWith('screen-') ? active.id.slice(7) : 'home';
+  if (!allCsps.length) allCsps = await fetch(API + '/api/csps').then(r => r.json()).catch(() => []);
+  cspPageId = cspId;
+  mountFeedback('cspFbBox', false, cspId);
+  goScreen('csp');
+  renderCspInfo();
+}
+
+function cspGoBack() {
+  cspPageId = null;
+  goScreen(cspPageReturn);
+}
+
+async function renderCspInfo() {
+  const id = cspPageId;
+  const box = document.getElementById('cspInfo');
+  if (!id || !box) return;
+  const c = allCsps.find(x => x.id === id) || nearbyCsps.find(x => x.id === id);
+  if (!c) { box.innerHTML = '<div class="empty">Kiosk not found.</div>'; return; }
+
+  const notices = (notifications || []).filter(n => n.cspId === id).slice(0, 5);
+  const queue = await fetch(API + '/api/csp/' + encodeURIComponent(id) + '/queue').then(r => r.json()).catch(() => null);
+  const fb = await fetch(API + '/api/feedback?cspId=' + encodeURIComponent(id)).then(r => r.json()).catch(() => []);
+  if (cspPageId !== id) return; // user moved to another kiosk while loading
+  const avg = (list, key) => {
+    const v = list.map(f => Number(f[key] || 0)).filter(x => x > 0);
+    return v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) : null;
+  };
+  const overall = avg(fb, 'rating');
+  const svc = avg(fb, 'serviceRating');
+  const beh = avg(fb, 'behaviourRating');
+  const comments = fb.filter(f => f.comment && f.comment !== 'Feedback submitted').slice(0, 3);
+  const topicLabel = t => (FB_TOPICS.find(x => x[0] === t) || [null, 'General'])[1];
+  const hours = c.operatingHours || '09:00 AM – 07:00 PM';
+  const services = c.services && c.services.length ? c.services : [
+    'Cash Deposit', 'Cash Withdrawal (AePS / Micro-ATM)', 'New Account Opening (Savings / PMJDY)', 'Money Transfer (IMPS / NEFT / RTGS)', 'Bill & Utility Payments'
+  ];
+  const cashLabel = (c.cashAvailable || 0) > 5000 ? 'Available' : 'Limited';
+  const mapsUrl = c.coordinates ? `https://www.google.com/maps/dir/?api=1&destination=${c.coordinates.lat},${c.coordinates.lng}&travelmode=driving` : '#';
+
+  box.innerHTML = `
+    <h2 class="page-title">${escHtml(c.name)}</h2>
+    <div style="margin:6px 0 12px;"><span class="badge ${statusBadgeClass(c.status)}">${statusLabel(c.status)}</span></div>
+    ${c.statusReason ? `<p class="page-desc">${escHtml(c.statusReason)}</p>` : ''}
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+      <button class="btn" style="width:auto;" onclick="selectCsp('${escHtml(id)}')">Select &amp; Pre-fill Slip</button>
+      <a class="btn-map" target="_blank" rel="noopener" href="${mapsUrl}">🚗 Directions</a>
+    </div>
+
+    <div class="support-box">
+      <h3>📍 Location &amp; timings</h3>
+      <div class="contact-line"><div>${escHtml(c.address || '')}${c.landmark ? '<br>Landmark: ' + escHtml(c.landmark) : ''}</div></div>
+      <div class="contact-line"><div>🕒 ${escHtml(hours)} · ${escHtml(c.operatingDays || 'Monday – Saturday')}${c.sundayOpen ? ' · Open on Sunday' : ''}</div></div>
+    </div>
+
+    <div class="support-box">
+      <h3>👤 Operator</h3>
+      <div class="contact-line"><div><b>${escHtml(c.operatorName || 'CSP Operator')}</b>
+        ${c.operatorPhone ? '<br><a href="tel:' + escHtml(c.operatorPhone.replace(/\s/g, '')) + '">' + escHtml(c.operatorPhone) + '</a>' : ''}</div></div>
+    </div>
+
+    <div class="support-box">
+      <h3>💵 Cash service</h3>
+      <div class="contact-line"><span class="badge ${cashLabel === 'Available' ? 'open' : 'closed'}">${cashLabel}</span></div>
+    </div>
+
+    <div class="support-box">
+      <h3>⏱ Queue now</h3>
+      ${!queue ? '' : queue.waiting === 0
+        ? `<p style="font-size:14px; margin:0;"><b>No one is waiting.</b> You can walk in now.</p>`
+        : `<p style="font-size:14px; margin:0;"><b>${queue.waiting} ${queue.waiting === 1 ? 'person' : 'people'} ahead</b> · about <b>${queue.etaMinutes} min</b> wait for the next person.</p>`}
+      ${queue && queue.heldForCash ? `<p style="font-size:12.5px; color:var(--ink-light); margin:6px 0 0;">Some withdrawals are waiting for cash. They do not hold up other customers.</p>` : ''}
+    </div>
+
+    <div class="support-box">
+      <h3>🧾 Services at this kiosk</h3>
+      <ul style="font-size:13.5px; color:var(--ink); padding-left:18px; margin:0;">
+        ${services.map(s => `<li>${escHtml(s)}</li>`).join('')}
+      </ul>
+    </div>
+
+    <div class="support-box">
+      <h3>📢 Latest updates</h3>
+      ${notices.length ? notices.map(n => `
+        <div style="border-left:3px solid var(--primary); padding:6px 10px; margin-bottom:8px; background:#fff; border-radius:6px;">
+          <b style="font-size:13.5px;">${escHtml(n.title)}</b>
+          <div style="font-size:13px; color:var(--ink);">${escHtml(n.message)}</div>
+          <div style="font-size:11px; color:var(--ink-light);">${new Date(n.time).toLocaleString([], { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>
+        </div>`).join('') : '<p style="font-size:13px; color:var(--ink-light); margin:0;">No updates for this kiosk right now.</p>'}
+    </div>
+
+    <div class="support-box">
+      <h3>⭐ Customer ratings</h3>
+      ${overall ? `
+        <p style="font-size:14px; margin:0 0 8px;"><b>${overall} / 5</b> average from ${fb.length} rating${fb.length === 1 ? '' : 's'}
+          ${svc ? ' · Service ' + svc : ''}${beh ? ' · Behaviour ' + beh : ''}</p>
+        ${comments.map(f => `
+          <div style="font-size:13px; color:var(--ink); border-top:1px solid var(--line); padding:8px 0;">
+            <span class="badge open" style="font-size:10px;">${escHtml(topicLabel(f.category))}</span> ${escHtml(f.comment)}
+          </div>`).join('')}`
+        : '<p style="font-size:13px; color:var(--ink-light); margin:0;">No ratings yet. Be the first to rate this kiosk.</p>'}
+    </div>
+
+    <h3 style="font-size:16px; color:var(--ink-dark); margin:18px 0 4px;">Rate this kiosk</h3>
+    <p class="page-desc" style="margin-bottom:6px;">Rate the operator's service and behaviour at ${escHtml(c.name)}.</p>`;
+}
+
+// The kiosk page refreshes its details every 10 seconds; the feedback form is left alone so typing is kept
+setInterval(() => {
+  const screen = document.getElementById('screen-csp');
+  if (cspPageId && screen && screen.classList.contains('active')) renderCspInfo();
+}, 10000);
 
 async function submitFeedback() {
   const msg = document.getElementById('fbMsg');
@@ -1987,6 +2228,7 @@ async function submitFeedback() {
     document.getElementById('fbComment').value = '';
     document.getElementById('fbCount').textContent = '0';
     renderFeedbackForm();
+    if (cspPageId) renderCspInfo(); // show the new rating on the kiosk page
   } catch (e) {
     show('Could not reach the server. Please try again.', false);
   } finally {
@@ -2103,6 +2345,183 @@ function calcDep(){
   document.getElementById('depTotal').textContent = '₹ ' + total.toLocaleString('en-IN');
   return total;
 }
+// The customer reviews the slip first. The request is created only when they press Submit.
+let pendingReq = null;
+
+function previewRequest(payload, label) {
+  const m = auth.mobile;
+  pendingReq = Object.assign({}, payload, {
+    customerName: String(payload.customerName || '').trim() || 'Customer',
+    customerPhone: '+91 ' + m.slice(0, 5) + ' ' + m.slice(5)
+  });
+  const draft = {
+    id: 'Assigned on submit', customerName: pendingReq.customerName, customerPhone: pendingReq.customerPhone,
+    serviceType: pendingReq.serviceType, targetCspId: picked.id, details: pendingReq.details,
+    status: 'DRAFT', createdAt: new Date().toISOString()
+  };
+  document.getElementById('doneText').textContent = label + ' for ' + picked.name + '. Check the details, then press Submit.';
+  document.getElementById('slipBox').innerHTML = SlipLib.hasSlip(draft) ? SlipLib.renderSlip(draft, picked) : '';
+  setDoneMode('draft');
+  showModalFlow('doneScreen');
+}
+
+function setDoneMode(mode) {
+  const draft = mode === 'draft';
+  document.getElementById('doneTitle').textContent = draft ? 'Review Your Slip' : '✓ Request Submitted';
+  document.getElementById('submitReqBtn').style.display = draft ? '' : 'none';
+  document.getElementById('printBtn').style.display = draft ? 'none' : '';
+}
+
+async function submitPendingRequest() {
+  if (!pendingReq) return;
+  const btn = document.getElementById('submitReqBtn');
+  btn.disabled = true;
+  try {
+    const res = await fetch(API + '/api/agents/service-request', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.token },
+      body: JSON.stringify(pendingReq)
+    });
+    const data = await res.json();
+    if (!res.ok) return alert(data.error || 'Could not submit.');
+    pendingReq = null;
+    const held = data.request && data.request.status === 'WAITING_FOR_CASH';
+    document.getElementById('doneText').textContent = held
+      ? 'Cash is not available at ' + picked.name + ' right now. Your request is saved and you will be notified here when cash is available.'
+      : 'Submitted to ' + picked.name + '. Keep this slip with your Transaction ID.';
+    if (held) {
+      // Record the held notice first so the live refresh does not show it twice
+      await fetchNotifications({ silent: true });
+      showLivePopup('Cash is not available at this moment',
+        'Your withdrawal ' + data.request.id + ' at ' + picked.name + ' is saved. We will tell you here as soon as cash is available.', false);
+    }
+    document.getElementById('slipBox').innerHTML = SlipLib.hasSlip(data.request) ? SlipLib.renderSlip(data.request, picked) : '';
+    setDoneMode('submitted');
+  } catch (e) {
+    alert('Could not submit.');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ----- AI form assistant: points out what looks wrong as the customer types, and fills from their own last request.
+// Advisory only: the customer can still submit, and the CSP operator re-verifies the details. -----
+const FA_FORMS = {
+  depositScreen: {
+    serviceType: () => 'Cash Deposit', box: 'faDepBox',
+    name: () => fvalue('dName'),
+    details: () => ({ accountNo: fvalue('dAcc') }),
+    fill: { dName: 'name', dAcc: 'accountNo' },
+    // Which input each issue field points at (issues without an input are shown in the box only)
+    ids: { name: 'dName', account: 'dAcc', accountNo: 'dAcc' }
+  },
+  withdrawScreen: {
+    serviceType: () => 'Cash Withdrawal', box: 'faWdBox',
+    name: () => fvalue('wName'),
+    details: () => ({ accountNo: fvalue('wAcc'), amount: Number(fvalue('wAmount')) || 0 }),
+    fill: { wName: 'name', wAcc: 'accountNo' },
+    ids: { name: 'wName', account: 'wAcc', accountNo: 'wAcc', amount: 'wAmount' }
+  },
+  transferScreen: {
+    serviceType: () => 'Money Transfer (' + (fvalue('tMode') || 'NEFT') + ')', box: 'faTrBox',
+    name: () => fvalue('tName'),
+    details: () => ({
+      mode: fvalue('tMode') || 'NEFT', debitAccount: fvalue('tDebit'), amount: Number(fvalue('tAmount')) || 0,
+      beneficiaryAccount: fvalue('tBenAcc'), ifsc: fvalue('tIfsc').toUpperCase(), beneficiaryName: fvalue('tBenName')
+    }),
+    fill: { tName: 'name', tDebit: 'debitAccount', tAddr: 'address', tBenName: 'beneficiaryName', tBenBank: 'beneficiaryBank', tIfsc: 'ifsc', tBenAcc: 'beneficiaryAccount' },
+    ids: { name: 'tName', account: 'tDebit', accountNo: 'tDebit', debitAccount: 'tDebit', beneficiaryAccount: 'tBenAcc', ifsc: 'tIfsc', beneficiaryName: 'tBenName', amount: 'tAmount' }
+  }
+};
+// Highlights the exact input for each issue (red = must fix, amber = check) and writes the message under it
+function faMark(screen, issues) {
+  const cfg = FA_FORMS[screen];
+  document.querySelectorAll('#' + screen + ' .fa-bad, #' + screen + ' .fa-warn').forEach(el => el.classList.remove('fa-bad', 'fa-warn'));
+  document.querySelectorAll('#' + screen + ' .fa-field-msg').forEach(el => el.remove());
+  const groups = {};
+  for (const i of issues || []) {
+    const id = cfg.ids && cfg.ids[i.field];
+    if (!id) continue;
+    (groups[id] = groups[id] || { severity: 'warning', messages: [] });
+    if (i.severity === 'error') groups[id].severity = 'error';
+    groups[id].messages.push(i.message);
+  }
+  for (const [id, g] of Object.entries(groups)) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    el.classList.add(g.severity === 'error' ? 'fa-bad' : 'fa-warn');
+    const msg = document.createElement('div');
+    msg.className = 'fa-field-msg' + (g.severity === 'error' ? '' : ' warn');
+    msg.textContent = g.messages.join(' ');
+    el.insertAdjacentElement('afterend', msg);
+  }
+}
+function fvalue(id) { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; }
+const faTimers = {};
+function faSchedule(screen) {
+  clearTimeout(faTimers[screen]);
+  faTimers[screen] = setTimeout(() => faCheck(screen), 450);
+}
+async function faCheck(screen) {
+  const cfg = FA_FORMS[screen];
+  const box = document.getElementById(cfg.box);
+  if (!box) return;
+  const details = cfg.details();
+  const anyValue = Object.values(details).some(x => x !== '' && x !== 0) || cfg.name();
+  if (!anyValue) { box.className = 'fa-box'; box.innerHTML = ''; return; }
+  try {
+    const res = await fetch(API + '/api/form-assist/check', {
+      method: 'POST',
+      // The login token lets the check compare with this customer's own earlier requests
+      headers: Object.assign({ 'Content-Type': 'application/json' }, auth && auth.token ? { 'Authorization': 'Bearer ' + auth.token } : {}),
+      body: JSON.stringify({ serviceType: cfg.serviceType(), customerName: cfg.name(), details })
+    });
+    const data = await res.json();
+    faMark(screen, data.issues);
+    if (!data.issues || !data.issues.length) {
+      box.className = 'fa-box ok show';
+      box.innerHTML = 'The details look correct so far.';
+      return;
+    }
+    box.className = 'fa-box check show';
+    box.innerHTML = '<b>Please check the highlighted fields:</b><ul>' + data.issues.map(i => '<li>' + escHtml(i.message) + '</li>').join('') + '</ul>';
+  } catch (e) {
+    faMark(screen, []);
+    box.className = 'fa-box'; box.innerHTML = '';
+  }
+}
+async function faAutofill(screen) {
+  const cfg = FA_FORMS[screen];
+  const box = document.getElementById(cfg.box);
+  if (!auth || !auth.token) {
+    box.className = 'fa-box check show';
+    box.innerHTML = 'Verify your mobile number first, then the form can be filled from your last request.';
+    return;
+  }
+  try {
+    const res = await fetch(API + '/api/form-assist/autofill?serviceType=' + encodeURIComponent(cfg.serviceType()), {
+      headers: { 'Authorization': 'Bearer ' + auth.token }
+    });
+    const data = await res.json();
+    if (!data.found) {
+      box.className = 'fa-box check show';
+      box.innerHTML = escHtml(data.note || 'No earlier requests to fill from.');
+      return;
+    }
+    let filled = 0;
+    for (const [inputId, key] of Object.entries(cfg.fill)) {
+      const el = document.getElementById(inputId);
+      const val = data.fields[key];
+      if (el && val && !String(el.value || '').trim()) { el.value = val; filled++; }
+    }
+    box.className = 'fa-box ok show';
+    box.innerHTML = escHtml(data.note) + (filled ? ' Filled ' + filled + ' empty field' + (filled > 1 ? 's' : '') + '. Please check them.' : ' All matching fields already have values.');
+    faSchedule(screen);
+  } catch (e) {
+    box.className = 'fa-box check show';
+    box.innerHTML = 'Could not fill the form right now. Please type the details.';
+  }
+}
+
 async function submitDeposit(){
   const name = document.getElementById('dName').value.trim();
   const phone = document.getElementById('dPhone').value.trim();
@@ -2112,16 +2531,8 @@ async function submitDeposit(){
   const total = calcDep();
   if (!name) return alert('Enter name');
   if (total <= 0) return alert('Enter count of notes');
-  try {
-    const res = await fetch(API + '/api/agents/service-request', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.token },
-      body: JSON.stringify({ customerName: name, customerPhone: '+91 ' + phone, serviceType: 'Cash Deposit', targetCspId: picked.id, details: { accountNo: acc, notes, coins, total } })
-    });
-    const data = await res.json();
-    document.getElementById('doneText').textContent = 'Deposit slip created for ' + picked.name + '.';
-    document.getElementById('slipBox').innerHTML = SlipLib.renderSlip(data.request, picked);
-    showModalFlow('doneScreen');
-  } catch (e) { alert('Could not submit.'); }
+  if (total > 50000) return alert('A bank account or mobile number can deposit up to ₹50,000 per day across all kiosks. Please reduce the amount.');
+  previewRequest({ customerName: name, serviceType: 'Cash Deposit', targetCspId: picked.id, details: { accountNo: acc, notes, coins, total } }, 'Deposit slip');
 }
 
 function wdWords(){
@@ -2133,19 +2544,10 @@ async function submitWithdraw(){
   const phone = document.getElementById('wPhone').value.trim();
   const acc = document.getElementById('wAcc').value.trim();
   const amount = Math.floor(Number(document.getElementById('wAmount').value || 0));
+  if (amount > 30000) return alert('A bank account or mobile number can withdraw up to ₹30,000 per day across all kiosks. Please reduce the amount.');
   if (!name) return alert('Enter name');
   if (amount <= 0) return alert('Enter amount');
-  if (amount > Number(picked.cashAvailable || 0)) return alert('Amount exceeds CSP available cash of ₹' + Number(picked.cashAvailable || 0).toLocaleString('en-IN'));
-  try {
-    const res = await fetch(API + '/api/agents/service-request', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.token },
-      body: JSON.stringify({ customerName: name, customerPhone: '+91 ' + phone, serviceType: 'Cash Withdrawal', targetCspId: picked.id, details: { accountNo: acc, amount, total: amount } })
-    });
-    const data = await res.json();
-    document.getElementById('doneText').textContent = 'Withdrawal slip created for ' + picked.name + '.';
-    document.getElementById('slipBox').innerHTML = SlipLib.renderSlip(data.request, picked);
-    showModalFlow('doneScreen');
-  } catch (e) { alert('Could not submit.'); }
+  previewRequest({ customerName: name, serviceType: 'Cash Withdrawal', targetCspId: picked.id, details: { accountNo: acc, amount, total: amount } }, 'Withdrawal slip');
 }
 
 function trWords(){
@@ -2164,16 +2566,7 @@ async function submitTransfer(){
   if (amount <= 0) return alert('Enter amount');
   if (acc !== acc2) return alert('Account numbers do not match');
   const details = { mode, amount, total: amount, payBy: debit ? 'Account' : 'Cash', debitAccount: debit, address: v('tAddr'), beneficiaryName: v('tBenName'), beneficiaryBank: v('tBenBank'), ifsc, beneficiaryAccount: acc };
-  try {
-    const res = await fetch(API + '/api/agents/service-request', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.token },
-      body: JSON.stringify({ customerName: v('tName'), customerPhone: '+91 ' + v('tPhone'), serviceType: 'Money Transfer (' + mode + ')', targetCspId: picked.id, details })
-    });
-    const data = await res.json();
-    document.getElementById('doneText').textContent = 'Transfer slip created for ' + picked.name + '.';
-    document.getElementById('slipBox').innerHTML = SlipLib.renderSlip(data.request, picked);
-    showModalFlow('doneScreen');
-  } catch (e) { alert('Could not submit.'); }
+  previewRequest({ customerName: v('tName'), serviceType: 'Money Transfer (' + mode + ')', targetCspId: picked.id, details }, 'Transfer slip');
 }
 
 async function submitOpenAcc(){
@@ -2183,31 +2576,14 @@ async function submitOpenAcc(){
   if (!dob) return alert('Enter date of birth');
   const mask = (s, n) => 'X'.repeat(Math.max(s.length - n, 0)) + s.slice(-n);
   const details = { acctType: v('oType'), dob, idType, idMasked: mask(idNo, 4), address: v('oAddr'), form60: true, panMasked: '', total: 0 };
-  try {
-    const res = await fetch(API + '/api/agents/service-request', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.token },
-      body: JSON.stringify({ customerName: name, customerPhone: '+91 ' + v('oPhone'), serviceType: 'New Account Opening', targetCspId: picked.id, details })
-    });
-    const data = await res.json();
-    document.getElementById('doneText').textContent = 'Account application ready for ' + picked.name + '.';
-    document.getElementById('slipBox').innerHTML = SlipLib.renderSlip(data.request, picked);
-    showModalFlow('doneScreen');
-  } catch (e) { alert('Could not submit.'); }
+  previewRequest({ customerName: name, serviceType: 'New Account Opening', targetCspId: picked.id, details }, 'Account application');
 }
 
 async function submitReq(){
   const name = document.getElementById('cName').value.trim();
   const phone = document.getElementById('cPhone').value.trim();
   if (!name) return alert('Enter name');
-  try {
-    await fetch(API + '/api/agents/service-request', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.token },
-      body: JSON.stringify({ customerName: name, customerPhone: '+91 ' + phone, serviceType: service, targetCspId: picked.id, details: {} })
-    });
-    document.getElementById('doneText').textContent = `${service} request submitted to ${picked.name}.`;
-    document.getElementById('slipBox').innerHTML = '';
-    showModalFlow('doneScreen');
-  } catch (e) { alert('Could not submit.'); }
+  previewRequest({ customerName: name, serviceType: service, targetCspId: picked.id, details: {} }, `${service} request`);
 }
 
 async function openHistory(){
@@ -2235,12 +2611,42 @@ async function openHistory(){
 // Notification System for Customers
 let notifications = [];
 
-async function fetchNotifications() {
+// Live pop-ups for cash updates. The first load and silent refreshes only record what was already seen.
+let seenNotifIds = null;
+const CASH_POPUP_TYPES = ['CASH_HELD', 'CASH_RELEASED'];
+function announceFresh(silent) {
+  const ids = notifications.map(n => n.id);
+  if (seenNotifIds === null || silent) { seenNotifIds = new Set(ids); return; }
+  const fresh = notifications.filter(n => !seenNotifIds.has(n.id));
+  ids.forEach(id => seenNotifIds.add(id));
+  const cash = fresh.find(n => CASH_POPUP_TYPES.includes(n.type));
+  if (cash) showLivePopup(cash.title, cash.message, cash.type === 'CASH_RELEASED');
+}
+
+function showLivePopup(title, message, cashAvailable) {
+  const old = document.getElementById('livePop');
+  if (old) old.remove();
+  const el = document.createElement('div');
+  el.id = 'livePop';
+  el.className = 'live-pop-wrap';
+  el.innerHTML = `
+    <div class="live-pop" role="alertdialog" aria-live="assertive">
+      <div class="live-pop-tag ${cashAvailable ? 'good' : 'warn'}">● LIVE · ${cashAvailable ? 'Cash available' : 'Cash not available'}</div>
+      <h3>${escHtml(title)}</h3>
+      <p>${escHtml(message)}</p>
+      <p class="live-pop-sub">Stay on this page. This screen updates automatically and will show the latest status.</p>
+      <button class="btn" onclick="document.getElementById('livePop').remove()">OK</button>
+    </div>`;
+  document.body.appendChild(el);
+}
+
+async function fetchNotifications(opts) {
   try {
-    const res = await fetch(API + '/api/notifications');
+    const res = await fetch(API + '/api/notifications', { headers: auth ? { 'Authorization': 'Bearer ' + auth.token } : {} });
     if (res.ok) {
       notifications = await res.json();
       updateNotifBadge();
+      announceFresh(opts && opts.silent);
     }
   } catch (e) {}
 }
@@ -2269,16 +2675,53 @@ function renderNotifications() {
     container.innerHTML = '<div style="text-align:center; padding:24px; color:var(--ink-light); font-size:13.5px;">No announcements from operators right now.</div>';
     return;
   }
-  container.innerHTML = notifications.map(n => `
-    <div style="border:1.5px solid var(--line); border-left:4px solid var(--primary); border-radius:10px; padding:12px 14px; background:#fff;">
+  container.innerHTML = notifications.map(n => {
+    // Closure choice: show the buttons until the customer has decided
+    const decided = n.requestId && notifications.some(x => x.requestId === n.requestId &&
+      ['CSP_ASSIGNED', 'CSP_WAITING', 'REQUEST_CANCELLED', 'CSP_OPEN_AGAIN'].includes(x.type));
+    const actions = (n.type === 'CSP_CLOSED_OPTIONS' && n.requestId && !decided) ? closureActions(n) : '';
+    return `
+    <div style="border:1.5px solid var(--line); border-left:4px solid ${n.type === 'CSP_CLOSED_OPTIONS' ? '#f59e0b' : 'var(--primary)'}; border-radius:10px; padding:12px 14px; background:#fff;">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:4px;">
-        <b style="font-size:14px; color:var(--ink-dark);">${n.title}</b>
+        <b style="font-size:14px; color:var(--ink-dark);">${escHtml(n.title)}</b>
         <span style="font-size:11px; color:var(--ink-light);">${new Date(n.time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
       </div>
-      <p style="font-size:13px; color:var(--ink); margin:0 0 6px; line-height:1.4;">${n.message}</p>
-      <div style="font-size:11.5px; color:var(--primary); font-weight:600;">📣 ${n.sender || 'CSP Operator'}</div>
-    </div>
-  `).join('');
+      <p style="font-size:13px; color:var(--ink); margin:0 0 6px; line-height:1.4;">${escHtml(n.message)}</p>
+      ${actions}
+      <div style="font-size:11.5px; color:var(--primary); font-weight:600;">📣 ${escHtml(n.sender || 'CSP Operator')}</div>
+    </div>`;
+  }).join('');
+}
+
+// Buttons for a closure choice: move to one of the offered CSPs, keep waiting, or cancel
+function closureActions(n) {
+  const rid = escHtml(n.requestId);
+  const btn = 'display:block; width:100%; margin:6px 0 0; padding:9px 10px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; text-align:left;';
+  const moves = (n.options || []).map(o =>
+    `<button type="button" style="${btn} border:1.5px solid var(--primary); background:#fff; color:var(--primary);" onclick="chooseClosure('${rid}', 'MOVE', '${escHtml(o.cspId)}')">Move to ${escHtml(o.name)}</button>`).join('');
+  return `<div style="margin:8px 0 4px;">
+    <div style="font-size:12px; font-weight:700; color:var(--ink-dark); margin-bottom:2px;">Please choose:</div>
+    ${moves}
+    <button type="button" style="${btn} border:1.5px solid var(--line); background:#fff; color:var(--ink-dark);" onclick="chooseClosure('${rid}', 'WAIT', null)">Keep waiting at this CSP</button>
+    <button type="button" style="${btn} border:1.5px solid #dc2626; background:#fff; color:#b91c1c;" onclick="chooseClosure('${rid}', 'CANCEL', null)">Cancel my request</button>
+  </div>`;
+}
+
+async function chooseClosure(requestId, choice, cspId) {
+  if (!auth || !auth.token) { alert('Please verify your mobile number first.'); return; }
+  if (choice === 'CANCEL' && !confirm('Cancel this request? You can submit a new one later.')) return;
+  try {
+    const res = await fetch(API + '/api/contingency/' + encodeURIComponent(requestId) + '/choose', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.token },
+      body: JSON.stringify({ choice, cspId: cspId || null })
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) { alert(d.error || 'Could not save your choice. Please try again.'); return; }
+    await fetchNotifications();
+  } catch (e) {
+    alert('Could not save your choice. Please check your connection.');
+  }
 }
 
 // Initial fetch & recurring poll every 10 seconds for real-time messages
