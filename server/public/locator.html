@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CSP Near Me – SBI Eko</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+  :root {
+    --blue: #024794;
+    --blue-soft: #eff6ff;
+    --amber: #f59e0b;
+    --ink: #475569;
+    --ink-dark: #0f172a;
+    --line: #e2e8f0;
+    --bg: #f1f5f9;
+    --green: #15803d;
+    --green-bg: #dcfce7;
+    --red: #b91c1c;
+    --red-bg: #fee2e2;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  header {
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand { font-weight: 800; color: var(--blue); font-size: 18px; display: flex; align-items: center; gap: 8px; }
+  .brand-mark { background: var(--amber); color: #fff; padding: 3px 9px; border-radius: 8px; font-weight: 900; }
+  .nav-link {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--blue);
+    text-decoration: none;
+    background: var(--blue-soft);
+    padding: 7px 12px;
+    border-radius: 8px;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 16px 14px 48px; }
+
+  .tap-hero {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 20px 16px;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+  .btn-near-me {
+    width: 100%;
+    background: linear-gradient(135deg, #024794, #0369a1);
+    color: #fff;
+    border: 0;
+    border-radius: 14px;
+    padding: 18px 20px;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(2, 71, 148, 0.22);
+    transition: transform 0.12s, opacity 0.15s;
+  }
+  .btn-near-me:active { transform: scale(0.99); }
+  .btn-near-me:disabled { opacity: 0.65; cursor: wait; }
+  #statusLine {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .cards { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+  .csp {
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 15px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  }
+  .csp.rec { border-left: 5px solid var(--amber); }
+  .csp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .csp-name { font-size: 16px; font-weight: 800; color: var(--ink-dark); }
+  .dist {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--blue);
+    background: var(--blue-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .st {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-top: 8px;
+  }
+  .st.OPEN { background: var(--green-bg); color: var(--green); }
+  .st.CLOSING_SOON, .st.TEMPORARILY_UNAVAILABLE { background: var(--warn-bg); color: var(--warn); }
+  .st.CLOSED { background: var(--red-bg); color: var(--red); }
+  .st.UNKNOWN { background: #e2e8f0; color: #334155; }
+  .meta { font-size: 13.5px; margin-top: 9px; line-height: 1.55; color: var(--ink); }
+  .actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .a-dir {
+    flex: 1;
+    text-align: center;
+    background: var(--blue);
+    color: #fff;
+    text-decoration: none;
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .a-call {
+    background: #fff;
+    color: var(--ink-dark);
+    border: 1.5px solid var(--line);
+    text-decoration: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .fallback-pins {
+    margin-top: 12px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .pin-btn {
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-dark);
+    cursor: pointer;
+  }
+
+  details.more {
+    margin-top: 20px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+  details.more summary {
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink-dark);
+  }
+  .row { display: flex; gap: 8px; margin-top: 10px; }
+  input[type=text] {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  .btn-sm {
+    background: var(--blue);
+    color: #fff;
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  #map { height: 280px; border-radius: 12px; margin-top: 12px; border: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="brand-mark">eko</span> CSP Near Me</div>
+  <a class="nav-link" href="customer.html">&larr; Home</a>
+</header>
+
+<main>
+  <div class="tap-hero">
+    <button class="btn-near-me" id="btnNearMe">📍 CSP Near Me</button>
+    <div id="statusLine">Tap once to find nearby CSPs using your device location</div>
+    <div class="fallback-pins" id="fallbackArea" style="display:none;">
+      <button class="pin-btn" onclick="findByQuery('122002')">Sector 24 / DLF (122002)</button>
+      <button class="pin-btn" onclick="findByQuery('122003')">Sikanderpur (122003)</button>
+      <button class="pin-btn" onclick="findByQuery('122009')">Sector 56 (122009)</button>
+      <button class="pin-btn" onclick="findByQuery('122001')">Old Gurgaon (122001)</button>
+    </div>
+  </div>
+
+  <div class="cards" id="cards"></div>
+
+  <details class="more" id="moreDrawer">
+    <summary>Map &amp; other search options (optional)</summary>
+    <div class="row">
+      <input type="text" id="areaInput" placeholder="Enter PIN code, locality or ask a question" maxlength="120"/>
+      <button class="btn-sm" id="btnSearch">Find</button>
+    </div>
+    <div id="map"></div>
+  </details>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const API = location.protocol.startsWith('http') ? '' : 'http://localhost:5000';
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sid = sessionStorage.getItem('locator_sid') || ('one_' + Math.random().toString(36).slice(2) + Date.now().toString(36));
+sessionStorage.setItem('locator_sid', sid);
+
+let map = null;
+let markers = [];
+let lastResults = [];
+let lastLoc = null;
+
+function renderCards(list, recommendedId) {
+  lastResults = list || [];
+  const box = document.getElementById('cards');
+  if (!lastResults.length) {
+    box.innerHTML = '<div class="csp" style="text-align:center;">No CSP found nearby. Tap a quick area above or try again.</div>';
+    return;
+  }
+  box.innerHTML = lastResults.map(r => {
+    const dir = `https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}&travelmode=driving`;
+    const isRec = r.id === recommendedId;
+    return `<div class="csp ${isRec ? 'rec' : ''}">
+      <div class="csp-top">
+        <div class="csp-name">${esc(r.name)}</div>
+        <div class="dist">${r.distanceKm} km</div>
+      </div>
+      <span class="st ${esc(r.status.code)}">${esc(r.status.label)}</span>
+      <div class="meta">
+        ${esc(r.status.detail || '')}<br>
+        🕒 ${esc(r.operatingHours || 'Hours unavailable')}<br>
+        📍 ${esc(r.address)}
+      </div>
+      <div class="actions">
+        <a class="a-dir" target="_blank" rel="noopener" href="${dir}">🚗 Directions</a>
+        ${r.phone ? `<a class="a-call" href="tel:${esc(r.phone.replace(/\s/g, ''))}">📞 Call</a>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+  updateMap();
+}
+
+function updateMap() {
+  if (!document.getElementById('moreDrawer').open || !window.L) return;
+  if (!map) {
+    map = L.map('map').setView([28.4700, 77.0700], 13);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+  }
+  markers.forEach(m => map.removeLayer(m));
+  markers = [];
+  if (lastLoc) {
+    markers.push(L.circleMarker([lastLoc.lat, lastLoc.lng], { radius: 8, color: '#024794', fillColor: '#2563eb', fillOpacity: 0.9 }).addTo(map));
+  }
+  const pts = [];
+  lastResults.forEach(r => {
+    if (r.lat == null) return;
+    const color = r.status.code === 'OPEN' || r.status.code === 'CLOSING_SOON' ? '#15803d' : '#b91c1c';
+    const m = L.circleMarker([r.lat, r.lng], { radius: 9, color: '#0f172a', weight: 2, fillColor: color, fillOpacity: 0.95 })
+      .bindPopup(`<b>${esc(r.name)}</b><br>${esc(r.status.label)} · ${r.distanceKm} km`).addTo(map);
+    markers.push(m);
+    pts.push([r.lat, r.lng]);
+  });
+  if (pts.length) map.fitBounds(L.latLngBounds(pts).pad(0.25));
+}
+
+document.getElementById('moreDrawer').addEventListener('toggle', () => {
+  if (document.getElementById('moreDrawer').open) setTimeout(updateMap, 50);
+});
+
+async function queryAgent(message, coords) {
+  const btn = document.getElementById('btnNearMe');
+  const status = document.getElementById('statusLine');
+  btn.disabled = true;
+  try {
+    const body = { sessionId: sid, message, radiusKm: 5 };
+    if (coords) body.location = coords;
+    const res = await fetch(API + '/api/locator/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      status.textContent = data.error || 'Could not fetch CSPs. Please tap again.';
+      return;
+    }
+    status.textContent = coords ? 'Showing nearest CSPs for your location' : 'Showing nearby CSPs';
+    renderCards(data.results, data.recommended);
+  } catch (_e) {
+    status.textContent = 'Connection error. Please try again.';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function findNearMe() {
+  const btn = document.getElementById('btnNearMe');
+  const status = document.getElementById('statusLine');
+  const fb = document.getElementById('fallbackArea');
+  fb.style.display = 'none';
+
+  if (!navigator.geolocation) {
+    status.textContent = 'GPS unavailable on this device. Tap your area below:';
+    fb.style.display = 'flex';
+    return;
+  }
+  btn.disabled = true;
+  status.textContent = 'Getting your location…';
+  navigator.geolocation.getCurrentPosition(
+    p => {
+      lastLoc = { lat: p.coords.latitude, lng: p.coords.longitude };
+      status.textContent = 'Finding nearby CSPs…';
+      queryAgent('Find the nearest open CSPs to me', lastLoc);
+    },
+    () => {
+      btn.disabled = false;
+      status.textContent = 'Location permission denied. Tap your area below:';
+      fb.style.display = 'flex';
+    },
+    { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+  );
+}
+
+function findByQuery(q) {
+  lastLoc = null;
+  document.getElementById('statusLine').textContent = `Finding CSPs near ${q}…`;
+  queryAgent(`Find CSPs in ${q}`, null);
+}
+
+document.getElementById('btnNearMe').onclick = findNearMe;
+document.getElementById('btnSearch').onclick = () => {
+  const v = document.getElementById('areaInput').value.trim();
+  if (v.length >= 2) {
+    lastLoc = null;
+    queryAgent(v, null);
+  }
+};
+document.getElementById('areaInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('btnSearch').click();
+});
+</script>
+</body>
+</html>

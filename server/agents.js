@@ -10,6 +10,7 @@
  */
 
 const { getDb, saveDb } = require('./db');
+const { deadlineOf, SLA_MINUTES } = require('./advisor');
 
 // Topics a customer can pick on the feedback form (also the categories the operator sees)
 const FEEDBACK_TOPICS = ['SERVICE_QUALITY', 'OPERATOR_CONDUCT', 'CASH_SHORTAGE', 'AVAILABILITY_TIMING', 'TECHNICAL_CONNECTIVITY', 'GENERAL'];
@@ -151,6 +152,147 @@ const serviceRequestAgent = {
   }
 };
 
+// ----- Cash Availability Agent: holds withdrawals the kiosk cannot pay yet, releases them when cash returns -----
+const HELD_STATUS = 'WAITING_FOR_CASH';
+const OPEN_WITHDRAWAL_STATUSES = ['PENDING_OPERATOR_VERIFICATION', 'IN_PROGRESS'];
+const isWithdrawal = r => /^cash withdrawal/i.test(r.serviceType || '');
+const withdrawalAmount = r => Number((r.details && (r.details.total || r.details.amount)) || 0);
+
+// Cash already promised to withdrawals waiting for the operator (excluding one request, if given)
+function reservedWithdrawals(db, csp, excludeId) {
+  return db.serviceRequests
+    .filter(r => r.targetCspId === csp.id && r.id !== excludeId && isWithdrawal(r) && OPEN_WITHDRAWAL_STATUSES.includes(r.status))
+    .reduce((s, r) => s + withdrawalAmount(r), 0);
+}
+
+// Writes a notice for one customer (customerId = their verified mobile)
+function agentNotice(db, { customerId, cspId, type, title, message, requestId, options }) {
+  db.notifications = db.notifications || [];
+  db.notifications.unshift({
+    id: `NOTIF-CASH-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    customerId, cspId, type, title, message, requestId: requestId || null, options: options || [],
+    sender: 'AI Cash Agent', generatedBy: 'AGENT_2', time: new Date().toISOString()
+  });
+}
+
+// Learned: cash coming in at this CSP over the last 2 hours of completed deposits, in rupees per minute
+const PACE_WINDOW_MIN = 120;
+function depositPace(db, csp, nowMs = Date.now()) {
+  const since = nowMs - PACE_WINDOW_MIN * 60000;
+  const deps = db.serviceRequests.filter(r =>
+    r.targetCspId === csp.id && r.status === 'COMPLETED' && /^cash deposit/i.test(r.serviceType || '') &&
+    Date.parse(r.completedAt || r.createdAt) >= since);
+  const total = deps.reduce((s, r) => s + withdrawalAmount(r), 0);
+  return { perMinute: total / PACE_WINDOW_MIN, deposits: deps.length };
+}
+
+// Estimate minutes until enough cash arrives for a shortfall, or null if the recent pace is unknown
+function estimateCashMinutes(db, csp, shortfall, nowMs = Date.now()) {
+  const pace = depositPace(db, csp, nowMs);
+  if (!(shortfall > 0) || pace.deposits === 0 || pace.perMinute <= 0) return null;
+  return Math.ceil(shortfall / pace.perMinute);
+}
+
+// A withdrawal was just submitted: hold it if the kiosk cannot pay it right now
+function holdIfNoCash(db, r, csp, freeCash) {
+  if (!isWithdrawal(r)) return false;
+  const amt = withdrawalAmount(r);
+  if (amt <= freeCash) return false;
+  const eta = estimateCashMinutes(db, csp, amt - Math.max(0, freeCash));
+  r.status = HELD_STATUS;
+  r.cashEtaMinutes = eta;
+  r.auditTrail = r.auditTrail || [];
+  r.auditTrail.push({ time: new Date().toISOString(), action: 'Held by AI Cash Agent: kiosk cash is not enough right now', actor: 'AI_AGENT_2' });
+  const when = eta
+    ? `Based on today's recent deposits, cash may be back in about ${eta} minutes.`
+    : `We cannot estimate when cash will be back yet.`;
+  agentNotice(db, {
+    customerId: r.details && r.details.customerId, cspId: csp.id, type: 'CASH_HELD',
+    title: `Cash not available at ${csp.name}`,
+    message: `Cash is not available at ${csp.name} right now, so your withdrawal request ${r.id} is saved. ${when} We will notify you here as soon as cash is available. You do not need to submit it again.`
+  });
+  return true;
+}
+
+// Distance between two CSPs, for suggesting an alternative
+function kmBetween(a, b) {
+  if (!a || !b) return Infinity;
+  const R = 6371, toRad = d => d * Math.PI / 180;
+  const dLat = toRad(b.lat - a.lat), dLng = toRad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+// Alternative: the nearest other OPEN CSP that has enough free cash for this withdrawal right now
+function alternativeFor(db, r, csp, freeCashFor) {
+  const amt = withdrawalAmount(r);
+  const here = csp.coordinates;
+  const options = db.csps
+    .filter(c => c.id !== csp.id && c.status === 'OPEN' && c.coordinates && freeCashFor(c) >= amt)
+    .map(c => ({ csp: c, km: kmBetween(here, c.coordinates) }))
+    .sort((a, b) => a.km - b.km);
+  return options[0] || null;
+}
+
+// Cash changed: release held withdrawals as far as the free cash allows.
+// Order: requests past the 60-minute target first, then the smallest withdrawal first (fits the most people).
+function releaseHeld(db, csp, freeCash, nowMs = Date.now()) {
+  let free = freeCash;
+  const held = db.serviceRequests
+    .filter(r => r.targetCspId === csp.id && r.status === HELD_STATUS)
+    .sort((a, b) => {
+      const oa = deadlineOf(a) <= nowMs ? 0 : 1, ob = deadlineOf(b) <= nowMs ? 0 : 1;
+      return oa - ob || withdrawalAmount(a) - withdrawalAmount(b) || deadlineOf(a) - deadlineOf(b);
+    });
+  for (const r of held) {
+    const amt = withdrawalAmount(r);
+    if (amt > free) break; // the smallest remaining request does not fit, so none of the larger ones will
+    free -= amt;
+    r.status = 'PENDING_OPERATOR_VERIFICATION';
+    r.auditTrail = r.auditTrail || [];
+    r.auditTrail.push({ time: new Date().toISOString(), action: 'Released by AI Cash Agent: cash is available now', actor: 'AI_AGENT_2' });
+    agentNotice(db, {
+      customerId: r.details && r.details.customerId, cspId: csp.id, type: 'CASH_RELEASED',
+      title: `Cash available at ${csp.name}`,
+      message: `Cash is available at ${csp.name} now. Your withdrawal request ${r.id} is being processed by the CSP operator.`
+    });
+  }
+}
+
+// Once per request: tell the customer when a request passes the 60-minute target without being finished
+// freeCashFor(csp) gives the cash a CSP can pay out now (supplied by the server)
+function notifyOverdue(db, nowMs = Date.now(), freeCashFor = () => 0) {
+  let changed = 0;
+  for (const r of db.serviceRequests) {
+    if (!['PENDING_OPERATOR_VERIFICATION', 'IN_PROGRESS', HELD_STATUS].includes(r.status) || r.slaNotified) continue;
+    if (deadlineOf(r) > nowMs) continue;
+    const csp = db.csps.find(c => c.id === r.targetCspId);
+    const name = csp ? csp.name : r.targetCspId;
+    const waitingCash = r.status === HELD_STATUS;
+    r.slaNotified = true;
+    r.auditTrail = r.auditTrail || [];
+    r.auditTrail.push({ time: new Date(nowMs).toISOString(), action: `Passed the ${SLA_MINUTES}-minute target`, actor: 'AI_AGENT_2' });
+    let message;
+    if (waitingCash) {
+      // Choose another approach: a nearby open CSP that can pay this withdrawal now
+      const alt = csp ? alternativeFor(db, r, csp, freeCashFor) : null;
+      message = `Your request ${r.id} at ${name} is still waiting for cash.` +
+        (alt ? ` ${alt.csp.name} (about ${alt.km.toFixed(1)} km away) has enough cash right now, so you may prefer to visit there.` : '') +
+        ` We will notify you here as soon as cash is available at ${name}. You do not need to submit it again.`;
+      r.alternativeCspId = alt ? alt.csp.id : null;
+    } else {
+      message = `Your request ${r.id} at ${name} has passed ${SLA_MINUTES} minutes. The CSP operator has been alerted and it is being handled first. You do not need to submit it again.`;
+    }
+    agentNotice(db, {
+      customerId: r.details && r.details.customerId, cspId: r.targetCspId, type: 'SLA_OVERDUE',
+      title: 'Your request is taking longer than expected',
+      message
+    });
+    changed++;
+  }
+  return changed;
+}
+
 // Agent 4: Customer Feedback Agent
 const customerFeedbackAgent = {
   name: "Customer Feedback Agent",
@@ -238,6 +380,58 @@ const customerFeedbackAgent = {
     };
   }
 };
+
+// ----- Customer notices written from a kiosk's availability data -----
+// Composed from the operator's entries (status, reason, holidays). Issues/notes stay internal.
+const todayIST = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+const prettyDate = d => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+
+function composeAvailabilityNotice(csp, prev) {
+  const reason = (csp.statusReason || '').trim();
+  const reasonText = reason ? ` Reason: ${reason}.` : '';
+  const upcoming = (csp.holidays || []).filter(d => d >= todayIST()).slice(0, 5);
+  const holidayText = upcoming.length ? ` Closed on ${upcoming.map(prettyDate).join(', ')}.` : '';
+  const statusChanged = prev.status !== csp.status;
+
+  if (csp.status === 'CLOSED') {
+    return { title: `Closed: ${csp.name}`,
+      message: `${csp.name} is closed right now.${reasonText}${holidayText} Please visit another nearby kiosk.` };
+  }
+  if (csp.status === 'TEMPORARILY_UNAVAILABLE') {
+    return { title: `Temporarily closed: ${csp.name}`,
+      message: `${csp.name} is temporarily closed.${reasonText} It is expected to reopen soon. Please check again later or visit a nearby kiosk.` };
+  }
+  // OPEN
+  if (statusChanged) {
+    return { title: `Open again: ${csp.name}`, message: `${csp.name} is open now.${holidayText}` };
+  }
+  if (upcoming.length) {
+    return { title: `Holiday notice: ${csp.name}`, message: `${csp.name} will be closed on ${upcoming.map(prettyDate).join(', ')}.` };
+  }
+  return null;
+}
+
+// Replaces this kiosk's earlier availability notice so customers see only the latest one
+function publishAvailabilityNotice(db, csp, prev) {
+  const changed = prev.status !== csp.status || (prev.statusReason || '') !== (csp.statusReason || '') ||
+    JSON.stringify(prev.holidays || []) !== JSON.stringify(csp.holidays || []);
+  if (!changed) return null;
+  const notice = composeAvailabilityNotice(csp, prev);
+  db.notifications = (db.notifications || []).filter(n => !(n.type === 'AVAILABILITY' && n.cspId === csp.id));
+  if (!notice) return null;
+  const item = {
+    id: 'NOTIF-AVL-' + Date.now(),
+    cspId: csp.id,
+    type: 'AVAILABILITY',
+    title: notice.title,
+    message: notice.message,
+    sender: 'AI Availability Agent',
+    generatedBy: 'AGENT_5',
+    time: new Date().toISOString()
+  };
+  db.notifications.unshift(item);
+  return item;
+}
 
 // Agent 5: CSP Availability Management Agent
 const cspAvailabilityManagementAgent = {
@@ -364,6 +558,18 @@ module.exports = {
   serviceRequestAgent,
   customerFeedbackAgent,
   FEEDBACK_TOPICS,
+  publishAvailabilityNotice,
+  HELD_STATUS,
+  isWithdrawal,
+  withdrawalAmount,
+  reservedWithdrawals,
+  holdIfNoCash,
+  releaseHeld,
+  notifyOverdue,
+  kmBetween,
+  depositPace,
+  estimateCashMinutes,
+  alternativeFor,
   cspAvailabilityManagementAgent,
   customerAssistanceAgent
 };
