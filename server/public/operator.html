@@ -88,7 +88,16 @@
 </header>
 
 <main>
-  <div id="offline" class="card" style="display:none;margin-bottom:18px;color:var(--red);font-weight:700;">Cannot reach the server. Start it with: node server/server.js</div>
+  <div id="loginBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:14px;padding:24px;width:min(360px,92vw);box-sizing:border-box;">
+    <h3 style="margin:0 0 6px;">Operator login</h3>
+    <div id="loginFor" style="font-size:13px;color:#666;margin-bottom:12px;"></div>
+    <input id="loginPw" type="password" placeholder="Counter password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;">
+    <button class="btn btn-green" style="width:100%;margin-top:10px;" onclick="doLogin()">Log in</button>
+    <div id="loginErr" style="color:#c0392b;font-size:13px;margin-top:8px;min-height:18px;"></div>
+  </div>
+</div>
+<div id="offline" class="card" style="display:none;margin-bottom:18px;color:var(--red);font-weight:700;">Cannot reach the server. Start it with: node server/server.js</div>
 
   <div class="grid">
     <!-- OPENING FLOAT (required before any transaction) -->
@@ -210,7 +219,7 @@
 
 <script src="slip.js"></script>
 <script>
-const API = location.port === '5000' ? '' : 'http://localhost:5000';
+const API = location.protocol.startsWith('http') ? '' : 'http://localhost:5000';
 let csps = [], csp = null, summary = null, reqs = [], cur = null, period = 'day';
 let avail = { status: 'OPEN', reason: '', holidays: [], issues: [] };
 
@@ -218,9 +227,45 @@ const inr = n => '₹ ' + Number(n || 0).toLocaleString('en-IN');
 const esc = SlipLib.esc;
 
 async function api(path, opts){
-  const r = await fetch(API + path, opts);
+  const o = Object.assign({}, opts || {});
+  o.headers = authHeaders(o.headers);
+  const r = await fetch(API + path, o);
+  if (r.status === 401 || r.status === 403) { showLogin('Please log in for this counter.'); throw new Error(r.status); }
   if (!r.ok) throw new Error(r.status);
   return r.json();
+}
+
+// ----- Operator login: one password per counter, kept for this browser tab only -----
+const OP_KEY = 'opSession';
+function opSession(){ try { return JSON.parse(sessionStorage.getItem(OP_KEY) || 'null'); } catch (e) { return null; } }
+function authHeaders(extra){
+  const h = Object.assign({}, extra || {});
+  const s = opSession();
+  if (s) h['Authorization'] = 'Bearer ' + s.token;
+  return h;
+}
+function showLogin(msg){
+  document.getElementById('loginFor').textContent = 'Counter: ' + (csp ? csp.name : '');
+  document.getElementById('loginErr').textContent = msg || '';
+  document.getElementById('loginBox').style.display = 'flex';
+  setTimeout(() => document.getElementById('loginPw').focus(), 0);
+}
+function hideLogin(){
+  document.getElementById('loginBox').style.display = 'none';
+  document.getElementById('loginPw').value = '';
+  document.getElementById('loginErr').textContent = '';
+}
+async function doLogin(){
+  const pw = document.getElementById('loginPw').value;
+  let res;
+  try {
+    res = await fetch(API + '/api/operator/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cspId: csp.id, password: pw }) });
+  } catch (e) { document.getElementById('loginErr').textContent = 'Could not reach the server.'; return; }
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) { document.getElementById('loginErr').textContent = d.error || 'Could not log in.'; return; }
+  sessionStorage.setItem(OP_KEY, JSON.stringify({ token: d.token, cspId: d.cspId }));
+  hideLogin();
+  refresh();
 }
 
 async function init(){
@@ -236,6 +281,8 @@ function switchCsp(){
   csp = csps.find(c => c.id === id) || csps[0];
   cur = null; closeDetail();
   document.getElementById('floatAmt').value = '';
+  const s = opSession();
+  if (!s || s.cspId !== csp.id) showLogin(''); else hideLogin();
   loadAvail(csp);
   refresh();
 }
@@ -265,7 +312,7 @@ let lastBeat = 0;
 function sendHeartbeat(){
   if (!csp || Date.now() - lastBeat < 60000) return;
   lastBeat = Date.now();
-  fetch(API + '/api/csp/' + encodeURIComponent(csp.id) + '/heartbeat', { method: 'POST' }).catch(() => {});
+  fetch(API + '/api/csp/' + encodeURIComponent(csp.id) + '/heartbeat', { method: 'POST', headers: authHeaders() }).catch(() => {});
 }
 
 async function refresh(){
@@ -276,7 +323,7 @@ async function refresh(){
     summary = await api('/api/csp/' + csp.id + '/summary');
     reqs = await api('/api/service-requests?cspId=' + csp.id);
     renderCash(); drawChart(); renderRequests();
-  } catch (e) { document.getElementById('offline').style.display = 'block'; }
+  } catch (e) { if (!/^40[13]$/.test(e.message)) document.getElementById('offline').style.display = 'block'; }
 }
 
 // Opening float state: until it is entered for today, transactions are locked
@@ -316,7 +363,7 @@ async function saveFloat(){
   if (amt < 10000 || amt > 100000) return show('Opening float must be between ₹10,000 and ₹1,00,000.', false);
   try {
     const res = await fetch(API + '/api/csp/' + csp.id + '/opening-float', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ amount: Number(input.value) })
+      method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ amount: Number(input.value) })
     });
     const data = await res.json();
     if (!res.ok) return show(data.error || 'Could not save the float.', false);
@@ -504,7 +551,7 @@ async function saveEdit(){
   const msg = document.getElementById('editMsg');
   try {
     const res = await fetch(API + '/api/service-requests/' + cur.id + '/details', {
-      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      method: 'PATCH', headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ customerName: document.querySelector('#editFields [data-cname]').value, details })
     });
     const data = await res.json().catch(() => ({}));
@@ -521,7 +568,7 @@ async function saveEdit(){
 async function setStatus(status){
   if (!cur) return;
   try {
-    const res = await fetch(API + '/api/service-requests/' + cur.id + '/status', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) });
+    const res = await fetch(API + '/api/service-requests/' + cur.id + '/status', { method: 'PATCH', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ status }) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) return alert(data.error || 'Could not update the request.');
     closeDetail();
@@ -588,7 +635,7 @@ async function saveAvail(){
   avail.reason = avail.status === 'OPEN' ? '' : document.getElementById('reason').value.trim();
   try {
     const res = await fetch(API + '/api/csp/' + csp.id + '/availability', {
-      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      method: 'PATCH', headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ status: avail.status, statusReason: avail.reason, holidays: avail.holidays, issues: avail.issues })
     });
     if (!res.ok) throw new Error(res.status);

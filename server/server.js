@@ -260,6 +260,88 @@ function parseJsonBody(req) {
   });
 }
 
+// ---- Operator login ---------------------------------------------------------
+// Each counter (CSP) has its own password, set on the host (server/.env locally, or the environment on Render):
+//   OPERATOR_PASSWORDS={"GGN-CSP-01":"a long random password"}
+// A login returns a token valid for 12 hours. Tokens are kept in memory,
+// so a restart asks operators to log in again.
+const operatorTokens = new Map(); // token -> { cspId, expires }
+const OPERATOR_TTL_MS = 12 * 60 * 60 * 1000;
+
+function operatorPasswords() {
+  try { return JSON.parse(process.env.OPERATOR_PASSWORDS || '{}'); } catch (e) { return {}; }
+}
+
+function sameSecret(a, b) {
+  const ha = crypto.createHash('sha256').update(String(a)).digest();
+  const hb = crypto.createHash('sha256').update(String(b)).digest();
+  return crypto.timingSafeEqual(ha, hb);
+}
+
+function operatorLogin(cspId, password) {
+  const passwords = operatorPasswords();
+  if (!cspId || !Object.prototype.hasOwnProperty.call(passwords, cspId)) return null;
+  if (!sameSecret(password, passwords[cspId])) return null;
+  const token = crypto.randomBytes(32).toString('hex');
+  operatorTokens.set(token, { cspId, expires: Date.now() + OPERATOR_TTL_MS });
+  return token;
+}
+
+function operatorFrom(req) {
+  const token = (req.headers['authorization'] || '').replace('Bearer ', '');
+  const session = operatorTokens.get(token);
+  if (!session) return null;
+  if (session.expires < Date.now()) { operatorTokens.delete(token); return null; }
+  return session;
+}
+
+// Access rules for operator routes. Returns { status, error } to refuse, or null to allow.
+// Counter routes need the login for that counter. Global operator routes need any operator login.
+// Customer routes (queue, feedback, their own requests, OTP, locator chat) are not listed here.
+function operatorGate(req, pathname, query, method) {
+  const op = operatorFrom(req);
+  const notLoggedIn = { status: 401, error: 'Operator login required.' };
+  const needCounter = cspId => {
+    if (!op) return notLoggedIn;
+    if (op.cspId !== cspId) return { status: 403, error: 'This login is for a different counter.' };
+    return null;
+  };
+  const needAny = () => (op ? null : notLoggedIn);
+
+  if (method === 'GET' && pathname === '/api/service-requests') {
+    if (!op) return notLoggedIn;
+    if (!query.cspId) return { status: 400, error: 'Choose a counter (cspId) to see its requests.' };
+    return needCounter(query.cspId);
+  }
+
+  const reqMatch = pathname.match(/^\/api\/service-requests\/([^\/]+)\/(status|details|history-check)$/);
+  if (reqMatch) {
+    if (!op) return notLoggedIn;
+    const item = getDb().serviceRequests.find(r => r.id === reqMatch[1]);
+    if (!item) return { status: 404, error: 'Request not found' };
+    return needCounter(item.targetCspId);
+  }
+
+  const cspMatch = pathname.match(/^\/api\/csp\/([^\/]+)\/(summary|availability|opening-float|heartbeat)$/);
+  if (cspMatch) return needCounter(cspMatch[1]);
+
+  const cspUpdate = pathname.match(/^\/api\/csps\/([^\/]+)$/);
+  if (method === 'PATCH' && cspUpdate) return needCounter(cspUpdate[1]);
+
+  const globalRoutes = [
+    ['GET', '/api/audit-logs'],
+    ['GET', '/api/agents/feedback'],
+    ['GET', '/api/agents/csp-availability/audit'],
+    ['POST', '/api/agents/csp-availability'],
+    ['POST', '/api/notifications'],
+    ['GET', '/api/locator/feedback'],
+  ];
+  if (globalRoutes.some(([m, p]) => m === method && p === pathname)) return needAny();
+  if (method === 'POST' && /^\/api\/locator\/feedback\/[^\/]+\/review$/.test(pathname)) return needAny();
+
+  return null;
+}
+
 const server = http.createServer(async (req, res) => {
   setCorsHeaders(res);
   if (req.method === 'OPTIONS') {
@@ -273,6 +355,23 @@ const server = http.createServer(async (req, res) => {
   const query = parsedUrl.query;
 
   try {
+    // Operator login and logout
+    if (req.method === 'POST' && pathname === '/api/operator/login') {
+      if (!rateOk(req)) return sendJson(res, 429, { error: 'Too many attempts. Please wait a minute and try again.' });
+      const body = await parseJsonBody(req);
+      const token = operatorLogin(String(body.cspId || ''), String(body.password || ''));
+      if (!token) return sendJson(res, 401, { error: 'Wrong counter ID or password.' });
+      return sendJson(res, 200, { token, cspId: String(body.cspId), expiresInHours: 12 });
+    }
+    if (req.method === 'POST' && pathname === '/api/operator/logout') {
+      operatorTokens.delete((req.headers['authorization'] || '').replace('Bearer ', ''));
+      return sendJson(res, 200, { ok: true });
+    }
+
+    // Every operator route is checked here, before its handler runs
+    const denied = operatorGate(req, pathname, query, req.method);
+    if (denied) return sendJson(res, denied.status, { error: denied.error });
+
     // 0. Mobile OTP login
     if (req.method === 'GET' && pathname === '/api/auth/config') {
       return sendJson(res, 200, { otpMode: otpSvc.MODE });
