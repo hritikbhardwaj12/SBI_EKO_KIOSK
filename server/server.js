@@ -382,8 +382,8 @@ const server = http.createServer(async (req, res) => {
       const body = await parseJsonBody(req);
       const r = await otpSvc.requestOtp(String(body.mobile || '').replace(/\D/g, '').slice(-10));
       if (!r.ok) return sendJson(res, r.status, { error: r.error });
-      // The test code is returned only on a local machine that sets SHOW_TEST_OTP=true (never on a hosted site)
-      const showTest = process.env.SHOW_TEST_OTP === 'true' && otpSvc.MODE === 'mock' && r.devOtp !== undefined;
+      // When in mock mode (no live SMS provider configured), return the generated random 6-digit OTP so the page can auto-fill it
+      const showTest = otpSvc.MODE === 'mock' && r.devOtp !== undefined;
       // Demo mode (MOCK_OTP_ENABLED=true, refused on hosted servers) tells the page to fill the fixed demo code
       if (r.demo) return sendJson(res, 200, { sent: true, demo: true });
       return sendJson(res, 200, showTest ? { sent: true, devOtp: r.devOtp } : { sent: true });
