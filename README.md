@@ -20,6 +20,7 @@ An intelligent multi-agent platform designed to streamline banking kiosk operati
 
 3. **User Interfaces**:
    - **Customer Portal** (`/customer.html`): Interactive AI chat, nearby kiosk directory, and online service intake.
+   - **Zero UI assistant** (on `/customer.html`): a voice or typed assistant that opens the right kiosk screen for what the customer says (for example "withdraw 2000", "find the nearest kiosk", "check my status"). It fills in the form but never submits: the customer still checks the slip and taps Review. Its rules are in [server/zero_ui.js](server/zero_ui.js); screens and speech are in [server/public/zero-ui.js](server/public/zero-ui.js).
    - **AI CSP Locator** (`/locator.html`): Mobile-first conversational CSP locator with Agent Activity panel, comparison view, interactive Leaflet map (with offline coordinate fallback), and customer issue reporting.
    - **CSP Operator Dashboard** (`/operator.html`): Live status toggling, cash telemetry sync, and request verification queue.
    - **Orchestrator Inspector**: Real-time audit logs and pipeline visualization.
@@ -30,4 +31,5 @@ An intelligent multi-agent platform designed to streamline banking kiosk operati
 cd server
 node server.js                       # Opens on http://localhost:5000 (try /locator.html and /customer.html)
 node --test locator/locator.test.js  # Runs all 28 locator agent unit & scenario tests
+node --test zero_ui.test.js          # Runs the Zero UI intent tests (multilingual phrases, amounts, AI fallback)
 ```

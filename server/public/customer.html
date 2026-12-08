@@ -399,6 +399,7 @@ input.fa-warn { border:2px solid #f59e0b !important; background:#fffbeb !importa
 .fa-field-msg { font-size:12px; line-height:1.35; color:#b91c1c; margin:-6px 0 10px 4px; font-weight:600; }
 .fa-field-msg.warn { color:#92400e; }
 </style>
+<link rel="stylesheet" href="zero-ui.css"/>
 </head>
 <body>
 
@@ -1696,10 +1697,15 @@ function refreshOpenScreens() {
 }
 
 // The service list of the chosen kiosk (the selected service stays highlighted)
+// The services a kiosk offers. Shared with the Zero UI assistant so both read the same list.
+function cspServices(c) {
+  return c.services || ['Cash Deposit', 'Cash Withdrawal (AePS / Micro-ATM)', 'New Account Opening (Savings / PMJDY)', 'Money Transfer (IMPS / NEFT / RTGS)', 'Bill & Utility Payments'];
+}
+
 function renderSvcList() {
   if (!picked) return;
   const closed = isCspClosed(picked);
-  const list = picked.services || ['Cash Deposit', 'Cash Withdrawal (AePS / Micro-ATM)', 'New Account Opening (Savings / PMJDY)', 'Money Transfer (IMPS / NEFT / RTGS)', 'Bill & Utility Payments'];
+  const list = cspServices(picked);
   document.getElementById('modalSvcList').innerHTML = list.map((s, j) => `
     <div class="svc-item ${closed ? 'disabled' : ''} ${service === s ? 'sel' : ''}" ${closed ? '' : `onclick="modalPickSvc(${j}, '${s}')"`}>
       <span>${escHtml(svcName(s))}</span>
@@ -2939,5 +2945,6 @@ if (typeof EMBEDDED_CSPS !== 'undefined' && EMBEDDED_CSPS.length) {
 }
 fetch(API + '/api/csps').then(r => r.json()).then(data => { if (data && data.length) allCsps = data; }).catch(() => {});
 </script>
+<script src="zero-ui.js"></script>
 </body>
 </html>

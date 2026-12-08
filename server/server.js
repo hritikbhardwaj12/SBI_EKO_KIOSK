@@ -25,6 +25,7 @@ const { validateFields, autofillFor, historyCheck, usualAmountCheck, checkAgains
 const contingency = require('./contingency');
 const { kmBetween } = require('./agents');
 const locatorAgent = require('./locator/agent');
+const zeroUi = require('./zero_ui');
 const { JsonCspRepository } = require('./locator/repository');
 const { cspStatus } = require('./locator/status');
 
@@ -47,6 +48,17 @@ function rateOk(req) {
   if (hits.length >= 30) { rateBuckets.set(key, hits); return false; }
   hits.push(now);
   rateBuckets.set(key, hits);
+  return true;
+}
+// The assistant has its own, looser limit. Customers at one kiosk share an IP, so a shared bucket would block them together.
+const zeroRateBuckets = new Map();
+function zeroRateOk(req) {
+  const key = req.socket.remoteAddress || 'unknown';
+  const now = Date.now();
+  const hits = (zeroRateBuckets.get(key) || []).filter(t => now - t < 60000);
+  if (hits.length >= 120) { zeroRateBuckets.set(key, hits); return false; }
+  hits.push(now);
+  zeroRateBuckets.set(key, hits);
   return true;
 }
 const crypto = require('crypto');
@@ -568,6 +580,23 @@ const server = http.createServer(async (req, res) => {
       const body = await parseJsonBody(req);
       const result = await customerAssistanceAgent.execute({ userMessage: body.message });
       return sendJson(res, 200, result);
+    }
+
+    // Zero UI: the customer's spoken or typed request becomes an intent and slots.
+    // The browser opens the existing screens. Nothing is submitted here.
+    if (req.method === 'POST' && pathname === '/api/zero-ui/interpret') {
+      if (!zeroRateOk(req)) return sendJson(res, 429, { error: 'Too many requests. Please wait a minute and try again.' });
+      const body = await parseJsonBody(req);
+      const message = typeof body.message === 'string' ? body.message : '';
+      if (!message.trim()) return sendJson(res, 400, { error: "Field 'message' is required." });
+      const out = await zeroUi.interpret({ message, lang: body.lang });
+      if (out.intent === 'HELP_QUESTION') {
+        const help = await customerAssistanceAgent.execute({ userMessage: zeroUi.clean(message) });
+        out.answer = help.answer || null;
+      }
+      // Log the outcome only, never the words the customer said
+      console.log(JSON.stringify({ event: 'zero_ui_turn', intent: out.intent, source: out.source }));
+      return sendJson(res, 200, out);
     }
 
     // 9. CSP Database records
