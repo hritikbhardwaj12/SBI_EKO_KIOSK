@@ -518,7 +518,7 @@ async function sendBackToCustomer(){
     if (!r.ok) return alert(d.error || 'Could not send back.');
     closeDetail();
     refresh();
-  } catch (e) { alert('Could not reach server.'); }
+  } catch (e) { alert('Could not reach server: ' + (e && e.message ? e.message : e)); }
 }
 function openEdit(){
   if (!cur) return;
