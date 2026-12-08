@@ -701,34 +701,34 @@ input.fa-warn { border:2px solid #f59e0b !important; background:#fffbeb !importa
     <button class="modal-close" onclick="closeModal()">&times;</button>
 
     <div id="svcScreen" class="flow-screen">
-      <h3 style="margin:0 0 8px; color:var(--ink-dark); font-size:17px;">Select Service</h3>
+      <h3 style="margin:0 0 8px; color:var(--ink-dark); font-size:17px;" data-i18n="f_select_service">Select Service</h3>
       <div class="chosen" id="modalChosenCsp"></div>
       <div id="modalClosedNote" class="fb-msg err" style="display:none; margin:0 0 10px;"></div>
       <div id="modalSvcList"></div>
-      <button class="btn" id="modalSvcNext" disabled onclick="nextFromService()" style="margin-top:10px;">Continue</button>
+      <button class="btn" id="modalSvcNext" disabled onclick="nextFromService()" style="margin-top:10px;" data-i18n="f_continue">Continue</button>
     </div>
 
     <!-- OTP LOGIN -->
     <div id="otpScreen" class="flow-screen">
-      <button class="back-btn" onclick="showModalFlow('svcScreen')">&larr; Back</button>
-      <h3 style="margin:0 0 6px; color:var(--ink-dark); font-size:17px;">Verify Mobile Number</h3>
-      <p style="font-size:12.5px; margin:0 0 14px; color:var(--ink-light);">Verify with an Indian mobile number to associate your customer ID and slips.</p>
+      <button class="back-btn" onclick="showModalFlow('svcScreen')">&larr; <span data-i18n="f_back">Back</span></button>
+      <h3 style="margin:0 0 6px; color:var(--ink-dark); font-size:17px;" data-i18n="f_verify_title">Verify Mobile Number</h3>
+      <p style="font-size:12.5px; margin:0 0 14px; color:var(--ink-light);" data-i18n="f_verify_desc">Verify with an Indian mobile number to link your customer ID and slips.</p>
       
       <div id="mobStep">
         <div style="display:flex;gap:8px">
           <input value="+91" disabled style="width:65px;text-align:center"/>
-          <input id="loginMobile" placeholder="10-digit mobile number" inputmode="numeric" maxlength="10"/>
+          <input id="loginMobile" data-i18n-ph="f_mobile_ph" placeholder="10-digit mobile number" inputmode="numeric" maxlength="10"/>
         </div>
-        <button class="btn" onclick="sendOtp()">Send OTP</button>
+        <button class="btn" onclick="sendOtp()" data-i18n="f_send_otp">Send OTP</button>
       </div>
 
       <div id="codeStep" hidden>
         <div class="chosen" id="devOtpBox" hidden></div>
-        <input id="otpCode" placeholder="Enter 6-digit OTP" inputmode="numeric" maxlength="6" style="text-align:center;letter-spacing:6px;font-size:18px"/>
-        <button class="btn" onclick="verifyOtp()">Verify OTP</button>
+        <input id="otpCode" data-i18n-ph="f_otp_ph" placeholder="Enter 6-digit OTP" inputmode="numeric" maxlength="6" style="text-align:center;letter-spacing:6px;font-size:18px"/>
+        <button class="btn" onclick="verifyOtp()" data-i18n="f_verify_otp">Verify OTP</button>
         <p style="text-align:center;margin-top:10px;font-size:12.5px;">
-          <a href="#" onclick="sendOtp();return false" style="color:var(--primary);font-weight:700">Resend OTP</a> &middot; 
-          <a href="#" onclick="changeMobile();return false" style="color:var(--primary);font-weight:700">Change number</a>
+          <a href="#" onclick="sendOtp();return false" style="color:var(--primary);font-weight:700"><span data-i18n="f_resend">Resend OTP</span></a> &middot; 
+          <a href="#" onclick="changeMobile();return false" style="color:var(--primary);font-weight:700"><span data-i18n="f_change_number">Change number</span></a>
         </p>
       </div>
       <p id="otpMsg" style="text-align:center;margin-top:8px;font-size:12.5px;color:var(--red);"></p>
@@ -736,118 +736,119 @@ input.fa-warn { border:2px solid #f59e0b !important; background:#fffbeb !importa
 
     <!-- CASH DEPOSIT -->
     <div id="depositScreen" class="flow-screen">
-      <button class="back-btn" onclick="showModalFlow('svcScreen')">&larr; Back</button>
-      <h3 style="margin:0 0 8px; color:var(--ink-dark); font-size:17px;">Generate Deposit Slip</h3>
-      <p style="font-size:12.5px; color:var(--amber-dark); font-weight:700; margin:0 0 10px;">Limit: ₹50,000 deposit per bank account and per mobile number per day, at any kiosk.</p>
+      <button class="back-btn" onclick="showModalFlow('svcScreen')">&larr; <span data-i18n="f_back">Back</span></button>
+      <h3 style="margin:0 0 8px; color:var(--ink-dark); font-size:17px;" data-i18n="f_dep_title">Generate Deposit Slip</h3>
+      <p style="font-size:12.5px; color:var(--amber-dark); font-weight:700; margin:0 0 10px;" data-i18n="f_dep_limit">Limit: ₹50,000 deposit per bank account and per mobile number per day, at any kiosk.</p>
       <div class="chosen" id="depCsp"></div>
       <input id="dPhone" placeholder="Mobile Number" readonly/>
-      <input id="dName" placeholder="Your Name" oninput="faSchedule('depositScreen')"/>
-      <input id="dAcc" placeholder="SBI Account Number (optional)" inputmode="numeric" maxlength="18" oninput="faSchedule('depositScreen')"/>
-      <div class="fa-tools"><button class="fa-btn" type="button" onclick="faAutofill('depositScreen')">Fill from my last deposit</button></div>
+      <input id="dName" data-i18n-ph="f_name_ph" placeholder="Your Name" oninput="faSchedule('depositScreen')"/>
+      <input id="dAcc" data-i18n-ph="f_acc_opt_ph" placeholder="SBI Account Number (optional)" inputmode="numeric" maxlength="18" oninput="faSchedule('depositScreen')"/>
+      <div class="fa-tools"><button class="fa-btn" type="button" onclick="faAutofill('depositScreen')" data-i18n="f_fill_dep">Fill from my last deposit</button></div>
       <div class="fa-box" id="faDepBox"></div>
-      <p style="font-size:12.5px; font-weight:600; margin:4px 0 6px;">Denominations:</p>
+      <p style="font-size:12.5px; font-weight:600; margin:4px 0 6px;" data-i18n="f_denoms">Denominations:</p>
       <div id="noteRows"></div>
-      <div class="noterow"><span class="nl">Coins (₹ value)</span><input id="coins" type="number" min="0" placeholder="0" oninput="calcDep()"/></div>
-      <div class="totalbar">Total Deposit: <b id="depTotal">₹ 0</b></div>
-      <button class="btn" onclick="submitDeposit()">Generate Digital Slip</button>
+      <div class="noterow"><span class="nl" data-i18n="f_coins">Coins (₹ value)</span><input id="coins" type="number" min="0" placeholder="0" oninput="calcDep()"/></div>
+      <div class="totalbar"><span data-i18n="f_total_dep">Total Deposit:</span> <b id="depTotal">₹ 0</b></div>
+      <button class="btn" onclick="submitDeposit()" data-i18n="f_gen_dep">Generate Digital Slip</button>
     </div>
 
     <!-- CASH WITHDRAWAL -->
     <div id="withdrawScreen" class="flow-screen">
-      <button class="back-btn" onclick="showModalFlow('svcScreen')">&larr; Back</button>
-      <h3 style="margin:0 0 8px; color:var(--ink-dark); font-size:17px;">Cash Withdrawal Slip</h3>
-      <p style="font-size:12.5px; color:var(--amber-dark); font-weight:700; margin:0 0 10px;">Limit: ₹30,000 withdrawal per bank account and per mobile number per day, at any kiosk.</p>
+      <button class="back-btn" onclick="showModalFlow('svcScreen')">&larr; <span data-i18n="f_back">Back</span></button>
+      <h3 style="margin:0 0 8px; color:var(--ink-dark); font-size:17px;" data-i18n="f_wd_title">Cash Withdrawal Slip</h3>
+      <p style="font-size:12.5px; color:var(--amber-dark); font-weight:700; margin:0 0 10px;" data-i18n="f_wd_limit">Limit: ₹30,000 withdrawal per bank account and per mobile number per day, at any kiosk.</p>
       <div class="chosen" id="wdCsp"></div>
       <input id="wPhone" placeholder="Mobile Number" readonly/>
-      <input id="wName" placeholder="Account Holder Name" oninput="faSchedule('withdrawScreen')"/>
-      <input id="wAcc" placeholder="SBI Account Number (9-18 digits)" inputmode="numeric" maxlength="18" oninput="faSchedule('withdrawScreen')"/>
-      <div class="fa-tools"><button class="fa-btn" type="button" onclick="faAutofill('withdrawScreen')">Fill from my last withdrawal</button></div>
+      <input id="wName" data-i18n-ph="f_holder_name" placeholder="Account Holder Name" oninput="faSchedule('withdrawScreen')"/>
+      <input id="wAcc" data-i18n-ph="f_acc_wd_ph" placeholder="SBI Account Number (9-18 digits)" inputmode="numeric" maxlength="18" oninput="faSchedule('withdrawScreen')"/>
+      <div class="fa-tools"><button class="fa-btn" type="button" onclick="faAutofill('withdrawScreen')" data-i18n="f_fill_wd">Fill from my last withdrawal</button></div>
       <div class="fa-box" id="faWdBox"></div>
-      <input id="wAmount" type="number" min="1" placeholder="Amount in ₹" oninput="wdWords();faSchedule('withdrawScreen')"/>
+      <input id="wAmount" type="number" min="1" data-i18n-ph="f_amount_ph" placeholder="Amount in ₹" oninput="wdWords();faSchedule('withdrawScreen')"/>
       <p id="wWords" style="font-size:12px; color:var(--primary); margin:-6px 0 10px; font-weight:600;"></p>
-      <button class="btn" onclick="submitWithdraw()">Generate Withdrawal Slip</button>
+      <button class="btn" onclick="submitWithdraw()" data-i18n="f_gen_wd">Generate Withdrawal Slip</button>
     </div>
 
     <!-- MONEY TRANSFER -->
     <div id="transferScreen" class="flow-screen">
-      <button class="back-btn" onclick="showModalFlow('svcScreen')">&larr; Back</button>
-      <h3 style="margin:0 0 8px; color:var(--ink-dark); font-size:17px;">Money Transfer (NEFT / RTGS)</h3>
+      <button class="back-btn" onclick="showModalFlow('svcScreen')">&larr; <span data-i18n="f_back">Back</span></button>
+      <h3 style="margin:0 0 8px; color:var(--ink-dark); font-size:17px;" data-i18n="f_tr_title">Money Transfer (NEFT / RTGS)</h3>
       <div class="chosen" id="trCsp"></div>
-      <select id="tMode" onchange="trMode();faSchedule('transferScreen')"><option value="NEFT">NEFT (Cash or SBI Account)</option><option value="RTGS">RTGS (Min ₹2,00,000)</option></select>
+      <select id="tMode" onchange="trMode();faSchedule('transferScreen')"><option value="NEFT" data-i18n="f_tr_neft">NEFT (Cash or SBI Account)</option><option value="RTGS" data-i18n="f_tr_rtgs">RTGS (Min ₹2,00,000)</option></select>
       <p id="tModeNote" style="font-size:12px; color:var(--ink-light); margin:-6px 0 10px;">Cash NEFT up to ₹50,000 per transfer.</p>
-      <input id="tName" placeholder="Applicant Name" oninput="faSchedule('transferScreen')"/>
-      <input id="tPhone" placeholder="Mobile Number" readonly/>
-      <input id="tAddr" placeholder="Applicant Address"/>
-      <input id="tDebit" placeholder="Your SBI Account No (Required for RTGS, optional for Cash NEFT)" oninput="faSchedule('transferScreen')"/>
-      <input id="tAmount" type="number" min="1" placeholder="Transfer Amount in ₹" oninput="trWords();faSchedule('transferScreen')"/>
+      <input id="tName" data-i18n-ph="f_applicant_name_ph" placeholder="Applicant Name" oninput="faSchedule('transferScreen')"/>
+      <input id="tPhone" data-i18n-ph="f_mobile_ph" placeholder="Mobile Number" readonly/>
+      <input id="tAddr" data-i18n-ph="f_address_ph" placeholder="Applicant Address"/>
+      <input id="tDebit" data-i18n-ph="f_debit_ph" placeholder="Your SBI Account No (Required for RTGS, optional for Cash NEFT)" oninput="faSchedule('transferScreen')"/>
+      <input id="tAmount" type="number" min="1" data-i18n-ph="f_tr_amount_ph" placeholder="Transfer Amount in ₹" oninput="trWords();faSchedule('transferScreen')"/>
       <p id="tWords" style="font-size:12px; color:var(--primary); margin:-6px 0 10px; font-weight:600;"></p>
-      <input id="tBenName" placeholder="Beneficiary Full Name" oninput="faSchedule('transferScreen')"/>
-      <input id="tBenBank" placeholder="Beneficiary Bank & Branch"/>
-      <input id="tIfsc" placeholder="IFSC Code (e.g. SBIN0001234)" maxlength="11" style="text-transform:uppercase" oninput="faSchedule('transferScreen')"/>
-      <input id="tBenAcc" placeholder="Beneficiary Account Number" inputmode="numeric" oninput="faSchedule('transferScreen')"/>
-      <div class="fa-tools"><button class="fa-btn" type="button" onclick="faAutofill('transferScreen')">Fill from my last transfer</button></div>
+      <input id="tBenName" data-i18n-ph="f_ben_name_ph" placeholder="Beneficiary Full Name" oninput="faSchedule('transferScreen')"/>
+      <input id="tBenBank" data-i18n-ph="f_ben_bank_ph" placeholder="Beneficiary Bank & Branch"/>
+      <input id="tIfsc" data-i18n-ph="f_ifsc_ph" placeholder="IFSC Code (e.g. SBIN0001234)" maxlength="11" style="text-transform:uppercase" oninput="faSchedule('transferScreen')"/>
+      <input id="tBenAcc" data-i18n-ph="f_ben_acc_ph" placeholder="Beneficiary Account Number" inputmode="numeric" oninput="faSchedule('transferScreen')"/>
+      <div class="fa-tools"><button class="fa-btn" type="button" onclick="faAutofill('transferScreen')" data-i18n="f_fill_tr">Fill from my last transfer</button></div>
       <div class="fa-box" id="faTrBox"></div>
-      <input id="tBenAcc2" placeholder="Confirm Beneficiary Account Number" inputmode="numeric"/>
-      <button class="btn" onclick="submitTransfer()">Generate Transfer Slip</button>
+      <input id="tBenAcc2" data-i18n-ph="f_ben_acc2_ph" placeholder="Confirm Beneficiary Account Number" inputmode="numeric"/>
+      <button class="btn" onclick="submitTransfer()" data-i18n="f_gen_tr">Generate Transfer Slip</button>
     </div>
 
     <!-- ACCOUNT OPENING -->
     <div id="openaccScreen" class="flow-screen">
-      <button class="back-btn" onclick="showModalFlow('svcScreen')">&larr; Back</button>
-      <h3 style="margin:0 0 8px; color:var(--ink-dark); font-size:17px;">Open New SBI Account</h3>
+      <button class="back-btn" onclick="showModalFlow('svcScreen')">&larr; <span data-i18n="f_back">Back</span></button>
+      <h3 style="margin:0 0 8px; color:var(--ink-dark); font-size:17px;" data-i18n="f_oa_title">Open New SBI Account</h3>
       <div class="chosen" id="oaCsp"></div>
-      <select id="oType"><option>Savings Bank Account</option><option>Zero Balance Account (PMJDY / BSBDA)</option></select>
-      <input id="oName" placeholder="Full Name (as per Aadhaar)"/>
-      <input id="oPhone" placeholder="Mobile Number" readonly/>
-      <label style="font-size:12px; font-weight:600; color:var(--ink); display:block; margin-bottom:4px;">Date of Birth</label>
+      <select id="oType"><option value="Savings Bank Account" data-i18n="f_oa_savings">Savings Bank Account</option><option value="Zero Balance Account (PMJDY / BSBDA)" data-i18n="f_oa_zero">Zero Balance Account (PMJDY / BSBDA)</option></select>
+      <input id="oName" data-i18n-ph="f_full_name_ph" placeholder="Full Name (as per Aadhaar)"/>
+      <input id="oPhone" data-i18n-ph="f_mobile_ph" placeholder="Mobile Number" readonly/>
+      <label style="font-size:12px; font-weight:600; color:var(--ink); display:block; margin-bottom:4px;" data-i18n="f_dob">Date of Birth</label>
       <input id="oDob" type="date"/>
-      <select id="oIdType"><option>Aadhaar Card</option><option>Voter ID</option><option>Driving Licence</option><option>Passport</option></select>
-      <input id="oIdNo" placeholder="Identity Document Number"/>
-      <input id="oAddr" placeholder="Full Address with Pincode"/>
-      <input id="oPan" placeholder="PAN Number (e.g. ABCDE1234F)" maxlength="10" style="text-transform:uppercase"/>
-      <button class="btn" onclick="submitOpenAcc()">Generate Application Slip</button>
+      <select id="oIdType"><option value="Aadhaar Card" data-i18n="f_id_aadhaar">Aadhaar Card</option><option value="Voter ID" data-i18n="f_id_voter">Voter ID</option><option value="Driving Licence" data-i18n="f_id_dl">Driving Licence</option><option value="Passport" data-i18n="f_id_passport">Passport</option></select>
+      <input id="oIdNo" data-i18n-ph="f_id_no_ph" placeholder="Identity Document Number"/>
+      <input id="oAddr" data-i18n-ph="f_addr_ph" placeholder="Full Address with Pincode"/>
+      <input id="oPan" data-i18n-ph="f_pan_ph" placeholder="PAN Number (e.g. ABCDE1234F)" maxlength="10" style="text-transform:uppercase"/>
+      <button class="btn" onclick="submitOpenAcc()" data-i18n="f_gen_oa">Generate Application Slip</button>
     </div>
 
     <!-- GENERAL DETAILS -->
     <div id="detailsScreen" class="flow-screen">
-      <button class="back-btn" onclick="showModalFlow('svcScreen')">&larr; Back</button>
-      <h3 style="margin:0 0 8px; color:var(--ink-dark); font-size:17px;">Confirm Service Request</h3>
+      <button class="back-btn" onclick="showModalFlow('svcScreen')">&larr; <span data-i18n="f_back">Back</span></button>
+      <h3 style="margin:0 0 8px; color:var(--ink-dark); font-size:17px;" data-i18n="f_confirm_title">Confirm Service Request</h3>
       <div class="chosen" id="summary"></div>
-      <input id="cName" placeholder="Your Name"/>
-      <input id="cPhone" placeholder="Mobile Number" readonly/>
-      <button class="btn" onclick="submitReq()">Send Request to CSP</button>
+      <input id="cName" data-i18n-ph="f_name_ph" placeholder="Your Name"/>
+      <input id="cPhone" data-i18n-ph="f_mobile_ph" placeholder="Mobile Number" readonly/>
+      <button class="btn" onclick="submitReq()" data-i18n="f_send_req">Send Request to CSP</button>
     </div>
 
     <!-- DONE SLIP -->
     <div id="doneScreen" class="flow-screen">
+      <button class="back-btn" id="reviewBackBtn" onclick="backFromReview()">&larr; <span data-i18n="f_back">Back</span></button>
       <div style="text-align:center;">
         <h3 id="doneTitle" style="margin:0 0 8px; color:var(--ink-dark); font-size:20px;">Review Your Slip</h3>
         <p id="doneText" style="font-size:13.5px; color:var(--ink); margin-bottom:12px;"></p>
         <div id="slipBox" style="text-align:left;"></div>
-        <button class="btn" id="submitReqBtn" onclick="submitPendingRequest()" style="margin-top:12px;">✓ Submit</button>
-        <button class="btn" id="printBtn" onclick="window.print()" style="margin-top:12px; display:none;">🖨️ Print / Save Slip</button>
-        <button class="btn ghost" onclick="closeModal()">Close</button>
+        <button class="btn" id="submitReqBtn" onclick="submitPendingRequest()" style="margin-top:12px;" data-i18n="f_submit">✓ Submit</button>
+        <button class="btn" id="printBtn" onclick="window.print()" style="margin-top:12px; display:none;" data-i18n="f_print">🖨️ Print / Save Slip</button>
+        <button class="btn ghost" onclick="closeModal()" data-i18n="f_close">Close</button>
       </div>
     </div>
 
     <!-- MY PROFILE SCREEN -->
     <div id="profileScreen" class="flow-screen">
-      <h3 style="margin:0 0 14px; color:var(--ink-dark); font-size:18px;">👤 Customer Profile</h3>
+      <h3 style="margin:0 0 14px; color:var(--ink-dark); font-size:18px;" data-i18n="f_profile_title">👤 Customer Profile</h3>
       
       <div id="profileLoggedInView">
         <div style="background:#f8fafc; border:1.5px solid var(--line); border-radius:14px; padding:16px; margin-bottom:18px;">
-          <div style="font-size:12px; color:var(--ink-light); text-transform:uppercase; font-weight:700; letter-spacing:0.5px;">Login Details</div>
+          <div style="font-size:12px; color:var(--ink-light); text-transform:uppercase; font-weight:700; letter-spacing:0.5px;" data-i18n="f_login_details">Login Details</div>
           <div style="margin-top:6px; display:flex; align-items:center; justify-content:space-between;">
             <div>
               <div style="font-size:16px; font-weight:700; color:var(--ink-dark);" id="profMobile">+91 ----------</div>
-              <div style="font-size:12px; color:var(--green); font-weight:600; margin-top:2px;">● Verified Mobile Number</div>
+              <div style="font-size:12px; color:var(--green); font-weight:600; margin-top:2px;" data-i18n="f_verified_mobile">● Verified Mobile Number</div>
             </div>
-            <button class="btn" style="background:#fee2e2; color:var(--red); border:1px solid #fca5a5; width:auto; padding:6px 14px; font-size:12.5px;" onclick="logout()">Log Out</button>
+            <button class="btn" style="background:#fee2e2; color:var(--red); border:1px solid #fca5a5; width:auto; padding:6px 14px; font-size:12.5px;" onclick="logout()" data-i18n="f_logout">Log Out</button>
           </div>
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h4 style="margin:0; font-size:15px; color:var(--ink-dark);">My Generated Slips</h4>
+          <h4 style="margin:0; font-size:15px; color:var(--ink-dark);" data-i18n="f_my_slips">My Generated Slips</h4>
           <span style="font-size:12px; color:var(--ink-light);" id="profSlipCount">0 slips</span>
         </div>
         <div id="profileSlipList" style="max-height:260px; overflow-y:auto;"></div>
@@ -855,25 +856,30 @@ input.fa-warn { border:2px solid #f59e0b !important; background:#fffbeb !importa
 
       <div id="profileLoggedOutView" style="display:none; text-align:center; padding:20px 10px;">
         <div style="font-size:42px; margin-bottom:12px;">🔒</div>
-        <h4 style="margin:0 0 6px; color:var(--ink-dark); font-size:16px;">You are not logged in</h4>
-        <p style="font-size:13px; color:var(--ink-light); margin:0 0 18px;">Verify your mobile number to view your profile and saved banking slips.</p>
-        <button class="btn" onclick="requireOtp()">Log In with Mobile OTP</button>
+        <h4 style="margin:0 0 6px; color:var(--ink-dark); font-size:16px;" data-i18n="f_not_logged_in">You are not logged in</h4>
+        <p style="font-size:13px; color:var(--ink-light); margin:0 0 18px;" data-i18n="f_not_logged_desc">Verify your mobile number to view your profile and saved banking slips.</p>
+        <button class="btn" onclick="requireOtp()" data-i18n="f_login_otp">Log In with Mobile OTP</button>
       </div>
     </div>
 
     <!-- NOTIFICATIONS SCREEN -->
     <div id="notifScreen" class="flow-screen">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h3 style="margin:0; color:var(--ink-dark); font-size:18px;">🔔 Operator Announcements</h3>
-        <button class="back-btn" style="margin:0; padding:0;" onclick="closeModal()">Close</button>
+        <h3 style="margin:0; color:var(--ink-dark); font-size:18px;" data-i18n="f_notif_title">🔔 Operator Announcements</h3>
+        <button class="back-btn" style="margin:0; padding:0;" onclick="closeModal()" data-i18n="f_close">Close</button>
       </div>
-      <p style="font-size:13px; color:var(--ink-light); margin:0 0 14px;">Live broadcasts and messages from your local CSP operators and SBI Helpdesk.</p>
+      <p style="font-size:13px; color:var(--ink-light); margin:0 0 14px;" data-i18n="f_notif_desc">Live broadcasts and messages from your local CSP operators and SBI Helpdesk.</p>
       <div id="notifListContainer" style="display:flex; flex-direction:column; gap:10px; max-height:360px; overflow-y:auto;"></div>
     </div>
   </div>
 </div>
 
 <script src="slip.js"></script>
+<script src="i18n-flow.js"></script>
+<script src="i18n-flow-2.js"></script>
+<script src="i18n-flow-3.js"></script>
+<script src="i18n-flow-4.js"></script>
+<script src="i18n-flow-5.js"></script>
 <script>
 const EMBEDDED_CSPS = [{"id":"GGN-CSP-01","name":"Eko SBI Grahak Seva Kendra – DLF Phase 3","operatorName":"Demo Operator 01","operatorPhone":"+91 90000 00011","address":"Shop No. 7, U-Block Market, DLF Phase 3, Sector 24, Gurgaon – 122002","landmark":"Near U-Block Community Centre","area":"DLF Phase 3, Sector 24","city":"Gurgaon","pincode":"122002","coordinates":{"lat":28.4982,"lng":77.0901},"distanceKm":0.4,"status":"OPEN","statusReason":null,"operatingHours":"09:00 AM – 07:00 PM","operatingDays":"Monday – Saturday","sundayOpen":false,"cashAvailable":62000,"cashLastUpdated":"2026-11-25T18:30:43.767Z","cashUpdatedMinsAgo":18,"cashUpdateStatus":"FRESH","services":["Cash Deposit","Cash Withdrawal (AePS / Micro-ATM)","New Account Opening (Savings / PMJDY)","Money Transfer (IMPS / NEFT / RTGS)","Bill & Utility Payments","Aadhaar Seeding & Update","Passbook Printing","Balance Enquiry"],"rating":4.7,"totalReviews":143,"issuesReported":[],"sbiLinked":true,"ekoId":"EKO-GGN-7701"},{"id":"GGN-CSP-02","name":"Eko SBI Banking Point – Cyber City Sector 24","operatorName":"Demo Operator 02","operatorPhone":"+91 90000 00012","address":"Ground Floor, Plot 14, Sector 24 Chowk, Near Cyber City Metro Exit-2, Gurgaon – 122002","landmark":"Opposite Cyber City Gate No. 2 Footover Bridge","area":"Sector 24, Cyber City","city":"Gurgaon","pincode":"122002","coordinates":{"lat":28.4971,"lng":77.0808},"distanceKm":0.9,"status":"OPEN","statusReason":null,"operatingHours":"09:30 AM – 08:00 PM","operatingDays":"Monday – Saturday","sundayOpen":true,"cashAvailable":85000,"cashLastUpdated":"2026-11-25T18:06:43.769Z","cashUpdatedMinsAgo":42,"cashUpdateStatus":"FRESH","services":["Cash Deposit","Cash Withdrawal (AePS / Micro-ATM)","New Account Opening (Savings / PMJDY)","Money Transfer (IMPS / NEFT)","FASTag Recharge","Bill & Utility Payments","LIC Premium Payment","Aadhaar Seeding"],"rating":4.9,"totalReviews":221,"issuesReported":[],"sbiLinked":true,"ekoId":"EKO-GGN-7702"},{"id":"GGN-CSP-03","name":"Eko SBI Kiosk – Sector 25 DLF","operatorName":"Demo Operator 03","operatorPhone":"+91 90000 00013","address":"Shop 3, A-Block Market, Sector 25, DLF Phase 2, Gurgaon – 122002","landmark":"Adjacent to Sector 25 SBI ATM Booth","area":"Sector 25, DLF Phase 2","city":"Gurgaon","pincode":"122002","coordinates":{"lat":28.489,"lng":77.0821},"distanceKm":1.4,"status":"TEMPORARILY_UNAVAILABLE","statusReason":"SBI Core Banking server maintenance. Expected to resume by 5:00 PM today.","operatingHours":"09:00 AM – 06:30 PM","operatingDays":"Monday – Saturday","sundayOpen":false,"cashAvailable":34000,"cashLastUpdated":"2026-11-25T15:43:43.769Z","cashUpdatedMinsAgo":185,"cashUpdateStatus":"OUTDATED","services":["Cash Deposit","Cash Withdrawal (AePS)","Money Transfer (IMPS / NEFT)","Balance Enquiry","Aadhaar Seeding"],"rating":4.2,"totalReviews":68,"issuesReported":["SBI terminal goes offline occasionally during server maintenance windows"],"sbiLinked":true,"ekoId":"EKO-GGN-7703"},{"id":"GGN-CSP-04","name":"Eko SBI Jan Seva Kendra – Sikanderpur","operatorName":"Demo Operator 04","operatorPhone":"+91 90000 00014","address":"Shop 22, Basement Market, Sikanderpur Village, Sector 26, Gurgaon – 122003","landmark":"100m from Sikanderpur Metro Station Gate 3","area":"Sikanderpur, Sector 26","city":"Gurgaon","pincode":"122003","coordinates":{"lat":28.4805,"lng":77.0963},"distanceKm":2.1,"status":"OPEN","statusReason":null,"operatingHours":"08:30 AM – 08:00 PM","operatingDays":"Monday – Sunday","sundayOpen":true,"cashAvailable":120000,"cashLastUpdated":"2026-11-25T18:39:43.769Z","cashUpdatedMinsAgo":9,"cashUpdateStatus":"FRESH","services":["Cash Deposit","Cash Withdrawal (AePS / Micro-ATM / Debit Card)","New Account Opening (Savings / PMJDY / Current)","Money Transfer (IMPS / NEFT / RTGS)","FASTag Recharge","Bill Payments (Electricity, Gas, Water)","Govt Scheme Enrolment (PMJJBY / PMSBY / APY)","Aadhaar Seeding & Update","Passbook Update","LIC & Insurance Premium Payment"],"rating":4.8,"totalReviews":376,"issuesReported":[],"sbiLinked":true,"ekoId":"EKO-GGN-7704"},{"id":"GGN-CSP-05","name":"Eko SBI Sahayata Kendra – MG Road","operatorName":"Demo Operator 05","operatorPhone":"+91 90000 00015","address":"Shop 5, Plaza Market, MG Road, Sector 28, Gurgaon – 122002","landmark":"Near IFFCO Chowk Metro Station, Opposite Sahara Mall","area":"MG Road, Sector 28","city":"Gurgaon","pincode":"122002","coordinates":{"lat":28.474,"lng":77.0745},"distanceKm":2.8,"status":"OPEN","statusReason":null,"operatingHours":"10:00 AM – 07:30 PM","operatingDays":"Monday – Saturday","sundayOpen":false,"cashAvailable":48000,"cashLastUpdated":"2026-11-25T17:43:43.769Z","cashUpdatedMinsAgo":65,"cashUpdateStatus":"FRESH","services":["Cash Deposit","Cash Withdrawal (AePS / Micro-ATM)","New Account Opening (Savings / PMJDY)","Money Transfer (IMPS / NEFT)","Bill Payments","Aadhaar Seeding"],"rating":4.3,"totalReviews":112,"issuesReported":[],"sbiLinked":true,"ekoId":"EKO-GGN-7705"},{"id":"GGN-CSP-06","name":"Eko SBI Kiosk – South City 1 Market","operatorName":"Demo Operator 06","operatorPhone":"+91 90000 00016","address":"SCO-18, South City 1 Shopping Complex, Sector 41, Gurgaon – 122001","landmark":"Near South City 1 Club Gate, Sector 41","area":"South City 1, Sector 41","city":"Gurgaon","pincode":"122001","coordinates":{"lat":28.4668,"lng":77.0831},"distanceKm":3.5,"status":"OPEN","statusReason":null,"operatingHours":"09:00 AM – 06:00 PM","operatingDays":"Monday – Saturday","sundayOpen":false,"cashAvailable":9500,"cashLastUpdated":"2026-11-25T16:56:43.769Z","cashUpdatedMinsAgo":112,"cashUpdateStatus":"LOW","services":["Cash Deposit","Cash Withdrawal (AePS)","Money Transfer (IMPS / NEFT)","Balance Enquiry","Passbook Printing"],"rating":3.9,"totalReviews":44,"issuesReported":["Cash frequently runs low by afternoon on paydays"],"sbiLinked":true,"ekoId":"EKO-GGN-7706"},{"id":"GGN-CSP-07","name":"Eko SBI Banking Kiosk – Sector 56 Chowk","operatorName":"Demo Operator 07","operatorPhone":"+91 90000 00017","address":"Ground Floor, Huda Market, Sector 56 Main Road, Gurgaon – 122011","landmark":"Opposite SBI Branch Sector 56, Near Vatika Chowk","area":"Sector 56","city":"Gurgaon","pincode":"122011","coordinates":{"lat":28.4581,"lng":77.1025},"distanceKm":4.2,"status":"OPEN","statusReason":null,"operatingHours":"09:30 AM – 07:00 PM","operatingDays":"Monday – Saturday","sundayOpen":false,"cashAvailable":73000,"cashLastUpdated":"2026-11-25T18:17:43.769Z","cashUpdatedMinsAgo":31,"cashUpdateStatus":"FRESH","services":["Cash Deposit","Cash Withdrawal (AePS / Micro-ATM)","New Account Opening (Savings / PMJDY)","Money Transfer (IMPS / NEFT)","FASTag Recharge","Govt Scheme Enrolment (PMJJBY / PMSBY / APY)","Bill Payments","Aadhaar Seeding"],"rating":4.6,"totalReviews":189,"issuesReported":[],"sbiLinked":true,"ekoId":"EKO-GGN-7707"},{"id":"GGN-CSP-08","name":"Eko SBI Grahak Point – Palam Vihar Extension","operatorName":"Demo Operator 08","operatorPhone":"+91 90000 00018","address":"Shop 11, B-Block Market, Palam Vihar Extension, Sector 2, Gurgaon – 122017","landmark":"Near Palam Vihar Extension Bus Stand, B-Block","area":"Palam Vihar Extension","city":"Gurgaon","pincode":"122017","coordinates":{"lat":28.5061,"lng":77.0612},"distanceKm":5,"status":"CLOSED","statusReason":"Operator on medical leave. Kiosk will reopen on 27-Nov-2026.","operatingHours":"09:00 AM – 06:00 PM","operatingDays":"Monday – Friday","sundayOpen":false,"cashAvailable":0,"cashLastUpdated":"2026-11-24T18:48:43.769Z","cashUpdatedMinsAgo":1440,"cashUpdateStatus":"OUTDATED","services":["Cash Deposit","Cash Withdrawal (AePS)","Money Transfer (IMPS / NEFT)","Balance Enquiry"],"rating":4,"totalReviews":57,"issuesReported":["Extended closure due to operator leave"],"sbiLinked":true,"ekoId":"EKO-GGN-7708"},{"id":"GGN-CSP-09","name":"Eko SBI Mini Branch – Sector 14 Huda Market","operatorName":"Demo Operator 09","operatorPhone":"+91 90000 00019","address":"Shop 3, Huda Shopping Complex, Sector 14, Old Gurgaon – 122001","landmark":"Ground Floor, Beside PNB ATM, Sector 14 Market","area":"Sector 14, Old Gurgaon","city":"Gurgaon","pincode":"122001","coordinates":{"lat":28.5112,"lng":77.0734},"distanceKm":5.9,"status":"OPEN","statusReason":null,"operatingHours":"09:00 AM – 05:30 PM","operatingDays":"Monday – Saturday","sundayOpen":false,"cashAvailable":54000,"cashLastUpdated":"2026-11-25T17:53:43.769Z","cashUpdatedMinsAgo":55,"cashUpdateStatus":"FRESH","services":["Cash Deposit","Cash Withdrawal (AePS / Micro-ATM)","New Account Opening (Savings / PMJDY)","Money Transfer (IMPS / NEFT)","Social Security Schemes","Bill Payments","Aadhaar Seeding & Update","Passbook Printing"],"rating":4.4,"totalReviews":98,"issuesReported":[],"sbiLinked":true,"ekoId":"EKO-GGN-7709"},{"id":"GGN-CSP-10","name":"Eko SBI Kiosk – Udyog Vihar Phase 5","operatorName":"Demo Operator 10","operatorPhone":"+91 90000 00020","address":"Plot No. 423, Udyog Vihar Phase 5, Near IMT Manesar Highway, Gurgaon – 122016","landmark":"Ground Floor, opposite BATA Factory Gate, Udyog Vihar Phase 5","area":"Udyog Vihar Phase 5","city":"Gurgaon","pincode":"122016","coordinates":{"lat":28.4699,"lng":77.0532},"distanceKm":7.3,"status":"OPEN","statusReason":null,"operatingHours":"08:00 AM – 05:00 PM","operatingDays":"Monday – Saturday","sundayOpen":false,"cashAvailable":150000,"cashLastUpdated":"2026-11-25T18:26:43.769Z","cashUpdatedMinsAgo":22,"cashUpdateStatus":"FRESH","services":["Cash Deposit","Cash Withdrawal (AePS / Micro-ATM / Debit Card)","New Account Opening (Savings / PMJDY / Current)","Money Transfer (IMPS / NEFT / RTGS)","Salary Account Processing Assistance","Bill Payments","FASTag Recharge","Govt Scheme Enrolment","Aadhaar Seeding"],"rating":4.5,"totalReviews":267,"issuesReported":[],"sbiLinked":true,"ekoId":"EKO-GGN-7710"}];
 window.EMBEDDED_CSPS = EMBEDDED_CSPS;
@@ -1607,12 +1613,47 @@ const I18N = {
 };
 
 window.I18N = I18N;
+// Merge the customer-flow strings into every language (see i18n-flow*.js)
+Object.keys(window.I18N_FLOW || {}).forEach(l => { if (I18N[l]) Object.assign(I18N[l], window.I18N_FLOW[l]); });
 </script>
 
 
 
 <script>
 let currentLang = 'en';
+
+// Translate a UI key into the selected language; falls back to English, then to the key itself
+function T(key, vars) {
+  const t = I18N[currentLang] || I18N.en;
+  let s = t[key] != null ? t[key] : (I18N.en[key] != null ? I18N.en[key] : key);
+  if (vars) Object.keys(vars).forEach(k => { s = s.split('{' + k + '}').join(String(vars[k])); });
+  return s;
+}
+// Bank service names mapped to the selected language. Text in brackets is kept as the bank wrote it.
+const SVC_BASE = {
+  'Cash Deposit': 'f_svc_deposit', 'Cash Withdrawal': 'f_svc_withdraw', 'Money Transfer': 'f_svc_transfer',
+  'New Account Opening': 'f_svc_account', 'Balance Enquiry': 'f_svc_balance', 'Passbook Printing': 'f_svc_passbook',
+  'Passbook Update': 'f_svc_passbook_upd', 'Aadhaar Seeding': 'f_svc_aadhaar', 'Aadhaar Seeding & Update': 'f_svc_aadhaar_upd',
+  'Bill Payments': 'f_svc_bill', 'Bill & Utility Payments': 'f_svc_bill_util', 'FASTag Recharge': 'f_svc_fastag',
+  'LIC Premium Payment': 'f_svc_lic', 'LIC & Insurance Premium Payment': 'f_svc_lic_ins', 'Govt Scheme Enrolment': 'f_svc_govt',
+  'Social Security Schemes': 'f_svc_social', 'Salary Account Processing Assistance': 'f_svc_salary'
+};
+function svcName(s) {
+  s = String(s || '');
+  const base = s.split(' (')[0];
+  const key = SVC_BASE[base];
+  return key ? T(key) + s.slice(base.length) : s;
+}
+const STATUS_KEY = {
+  PENDING_OPERATOR_VERIFICATION: 'f_st_pending', WAITING_FOR_CASH: 'f_st_waiting', IN_PROGRESS: 'f_st_progress',
+  COMPLETED: 'f_st_completed', REJECTED: 'f_st_rejected', RETURNED_TO_CUSTOMER: 'f_st_sent_back'
+};
+// Status shown to the customer; a request the customer withdrew is shown as withdrawn
+function statusText(r) {
+  if (r.status === 'REJECTED' && r.cancelledByCustomer) return T('f_withdrawn');
+  const k = STATUS_KEY[r.status];
+  return k ? T(k) : r.status;
+}
 
 function changeLanguage(langKey) {
   if (!window.I18N || !window.I18N[langKey]) langKey = 'en';
@@ -1622,15 +1663,49 @@ function changeLanguage(langKey) {
   if (sel) sel.value = langKey;
 
   const t = window.I18N[langKey];
+  const fallback = window.I18N.en;
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
-    if (t[key]) el.textContent = t[key];
+    const s = t[key] != null ? t[key] : fallback[key];
+    if (s != null) el.textContent = s;
   });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const key = el.getAttribute('data-i18n-ph');
+    const s = t[key] != null ? t[key] : fallback[key];
+    if (s != null) el.placeholder = s;
+  });
+  refreshOpenScreens();
 
   // Re-render nearby list if already loaded
   if (nearbyCsps.length && document.getElementById('screen-find-csp').classList.contains('active')) {
     renderNearbyListWithLang();
   }
+}
+
+// Screens built in script are redrawn when the language changes
+function isActiveScreen(id) {
+  const el = document.getElementById(id);
+  return !!el && el.classList.contains('active');
+}
+function refreshOpenScreens() {
+  if (isActiveScreen('svcScreen') && picked) renderSvcList();
+  if (isActiveScreen('profileScreen') && auth) renderProfileSlips(profileSlipsCache);
+  if (isActiveScreen('notifScreen')) renderNotifications();
+  if (isActiveScreen('transferScreen')) trMode();
+  document.querySelectorAll('#noteRows .nl[data-d]').forEach(el => { el.textContent = T('f_note_row', { d: el.dataset.d }); });
+}
+
+// The service list of the chosen kiosk (the selected service stays highlighted)
+function renderSvcList() {
+  if (!picked) return;
+  const closed = isCspClosed(picked);
+  const list = picked.services || ['Cash Deposit', 'Cash Withdrawal (AePS / Micro-ATM)', 'New Account Opening (Savings / PMJDY)', 'Money Transfer (IMPS / NEFT / RTGS)', 'Bill & Utility Payments'];
+  document.getElementById('modalSvcList').innerHTML = list.map((s, j) => `
+    <div class="svc-item ${closed ? 'disabled' : ''} ${service === s ? 'sel' : ''}" ${closed ? '' : `onclick="modalPickSvc(${j}, '${s}')"`}>
+      <span>${escHtml(svcName(s))}</span>
+      <span class="tick"></span>
+    </div>
+  `).join('');
 }
 
 // Load saved language
@@ -1691,12 +1766,8 @@ function getLocation(){
 
 // Status wording: Open, Closing soon, Temporarily closed, Unknown, and Closed
 function statusLabel(status) {
-  const hi = currentLang === 'hi';
-  if (status === 'OPEN') return hi ? 'खुला है' : 'Open';
-  if (status === 'CLOSING_SOON') return hi ? 'जल्द बंद होगा' : 'Closing soon';
-  if (status === 'TEMPORARILY_UNAVAILABLE') return hi ? 'अस्थायी रूप से बंद' : 'Temporarily closed';
-  if (status === 'UNKNOWN') return hi ? 'स्थिति अज्ञात' : 'Status unknown';
-  return hi ? 'बंद है' : 'Closed';
+  const keys = { OPEN: 'f_st_open', CLOSING_SOON: 'f_st_closing', TEMPORARILY_UNAVAILABLE: 'f_st_temp', UNKNOWN: 'f_st_unknown' };
+  return T(keys[status] || 'f_st_closed');
 }
 function statusBadgeClass(status) {
   return status === 'OPEN' ? 'open' : (status === 'TEMPORARILY_UNAVAILABLE' || status === 'CLOSING_SOON') ? 'temp' : 'closed';
@@ -1935,23 +2006,13 @@ function selectCsp(cspId) {
   service = null;
   const closed = isCspClosed(picked);
   document.getElementById('modalChosenCsp').innerHTML = `<b>${picked.name}</b><br>${picked.address}`;
-  document.getElementById('modalSvcList').innerHTML = (picked.services || [
-    "Cash Deposit", "Cash Withdrawal (AePS / Micro-ATM)", "New Account Opening (Savings / PMJDY)", "Money Transfer (IMPS / NEFT / RTGS)", "Bill & Utility Payments"
-  ]).map((s, j) => `
-    <div class="svc-item ${closed ? 'disabled' : ''}" ${closed ? '' : `onclick="modalPickSvc(${j}, '${s}')"`}>
-      <span>${s}</span>
-      <span class="tick"></span>
-    </div>
-  `).join('');
+  renderSvcList();
   const temp = picked.status === 'TEMPORARILY_UNAVAILABLE';
   const note = document.getElementById('modalClosedNote');
   note.className = 'fb-msg ' + (closed ? 'err' : 'warn');
   note.style.display = closed || temp ? 'block' : 'none';
-  note.textContent = closed
-    ? 'This kiosk is closed right now' + (picked.statusReason ? ': ' + picked.statusReason : '') + '. Services cannot be requested.'
-    : temp
-      ? 'This kiosk is temporarily closed' + (picked.statusReason ? ': ' + picked.statusReason : '') + '.'
-      : '';
+  const reasonPart = picked.statusReason ? ': ' + picked.statusReason : '';
+  note.textContent = closed ? T('f_closed_now', { r: reasonPart }) : temp ? T('f_svc_temp', { r: reasonPart }) : '';
   document.getElementById('modalSvcNext').disabled = true;
   openModal();
   showModalFlow('svcScreen');
@@ -1962,7 +2023,7 @@ function modalPickSvc(j, sName) {
   service = sName;
   document.querySelectorAll('#modalSvcList .svc-item').forEach((el, k) => el.classList.toggle('sel', k === j));
   document.getElementById('modalSvcNext').disabled = false;
-  document.getElementById('summary').innerHTML = `<b>${service}</b><br>at ${picked.name}`;
+  document.getElementById('summary').innerHTML = `<b>${svcName(service)}</b><br>${T('f_at')} ${picked.name}`;
 }
 
 function nextFromService() {
@@ -1971,7 +2032,7 @@ function nextFromService() {
   if (/^cash deposit/i.test(service)) {
     document.getElementById('depCsp').innerHTML = `<b>${picked.name}</b>`;
     document.getElementById('noteRows').innerHTML = SlipLib.DENOMS.map(d =>
-      `<div class="noterow"><span class="nl">₹${d} notes</span><input type="number" min="0" placeholder="0" data-d="${d}" oninput="calcDep()"/><span class="sub2" id="r${d}"></span></div>`).join('');
+      `<div class="noterow"><span class="nl" data-d="${d}">${T('f_note_row', { d: d })}</span><input type="number" min="0" placeholder="0" data-d="${d}" oninput="calcDep()"/><span class="sub2" id="r${d}"></span></div>`).join('');
     document.getElementById('coins').value = '';
     lockId('dName','dPhone');
     calcDep();
@@ -1979,6 +2040,7 @@ function nextFromService() {
   } else if (/^money transfer/i.test(service)) {
     document.getElementById('trCsp').innerHTML = `<b>${picked.name}</b>`;
     lockId('tName', 'tPhone');
+    trMode();
     showModalFlow('transferScreen');
   } else if (/^new account opening/i.test(service)) {
     document.getElementById('oaCsp').innerHTML = `<b>${picked.name}</b>`;
@@ -2267,36 +2329,66 @@ function logout(){
 let profileSlipsCache = [];
 async function loadProfileSlips(){
   const container = document.getElementById('profileSlipList');
-  const countSpan = document.getElementById('profSlipCount');
-  container.innerHTML = '<div style="text-align:center; padding:16px;"><div class="spin" style="width:24px; height:24px; margin:0 auto 8px;"></div>Loading slips...</div>';
-  
+  container.innerHTML = '<div style="text-align:center; padding:16px;"><div class="spin" style="width:24px; height:24px; margin:0 auto 8px;"></div>' + T('f_loading') + '</div>';
   try {
     const r = await fetch(API + '/api/my-requests', { headers: { 'Authorization': 'Bearer ' + auth.token } });
     if (r.status === 401) { logout(); return; }
     const hist = await r.json();
     profileSlipsCache = hist;
-    countSpan.textContent = hist.length + (hist.length === 1 ? ' slip' : ' slips');
-    container.innerHTML = hist.length ? hist.map((r) => {
-      const csp = allCsps.find(c => c.id === r.targetCspId);
-      const amt = r.details && r.details.total ? ' · ₹' + Number(r.details.total).toLocaleString('en-IN') : '';
-      const isReturned = r.status === 'RETURNED_TO_CUSTOMER';
-      const badgeCls = r.status === 'COMPLETED' ? 'open' : isReturned ? 'temp' : 'closed';
-      const statusLbl = isReturned ? 'Sent back for edit' : r.status;
-      return `<div style="border:1.5px solid ${isReturned ? 'var(--amber)' : 'var(--line)'}; border-radius:10px; padding:12px; margin-bottom:8px; background:${isReturned ? '#fffbeb' : '#fff'};">
-        <div style="font-weight:700; color:var(--ink-dark);">${r.serviceType} ${amt}</div>
-        <div style="font-size:12px; color:var(--ink-light); margin-top:2px;">${csp ? csp.name : r.targetCspId} &middot; ${new Date(r.createdAt).toLocaleDateString('en-IN', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'})}</div>
-        <div style="margin-top:6px; font-size:11.5px;">Status: <span class="badge ${badgeCls}">${statusLbl}</span></div>
-        ${isReturned && r.operatorNotes ? `<div style="margin-top:6px; font-size:12px; color:#92400e; background:#fef3c7; padding:6px 8px; border-radius:6px;"><b>Operator note:</b> ${r.operatorNotes}</div>` : ''}
+    renderProfileSlips(hist);
+  } catch (e) {
+    container.innerHTML = '<div style="text-align:center; padding:16px; color:var(--red); font-size:13px;">' + T('f_slips_fail') + '</div>';
+  }
+}
+
+// Only requests still waiting on the operator (or sent back to the customer) can be withdrawn
+const WITHDRAWABLE_STATUSES = ['PENDING_OPERATOR_VERIFICATION', 'WAITING_FOR_CASH', 'RETURNED_TO_CUSTOMER'];
+function renderProfileSlips(hist) {
+  const container = document.getElementById('profileSlipList');
+  const countSpan = document.getElementById('profSlipCount');
+  countSpan.textContent = hist.length === 1 ? T('f_slip_one') : T('f_slip_many', { n: hist.length });
+  container.innerHTML = hist.length ? hist.map((r) => {
+    const csp = allCsps.find(c => c.id === r.targetCspId);
+    const amt = r.details && r.details.total ? ' · ₹' + Number(r.details.total).toLocaleString('en-IN') : '';
+    const isReturned = r.status === 'RETURNED_TO_CUSTOMER';
+    const badgeCls = r.status === 'COMPLETED' ? 'open' : isReturned ? 'temp' : 'closed';
+    const canWithdraw = WITHDRAWABLE_STATUSES.includes(r.status);
+    return `<div style="border:1.5px solid ${isReturned ? 'var(--amber)' : 'var(--line)'}; border-radius:10px; padding:12px; margin-bottom:8px; background:${isReturned ? '#fffbeb' : '#fff'};">
+        <div style="font-weight:700; color:var(--ink-dark);">${escHtml(svcName(r.serviceType))}${amt}</div>
+        <div style="font-size:12px; color:var(--ink-light); margin-top:2px;">${escHtml(csp ? csp.name : r.targetCspId)} &middot; ${new Date(r.createdAt).toLocaleDateString('en-IN', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'})}</div>
+        <div style="margin-top:6px; font-size:11.5px;">${T('f_status')} <span class="badge ${badgeCls}">${escHtml(statusText(r))}</span></div>
+        ${isReturned && r.operatorNotes ? `<div style="margin-top:6px; font-size:12px; color:#92400e; background:#fef3c7; padding:6px 8px; border-radius:6px;"><b>${T('f_operator_note')}</b> ${escHtml(r.operatorNotes)}</div>` : ''}
         <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
-          <button class="btn btn-sm" style="padding:5px 10px; font-size:12px;" onclick="viewProfileSlip('${r.id}')">View Slip & Details</button>
-          ${isReturned ? `<button class="btn btn-sm" style="padding:5px 10px; font-size:12px; background:var(--amber); color:#111;" onclick="editReturnedSlip('${r.id}')">✎ Edit & Resubmit</button>` : ''}
+          <button class="btn btn-sm" style="padding:5px 10px; font-size:12px;" onclick="viewProfileSlip('${r.id}')">${T('f_view_slip')}</button>
+          ${isReturned ? `<button class="btn btn-sm" style="padding:5px 10px; font-size:12px; background:var(--amber); color:#111;" onclick="editReturnedSlip('${r.id}')">${T('f_edit_resubmit')}</button>` : ''}
+          ${canWithdraw ? `<button class="btn btn-sm" style="padding:5px 10px; font-size:12px; background:#fee2e2; color:var(--red); border:1px solid #fca5a5;" onclick="withdrawRequest('${r.id}')">${T('f_withdraw')}</button>` : ''}
         </div>
         <div id="profSlipDetail_${r.id}" style="display:none; margin-top:10px; border-top:1px dashed var(--line); padding-top:10px;"></div>
       </div>`;
-    }).join('') : '<div style="text-align:center; padding:20px; color:var(--ink-light); font-size:13px;">No slips created yet.</div>';
+  }).join('') : `<div style="text-align:center; padding:20px; color:var(--ink-light); font-size:13px;">${T('f_no_slips')}</div>`;
+}
+
+// The customer withdraws their own request (kept on record as withdrawn; the CSP operator stops seeing it)
+async function withdrawRequest(id) {
+  if (!auth || !auth.token) return;
+  if (!confirm(T('f_withdraw_confirm'))) return;
+  try {
+    const res = await fetch(API + '/api/my-requests/' + encodeURIComponent(id) + '/withdraw', {
+      method: 'POST', headers: { 'Authorization': 'Bearer ' + auth.token }
+    });
+    const d = await res.json().catch(() => ({}));
+    if (res.status === 401) { alert(T('f_verify_first')); return; }
+    if (!res.ok) { alert(wdMessage(d)); return; }
+    alert(T('f_withdraw_done'));
+    loadProfileSlips();
   } catch (e) {
-    container.innerHTML = '<div style="text-align:center; padding:16px; color:var(--red); font-size:13px;">Failed to load slips.</div>';
+    alert(T('f_withdraw_fail'));
   }
+}
+function wdMessage(d) {
+  const k = 'f_wd_' + d.code;
+  if (d.code && I18N.en[k]) return T(k);
+  return d.error || T('f_withdraw_fail');
 }
 
 function viewProfileSlip(id){
@@ -2312,8 +2404,8 @@ function viewProfileSlip(id){
     .filter(([k, v]) => !skip.includes(k) && v !== '' && v !== null && v !== undefined)
     .map(([k, v]) => `<div style="display:flex; justify-content:space-between; font-size:12px; padding:3px 0; border-bottom:1px solid #f1f5f9;"><span style="color:var(--ink-light); text-transform:capitalize;">${k.replace(/([A-Z])/g, ' $1')}</span><span style="font-weight:600; color:var(--ink-dark);">${typeof v === 'object' ? JSON.stringify(v) : v}</span></div>`)
     .join('');
-  box.innerHTML = (typeof SlipLib !== 'undefined' && SlipLib.render ? SlipLib.render(r, csp ? csp.name : r.targetCspId) : '') +
-    (extraRows ? `<div style="margin-top:8px; background:#f8fafc; padding:8px; border-radius:8px;"><div style="font-size:11.5px; font-weight:700; color:var(--ink-dark); margin-bottom:4px;">Additional Information</div>${extraRows}</div>` : '');
+  box.innerHTML = (typeof SlipLib !== 'undefined' ? SlipLib.renderSlip(r, csp) : '') +
+    (extraRows ? `<div style="margin-top:8px; background:#f8fafc; padding:8px; border-radius:8px;"><div style="font-size:11.5px; font-weight:700; color:var(--ink-dark); margin-bottom:4px;">${T('f_additional')}</div>${extraRows}</div>` : '');
 }
 
 function editReturnedSlip(id){
@@ -2324,14 +2416,14 @@ function editReturnedSlip(id){
   box.style.display = 'block';
   const d = r.details || {};
   const skip = ['customerId', 'mobileVerified', 'notes', 'total', 'coins'];
-  let html = `<div style="font-size:12.5px; font-weight:700; color:var(--ink-dark); margin-bottom:6px;">Edit & Resubmit Form</div>`;
-  html += `<label style="display:block; font-size:11.5px; margin-bottom:4px;">Customer Name <input id="ed_${id}_customerName" value="${(r.customerName || '').replace(/"/g, '&quot;')}" style="width:100%; padding:6px; border:1px solid var(--line); border-radius:6px; margin-top:2px;"></label>`;
+  let html = `<div style="font-size:12.5px; font-weight:700; color:var(--ink-dark); margin-bottom:6px;">${T('f_edit_form')}</div>`;
+  html += `<label style="display:block; font-size:11.5px; margin-bottom:4px;">${T('f_customer_name')} <input id="ed_${id}_customerName" value="${(r.customerName || '').replace(/"/g, '&quot;')}" style="width:100%; padding:6px; border:1px solid var(--line); border-radius:6px; margin-top:2px;"></label>`;
   if (d.notes && typeof d.notes === 'object') {
-    html += `<div style="font-size:11.5px; font-weight:600; margin:6px 0 4px;">Cash Notes</div><div style="display:grid; grid-template-columns:repeat(4,1fr); gap:4px;">`;
+    html += `<div style="font-size:11.5px; font-weight:600; margin:6px 0 4px;">${T('f_cash_notes')}</div><div style="display:grid; grid-template-columns:repeat(4,1fr); gap:4px;">`;
     [500, 200, 100, 50, 20, 10, 5].forEach(dn => {
       html += `<label style="font-size:11px;">₹${dn}<input type="number" min="0" id="ed_${id}_n_${dn}" value="${d.notes[dn] || 0}" style="width:100%; padding:4px; border:1px solid var(--line); border-radius:4px;"></label>`;
     });
-    html += `</div><label style="display:block; font-size:11.5px; margin:6px 0;">Coins (₹) <input type="number" min="0" id="ed_${id}_coins" value="${d.coins || 0}" style="width:100%; padding:6px; border:1px solid var(--line); border-radius:6px; margin-top:2px;"></label>`;
+    html += `</div><label style="display:block; font-size:11.5px; margin:6px 0;">${T('f_coins_rs')} <input type="number" min="0" id="ed_${id}_coins" value="${d.coins || 0}" style="width:100%; padding:6px; border:1px solid var(--line); border-radius:6px; margin-top:2px;"></label>`;
   }
   Object.entries(d).forEach(([k, v]) => {
     if (skip.includes(k) || typeof v === 'object') return;
@@ -2339,7 +2431,7 @@ function editReturnedSlip(id){
     html += `<label style="display:block; font-size:11.5px; margin-bottom:4px; text-transform:capitalize;">${k.replace(/([A-Z])/g, ' $1')} <input type="${type}" id="ed_${id}_f_${k}" value="${String(v ?? '').replace(/"/g, '&quot;')}" style="width:100%; padding:6px; border:1px solid var(--line); border-radius:6px; margin-top:2px;"></label>`;
   });
   html += `<div id="edMsg_${id}" style="font-size:12px; color:var(--red); margin:6px 0;"></div>`;
-  html += `<div style="display:flex; gap:8px; margin-top:8px;"><button class="btn btn-sm" onclick="saveReturnedSlip('${id}')">Save & Resubmit</button><button class="btn btn-sm" style="background:#e2e8f0; color:#1e293b;" onclick="document.getElementById('profSlipDetail_${id}').style.display='none'">Cancel</button></div>`;
+  html += `<div style="display:flex; gap:8px; margin-top:8px;"><button class="btn btn-sm" onclick="saveReturnedSlip('${id}')">${T('f_save_resubmit')}</button><button class="btn btn-sm" style="background:#e2e8f0; color:#1e293b;" onclick="document.getElementById('profSlipDetail_${id}').style.display='none'">${T('f_cancel')}</button></div>`;
   box.innerHTML = html;
 }
 
@@ -2364,7 +2456,7 @@ async function saveReturnedSlip(id){
     details[k] = typeof v === 'number' ? Number(el.value || 0) : el.value;
   });
   const customerName = document.getElementById(`ed_${id}_customerName`).value.trim();
-  msg.textContent = 'Saving...';
+  msg.textContent = T('f_saving');
   try {
     const res = await fetch(API + '/api/service-requests/' + id + '/details', {
       method: 'PATCH',
@@ -2372,9 +2464,9 @@ async function saveReturnedSlip(id){
       body: JSON.stringify({ customerName, details })
     });
     const out = await res.json();
-    if (!res.ok) { msg.textContent = out.error || 'Could not save changes.'; return; }
+    if (!res.ok) { msg.textContent = out.error || T('f_save_fail'); return; }
     loadProfileSlips();
-  } catch (e) { msg.textContent = 'Could not reach server.'; }
+  } catch (e) { msg.textContent = T('f_could_not_reach'); }
 }
 
 function lockId(n, p){
@@ -2396,8 +2488,8 @@ function changeMobile(){
 async function sendOtp(){
   const m = document.getElementById('loginMobile').value.replace(/\D/g, '');
   const msg = document.getElementById('otpMsg');
-  if (!/^[6-9]\d{9}$/.test(m)) { msg.textContent = 'Enter a valid 10-digit Indian mobile number.'; return false; }
-  otpMobile = m; msg.textContent = 'Sending OTP...';
+  if (!/^[6-9]\d{9}$/.test(m)) { msg.textContent = T('f_otp_bad_mobile'); return false; }
+  otpMobile = m; msg.textContent = T('f_otp_sending');
   try {
     const res = await fetch(API + '/api/auth/otp/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mobile: m }) });
     const d = await res.json();
@@ -2405,16 +2497,16 @@ async function sendOtp(){
     document.getElementById('mobStep').hidden = true;
     document.getElementById('codeStep').hidden = false;
     const box = document.getElementById('devOtpBox');
-    box.hidden = !d.devOtp; if (d.devOtp) { box.innerHTML = 'Test OTP: <b>' + d.devOtp + '</b>'; document.getElementById('otpCode').value = d.devOtp; }
-    msg.textContent = 'OTP sent to +91 ' + m;
+    box.hidden = !d.devOtp; if (d.devOtp) { box.innerHTML = T('f_test_otp') + ' <b>' + d.devOtp + '</b>'; document.getElementById('otpCode').value = d.devOtp; }
+    msg.textContent = T('f_otp_sent', { m: m });
     // Demo mode only (MOCK_OTP_ENABLED=true, refused on hosted servers): fill the fixed demo code. The user still clicks Verify OTP.
     if (d.demo) { document.getElementById('otpCode').value = '123456'; }
     return true;
-  } catch (e) { msg.textContent = 'Could not reach server.'; return false; }
+  } catch (e) { msg.textContent = T('f_could_not_reach'); return false; }
 }
 async function verifyOtp(){
   const code = document.getElementById('otpCode').value.trim(), msg = document.getElementById('otpMsg');
-  if (!/^\d{6}$/.test(code)) { msg.textContent = 'Enter 6-digit OTP.'; return; }
+  if (!/^\d{6}$/.test(code)) { msg.textContent = T('f_otp_bad_code'); return; }
   try {
     const res = await fetch(API + '/api/auth/otp/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mobile: otpMobile, otp: code }) });
     const d = await res.json();
@@ -2422,7 +2514,7 @@ async function verifyOtp(){
     auth = { token: d.token, mobile: d.mobile };
     saveAuth();
     if (pendingProfile) { pendingProfile = false; openProfile(); } else if (picked && service) { nextFromService(); } else { openProfile(); }
-  } catch (e) { msg.textContent = 'Could not reach server.'; }
+  } catch (e) { msg.textContent = T('f_could_not_reach'); }
 }
 function readNotes(){
   const notes = {};
@@ -2439,8 +2531,23 @@ function calcDep(){
 // The customer reviews the slip first. The request is created only when they press Submit.
 let pendingReq = null;
 
+// The review slip can go back to the form it came from; the typed values are still there
+let reviewOrigin = 'svcScreen';
+function activeFlowId() {
+  const a = document.querySelector('.flow-screen.active');
+  return a && a.id !== 'doneScreen' ? a.id : 'svcScreen';
+}
+function slipLabel(serviceType) {
+  if (/^cash deposit/i.test(serviceType || '')) return T('f_lbl_deposit');
+  if (/^cash withdrawal/i.test(serviceType || '')) return T('f_lbl_withdraw');
+  if (/^money transfer/i.test(serviceType || '')) return T('f_lbl_transfer');
+  if (/^new account/i.test(serviceType || '')) return T('f_lbl_account');
+  return T('f_lbl_req', { s: svcName(serviceType) });
+}
+
 function previewRequest(payload, label) {
   const m = auth.mobile;
+  reviewOrigin = activeFlowId();
   pendingReq = Object.assign({}, payload, {
     customerName: String(payload.customerName || '').trim() || 'Customer',
     customerPhone: '+91 ' + m.slice(0, 5) + ' ' + m.slice(5)
@@ -2450,15 +2557,22 @@ function previewRequest(payload, label) {
     serviceType: pendingReq.serviceType, targetCspId: picked.id, details: pendingReq.details,
     status: 'DRAFT', createdAt: new Date().toISOString()
   };
-  document.getElementById('doneText').textContent = label + ' for ' + picked.name + '. Check the details, then press Submit.';
+  document.getElementById('doneText').textContent = T('f_review_text', { label: slipLabel(pendingReq.serviceType), csp: picked.name });
   document.getElementById('slipBox').innerHTML = SlipLib.hasSlip(draft) ? SlipLib.renderSlip(draft, picked) : '';
   setDoneMode('draft');
   showModalFlow('doneScreen');
 }
 
+// Back from the review: discard the unsent request and return to the form
+function backFromReview() {
+  pendingReq = null;
+  showModalFlow(reviewOrigin || 'svcScreen');
+}
+
 function setDoneMode(mode) {
   const draft = mode === 'draft';
-  document.getElementById('doneTitle').textContent = draft ? 'Review Your Slip' : '✓ Request Submitted';
+  document.getElementById('doneTitle').textContent = draft ? T('f_review_title') : T('f_submitted_title');
+  document.getElementById('reviewBackBtn').style.display = draft ? '' : 'none';
   document.getElementById('submitReqBtn').style.display = draft ? '' : 'none';
   document.getElementById('printBtn').style.display = draft ? 'none' : '';
 }
@@ -2473,22 +2587,22 @@ async function submitPendingRequest() {
       body: JSON.stringify(pendingReq)
     });
     const data = await res.json();
-    if (!res.ok) return alert(data.error || 'Could not submit.');
+    if (!res.ok) return alert(data.error || T('f_could_not_submit'));
     pendingReq = null;
     const held = data.request && data.request.status === 'WAITING_FOR_CASH';
     document.getElementById('doneText').textContent = held
-      ? 'Cash is not available at ' + picked.name + ' right now. Your request is saved and you will be notified here when cash is available.'
-      : 'Submitted to ' + picked.name + '. Keep this slip with your Transaction ID.';
+      ? T('f_held_text', { csp: picked.name })
+      : T('f_submitted_text', { csp: picked.name });
     if (held) {
       // Record the held notice first so the live refresh does not show it twice
       await fetchNotifications({ silent: true });
-      showLivePopup('Cash is not available at this moment',
-        'Your withdrawal ' + data.request.id + ' at ' + picked.name + ' is saved. We will tell you here as soon as cash is available.', false);
+      showLivePopup(T('f_held_pop_title'),
+        T('f_held_pop_msg', { id: data.request.id, csp: picked.name }), false);
     }
     document.getElementById('slipBox').innerHTML = SlipLib.hasSlip(data.request) ? SlipLib.renderSlip(data.request, picked) : '';
     setDoneMode('submitted');
   } catch (e) {
-    alert('Could not submit.');
+    alert(T('f_could_not_submit'));
   } finally {
     btn.disabled = false;
   }
@@ -2570,11 +2684,11 @@ async function faCheck(screen) {
     faMark(screen, data.issues);
     if (!data.issues || !data.issues.length) {
       box.className = 'fa-box ok show';
-      box.innerHTML = 'The details look correct so far.';
+      box.innerHTML = T('f_fa_ok');
       return;
     }
     box.className = 'fa-box check show';
-    box.innerHTML = '<b>Please check the highlighted fields:</b><ul>' + data.issues.map(i => '<li>' + escHtml(i.message) + '</li>').join('') + '</ul>';
+    box.innerHTML = '<b>' + T('f_fa_check') + '</b><ul>' + data.issues.map(i => '<li>' + escHtml(i.message) + '</li>').join('') + '</ul>';
   } catch (e) {
     faMark(screen, []);
     box.className = 'fa-box'; box.innerHTML = '';
@@ -2585,7 +2699,7 @@ async function faAutofill(screen) {
   const box = document.getElementById(cfg.box);
   if (!auth || !auth.token) {
     box.className = 'fa-box check show';
-    box.innerHTML = 'Verify your mobile number first, then the form can be filled from your last request.';
+    box.innerHTML = T('f_fa_need_login');
     return;
   }
   try {
@@ -2595,7 +2709,7 @@ async function faAutofill(screen) {
     const data = await res.json();
     if (!data.found) {
       box.className = 'fa-box check show';
-      box.innerHTML = escHtml(data.note || 'No earlier requests to fill from.');
+      box.innerHTML = escHtml(data.note || T('f_fa_none'));
       return;
     }
     let filled = 0;
@@ -2605,11 +2719,11 @@ async function faAutofill(screen) {
       if (el && val && !String(el.value || '').trim()) { el.value = val; filled++; }
     }
     box.className = 'fa-box ok show';
-    box.innerHTML = escHtml(data.note) + (filled ? ' Filled ' + filled + ' empty field' + (filled > 1 ? 's' : '') + '. Please check them.' : ' All matching fields already have values.');
+    box.innerHTML = escHtml(data.note) + ' ' + (filled ? (filled > 1 ? T('f_fa_filled_many', { n: filled }) : T('f_fa_filled_one')) : T('f_fa_all_set'));
     faSchedule(screen);
   } catch (e) {
     box.className = 'fa-box check show';
-    box.innerHTML = 'Could not fill the form right now. Please type the details.';
+    box.innerHTML = T('f_fa_fail');
   }
 }
 
@@ -2620,9 +2734,9 @@ async function submitDeposit(){
   const notes = readNotes();
   const coins = Number(document.getElementById('coins').value || 0);
   const total = calcDep();
-  if (!name) return alert('Enter name');
-  if (total <= 0) return alert('Enter count of notes');
-  if (total > 50000) return alert('A bank account or mobile number can deposit up to ₹50,000 per day across all kiosks. Please reduce the amount.');
+  if (!name) return alert(T('f_alert_name'));
+  if (total <= 0) return alert(T('f_alert_notes'));
+  if (total > 50000) return alert(T('f_alert_dep_limit'));
   previewRequest({ customerName: name, serviceType: 'Cash Deposit', targetCspId: picked.id, details: { accountNo: acc, notes, coins, total } }, 'Deposit slip');
 }
 
@@ -2635,9 +2749,9 @@ async function submitWithdraw(){
   const phone = document.getElementById('wPhone').value.trim();
   const acc = document.getElementById('wAcc').value.trim();
   const amount = Math.floor(Number(document.getElementById('wAmount').value || 0));
-  if (amount > 30000) return alert('A bank account or mobile number can withdraw up to ₹30,000 per day across all kiosks. Please reduce the amount.');
-  if (!name) return alert('Enter name');
-  if (amount <= 0) return alert('Enter amount');
+  if (amount > 30000) return alert(T('f_alert_wd_limit'));
+  if (!name) return alert(T('f_alert_name'));
+  if (amount <= 0) return alert(T('f_alert_amount'));
   previewRequest({ customerName: name, serviceType: 'Cash Withdrawal', targetCspId: picked.id, details: { accountNo: acc, amount, total: amount } }, 'Withdrawal slip');
 }
 
@@ -2647,15 +2761,15 @@ function trWords(){
 }
 function trMode(){
   document.getElementById('tModeNote').textContent = document.getElementById('tMode').value === 'RTGS'
-    ? 'RTGS minimum ₹2,00,000.' : 'Cash NEFT up to ₹50,000 per transfer.';
+    ? T('f_tr_rtgs_note') : T('f_tr_neft_note');
 }
 async function submitTransfer(){
   const v = id => document.getElementById(id).value.trim();
   const mode = v('tMode'), amount = Math.floor(Number(v('tAmount') || 0)), ifsc = v('tIfsc').toUpperCase();
   const debit = v('tDebit'), acc = v('tBenAcc'), acc2 = v('tBenAcc2');
-  if (v('tName').length < 2) return alert('Enter name');
-  if (amount <= 0) return alert('Enter amount');
-  if (acc !== acc2) return alert('Account numbers do not match');
+  if (v('tName').length < 2) return alert(T('f_alert_name'));
+  if (amount <= 0) return alert(T('f_alert_amount'));
+  if (acc !== acc2) return alert(T('f_alert_acc_mismatch'));
   const details = { mode, amount, total: amount, payBy: debit ? 'Account' : 'Cash', debitAccount: debit, address: v('tAddr'), beneficiaryName: v('tBenName'), beneficiaryBank: v('tBenBank'), ifsc, beneficiaryAccount: acc };
   previewRequest({ customerName: v('tName'), serviceType: 'Money Transfer (' + mode + ')', targetCspId: picked.id, details }, 'Transfer slip');
 }
@@ -2663,8 +2777,8 @@ async function submitTransfer(){
 async function submitOpenAcc(){
   const v = id => document.getElementById(id).value.trim();
   const name = v('oName'), dob = v('oDob'), idType = v('oIdType'), idNo = v('oIdNo').replace(/\s/g, ''), pan = v('oPan').toUpperCase();
-  if (name.length < 3) return alert('Enter name');
-  if (!dob) return alert('Enter date of birth');
+  if (name.length < 3) return alert(T('f_alert_name'));
+  if (!dob) return alert(T('f_alert_dob'));
   const mask = (s, n) => 'X'.repeat(Math.max(s.length - n, 0)) + s.slice(-n);
   const details = { acctType: v('oType'), dob, idType, idMasked: mask(idNo, 4), address: v('oAddr'), form60: true, panMasked: '', total: 0 };
   previewRequest({ customerName: name, serviceType: 'New Account Opening', targetCspId: picked.id, details }, 'Account application');
@@ -2673,7 +2787,7 @@ async function submitOpenAcc(){
 async function submitReq(){
   const name = document.getElementById('cName').value.trim();
   const phone = document.getElementById('cPhone').value.trim();
-  if (!name) return alert('Enter name');
+  if (!name) return alert(T('f_alert_name'));
   previewRequest({ customerName: name, serviceType: service, targetCspId: picked.id, details: {} }, `${service} request`);
 }
 
@@ -2722,11 +2836,11 @@ function showLivePopup(title, message, cashAvailable) {
   el.className = 'live-pop-wrap';
   el.innerHTML = `
     <div class="live-pop" role="alertdialog" aria-live="assertive">
-      <div class="live-pop-tag ${cashAvailable ? 'good' : 'warn'}">● LIVE · ${cashAvailable ? 'Cash available' : 'Cash not available'}</div>
+      <div class="live-pop-tag ${cashAvailable ? 'good' : 'warn'}">● LIVE · ${cashAvailable ? T('f_live_cash') : T('f_live_none')}</div>
       <h3>${escHtml(title)}</h3>
       <p>${escHtml(message)}</p>
-      <p class="live-pop-sub">Stay on this page. This screen updates automatically and will show the latest status.</p>
-      <button class="btn" onclick="document.getElementById('livePop').remove()">OK</button>
+      <p class="live-pop-sub">${T('f_live_stay')}</p>
+      <button class="btn" onclick="document.getElementById('livePop').remove()">${T('f_ok')}</button>
     </div>`;
   document.body.appendChild(el);
 }
@@ -2763,7 +2877,7 @@ function toggleNotifPanel() {
 function renderNotifications() {
   const container = document.getElementById('notifListContainer');
   if (!notifications.length) {
-    container.innerHTML = '<div style="text-align:center; padding:24px; color:var(--ink-light); font-size:13.5px;">No announcements from operators right now.</div>';
+    container.innerHTML = '<div style="text-align:center; padding:24px; color:var(--ink-light); font-size:13.5px;">' + T('f_notif_empty') + '</div>';
     return;
   }
   container.innerHTML = notifications.map(n => {
@@ -2789,18 +2903,18 @@ function closureActions(n) {
   const rid = escHtml(n.requestId);
   const btn = 'display:block; width:100%; margin:6px 0 0; padding:9px 10px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; text-align:left;';
   const moves = (n.options || []).map(o =>
-    `<button type="button" style="${btn} border:1.5px solid var(--primary); background:#fff; color:var(--primary);" onclick="chooseClosure('${rid}', 'MOVE', '${escHtml(o.cspId)}')">Move to ${escHtml(o.name)}</button>`).join('');
+    `<button type="button" style="${btn} border:1.5px solid var(--primary); background:#fff; color:var(--primary);" onclick="chooseClosure('${rid}', 'MOVE', '${escHtml(o.cspId)}')">${escHtml(T('f_move_to', { name: o.name }))}</button>`).join('');
   return `<div style="margin:8px 0 4px;">
-    <div style="font-size:12px; font-weight:700; color:var(--ink-dark); margin-bottom:2px;">Please choose:</div>
+    <div style="font-size:12px; font-weight:700; color:var(--ink-dark); margin-bottom:2px;">${T('f_choose')}</div>
     ${moves}
-    <button type="button" style="${btn} border:1.5px solid var(--line); background:#fff; color:var(--ink-dark);" onclick="chooseClosure('${rid}', 'WAIT', null)">Keep waiting at this CSP</button>
-    <button type="button" style="${btn} border:1.5px solid #dc2626; background:#fff; color:#b91c1c;" onclick="chooseClosure('${rid}', 'CANCEL', null)">Cancel my request</button>
+    <button type="button" style="${btn} border:1.5px solid var(--line); background:#fff; color:var(--ink-dark);" onclick="chooseClosure('${rid}', 'WAIT', null)">${T('f_keep_waiting')}</button>
+    <button type="button" style="${btn} border:1.5px solid #dc2626; background:#fff; color:#b91c1c;" onclick="chooseClosure('${rid}', 'CANCEL', null)">${T('f_cancel_req')}</button>
   </div>`;
 }
 
 async function chooseClosure(requestId, choice, cspId) {
-  if (!auth || !auth.token) { alert('Please verify your mobile number first.'); return; }
-  if (choice === 'CANCEL' && !confirm('Cancel this request? You can submit a new one later.')) return;
+  if (!auth || !auth.token) { alert(T('f_verify_first')); return; }
+  if (choice === 'CANCEL' && !confirm(T('f_cancel_confirm'))) return;
   try {
     const res = await fetch(API + '/api/contingency/' + encodeURIComponent(requestId) + '/choose', {
       method: 'POST',
@@ -2808,10 +2922,10 @@ async function chooseClosure(requestId, choice, cspId) {
       body: JSON.stringify({ choice, cspId: cspId || null })
     });
     const d = await res.json().catch(() => ({}));
-    if (!res.ok) { alert(d.error || 'Could not save your choice. Please try again.'); return; }
+    if (!res.ok) { alert(d.error || T('f_choice_fail')); return; }
     await fetchNotifications();
   } catch (e) {
-    alert('Could not save your choice. Please check your connection.');
+    alert(T('f_choice_net'));
   }
 }
 
