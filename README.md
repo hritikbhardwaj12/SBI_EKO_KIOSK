@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/eko-logo.png" alt="Eko" height="56"/>
+  <img src="docs/assets/eko-logo.svg" alt="Eko" height="56"/>
 </p>
 
 <h1 align="center">SBI Eko Kiosk: AI Management Platform</h1>
@@ -295,7 +295,7 @@ A change is done when all of these hold. Reviewers check them before merge.
 **Open before a production launch**
 
 - [ ] Live URL on Render confirmed and linked at the top of this README (replace `YOUR-SERVICE`)
-- [ ] Eko logo added at `docs/assets/eko-logo.png`
+- [x] Eko logo added at `docs/assets/eko-logo.svg`
 - [ ] Live SMS provider configured and tested (`SMS_PROVIDER_URL`, `SMS_PROVIDER_KEY`)
 - [ ] Persistent storage: move from `data.json` to PostgreSQL/PostGIS (schema and repository class exist; not wired in)
 - [ ] Native-speaker review of Odia, Malayalam, Punjabi and Kannada text (and Hindi for the assistant)
