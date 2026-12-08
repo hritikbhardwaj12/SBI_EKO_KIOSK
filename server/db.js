@@ -24,8 +24,8 @@ const initialData = {
     {
       id: "GGN-CSP-01",
       name: "Eko SBI Grahak Seva Kendra – DLF Phase 3",
-      operatorName: "Suresh Yadav",
-      operatorPhone: "+91 98683 21045",
+      operatorName: "Demo Operator 01",
+      operatorPhone: "+91 90000 00011",
       address: "Shop No. 7, U-Block Market, DLF Phase 3, Sector 24, Gurgaon – 122002",
       landmark: "Near U-Block Community Centre",
       area: "DLF Phase 3, Sector 24",
@@ -63,8 +63,8 @@ const initialData = {
     {
       id: "GGN-CSP-02",
       name: "Eko SBI Banking Point – Cyber City Sector 24",
-      operatorName: "Meena Devi",
-      operatorPhone: "+91 97111 56340",
+      operatorName: "Demo Operator 02",
+      operatorPhone: "+91 90000 00012",
       address: "Ground Floor, Plot 14, Sector 24 Chowk, Near Cyber City Metro Exit-2, Gurgaon – 122002",
       landmark: "Opposite Cyber City Gate No. 2 Footover Bridge",
       area: "Sector 24, Cyber City",
@@ -102,8 +102,8 @@ const initialData = {
     {
       id: "GGN-CSP-03",
       name: "Eko SBI Kiosk – Sector 25 DLF",
-      operatorName: "Ramesh Chandra Gupta",
-      operatorPhone: "+91 99100 87432",
+      operatorName: "Demo Operator 03",
+      operatorPhone: "+91 90000 00013",
       address: "Shop 3, A-Block Market, Sector 25, DLF Phase 2, Gurgaon – 122002",
       landmark: "Adjacent to Sector 25 SBI ATM Booth",
       area: "Sector 25, DLF Phase 2",
@@ -138,8 +138,8 @@ const initialData = {
     {
       id: "GGN-CSP-04",
       name: "Eko SBI Jan Seva Kendra – Sikanderpur",
-      operatorName: "Deepak Negi",
-      operatorPhone: "+91 96503 44120",
+      operatorName: "Demo Operator 04",
+      operatorPhone: "+91 90000 00014",
       address: "Shop 22, Basement Market, Sikanderpur Village, Sector 26, Gurgaon – 122003",
       landmark: "100m from Sikanderpur Metro Station Gate 3",
       area: "Sikanderpur, Sector 26",
@@ -179,8 +179,8 @@ const initialData = {
     {
       id: "GGN-CSP-05",
       name: "Eko SBI Sahayata Kendra – MG Road",
-      operatorName: "Pooja Rawat",
-      operatorPhone: "+91 95403 11982",
+      operatorName: "Demo Operator 05",
+      operatorPhone: "+91 90000 00015",
       address: "Shop 5, Plaza Market, MG Road, Sector 28, Gurgaon – 122002",
       landmark: "Near IFFCO Chowk Metro Station, Opposite Sahara Mall",
       area: "MG Road, Sector 28",
@@ -216,8 +216,8 @@ const initialData = {
     {
       id: "GGN-CSP-06",
       name: "Eko SBI Kiosk – South City 1 Market",
-      operatorName: "Vikas Sharma",
-      operatorPhone: "+91 98211 09876",
+      operatorName: "Demo Operator 06",
+      operatorPhone: "+91 90000 00016",
       address: "SCO-18, South City 1 Shopping Complex, Sector 41, Gurgaon – 122001",
       landmark: "Near South City 1 Club Gate, Sector 41",
       area: "South City 1, Sector 41",
@@ -252,8 +252,8 @@ const initialData = {
     {
       id: "GGN-CSP-07",
       name: "Eko SBI Banking Kiosk – Sector 56 Chowk",
-      operatorName: "Anita Kumari",
-      operatorPhone: "+91 94601 33210",
+      operatorName: "Demo Operator 07",
+      operatorPhone: "+91 90000 00017",
       address: "Ground Floor, Huda Market, Sector 56 Main Road, Gurgaon – 122011",
       landmark: "Opposite SBI Branch Sector 56, Near Vatika Chowk",
       area: "Sector 56",
@@ -291,8 +291,8 @@ const initialData = {
     {
       id: "GGN-CSP-08",
       name: "Eko SBI Grahak Point – Palam Vihar Extension",
-      operatorName: "Mukesh Saini",
-      operatorPhone: "+91 99581 70023",
+      operatorName: "Demo Operator 08",
+      operatorPhone: "+91 90000 00018",
       address: "Shop 11, B-Block Market, Palam Vihar Extension, Sector 2, Gurgaon – 122017",
       landmark: "Near Palam Vihar Extension Bus Stand, B-Block",
       area: "Palam Vihar Extension",
@@ -326,8 +326,8 @@ const initialData = {
     {
       id: "GGN-CSP-09",
       name: "Eko SBI Mini Branch – Sector 14 Huda Market",
-      operatorName: "Bhagwan Das Verma",
-      operatorPhone: "+91 98731 55009",
+      operatorName: "Demo Operator 09",
+      operatorPhone: "+91 90000 00019",
       address: "Shop 3, Huda Shopping Complex, Sector 14, Old Gurgaon – 122001",
       landmark: "Ground Floor, Beside PNB ATM, Sector 14 Market",
       area: "Sector 14, Old Gurgaon",
@@ -365,8 +365,8 @@ const initialData = {
     {
       id: "GGN-CSP-10",
       name: "Eko SBI Kiosk – Udyog Vihar Phase 5",
-      operatorName: "Santosh Kumar Pandey",
-      operatorPhone: "+91 97400 28811",
+      operatorName: "Demo Operator 10",
+      operatorPhone: "+91 90000 00020",
       address: "Plot No. 423, Udyog Vihar Phase 5, Near IMT Manesar Highway, Gurgaon – 122016",
       landmark: "Ground Floor, opposite BATA Factory Gate, Udyog Vihar Phase 5",
       area: "Udyog Vihar Phase 5",
@@ -405,15 +405,15 @@ const initialData = {
   serviceRequests: [
     {
       id: "REQ-GGN-001",
-      customerName: "Amit Bhardwaj",
-      customerPhone: "+91 99100 55512",
+      customerName: "Demo Customer 01",
+      customerPhone: "+91 90000 00101",
       serviceType: "New Account Opening (Savings/PMJDY)",
       targetCspId: "GGN-CSP-01",
       status: "PENDING_OPERATOR_VERIFICATION",
       createdAt: new Date(Date.now() - 95 * 60 * 1000).toISOString(),
       details: {
         idProofType: "Aadhaar Card",
-        idNumberMasked: "XXXX-XXXX-3741",
+        idNumberMasked: "XXXX-XXXX-0000",
         addressProof: "Aadhaar e-KYC Consent",
         initialDepositExpected: 0,
         notes: "Zero-balance PMJDY account. Aadhaar + mobile registered."
@@ -424,16 +424,16 @@ const initialData = {
     },
     {
       id: "REQ-GGN-002",
-      customerName: "Riya Singh",
-      customerPhone: "+91 98200 77341",
+      customerName: "Demo Customer 02",
+      customerPhone: "+91 90000 00102",
       serviceType: "Money Transfer (IMPS)",
       targetCspId: "GGN-CSP-04",
       status: "IN_PROGRESS",
       createdAt: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
       details: {
         transferAmount: 15000,
-        beneficiaryBank: "HDFC Bank, Jaipur",
-        notes: "IFSC: HDFC0001234. Beneficiary name verified."
+        beneficiaryBank: "Demo Bank, Demo City",
+        notes: "IFSC: DEMO0000001. Beneficiary name verified."
       },
       auditTrail: [
         { time: new Date(Date.now() - 30 * 60 * 1000).toISOString(), action: "Request routed to Sikanderpur CSP by Service Request Agent", actor: "AI_AGENT_3" },
@@ -446,7 +446,7 @@ const initialData = {
     {
       id: "FB-GGN-01",
       cspId: "GGN-CSP-06",
-      customerName: "Rohit Meena",
+      customerName: "Demo Customer 03",
       rating: 2,
       category: "CASH_SHORTAGE",
       comment: "Cash ran out before 2 PM at South City kiosk. I had come specifically for ₹8,000 AePS withdrawal. Very disappointing.",
@@ -457,10 +457,10 @@ const initialData = {
     {
       id: "FB-GGN-02",
       cspId: "GGN-CSP-04",
-      customerName: "Kavita Nair",
+      customerName: "Demo Customer 04",
       rating: 5,
       category: "SERVICE_QUALITY",
-      comment: "Deepak bhai at Sikanderpur is excellent! Helped me open PMJDY account for my house help. Very patient and explained everything properly. Even Sunday mein open tha!",
+      comment: "The operator at Sikanderpur is excellent! Helped me open PMJDY account for my house help. Very patient and explained everything properly. Even Sunday mein open tha!",
       urgency: "LOW",
       createdAt: new Date(Date.now() - 110 * 60 * 1000).toISOString(),
       status: "RESOLVED"
@@ -468,7 +468,7 @@ const initialData = {
     {
       id: "FB-GGN-03",
       cspId: "GGN-CSP-08",
-      customerName: "Sunil Kumar",
+      customerName: "Demo Customer 05",
       rating: 1,
       category: "AVAILABILITY_TIMING",
       comment: "Reached Palam Vihar kiosk at 10 AM. Gate was locked. No notice on the door. Wasted 1 hour travelling. Need proper holiday notice.",
@@ -479,10 +479,10 @@ const initialData = {
     {
       id: "FB-GGN-04",
       cspId: "GGN-CSP-02",
-      customerName: "Priya Sharma",
+      customerName: "Demo Customer 06",
       rating: 5,
       category: "SERVICE_QUALITY",
-      comment: "Meena ji at Cyber City CSP is super efficient. Done ₹50,000 cash deposit in under 5 minutes. Best kiosk near Cyber City!",
+      comment: "The operator at Cyber City CSP is super efficient. Done ₹50,000 cash deposit in under 5 minutes. Best kiosk near Cyber City!",
       urgency: "LOW",
       createdAt: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
       status: "RESOLVED"
@@ -490,7 +490,7 @@ const initialData = {
     {
       id: "FB-GGN-05",
       cspId: "GGN-CSP-03",
-      customerName: "Rajendra Prasad",
+      customerName: "Demo Customer 07",
       rating: 3,
       category: "TECHNICAL_CONNECTIVITY",
       comment: "SBI terminal was offline again today at DLF Ph-2 kiosk. This keeps happening every few weeks. Please fix the connectivity issue.",
@@ -572,8 +572,10 @@ function writeDbFile(data) {
 
 function getDb() {
   if (!fs.existsSync(DB_FILE)) {
-    writeDbFile(initialData);
-    return initialData;
+    // The hosted demo service seeds fictional data only (HOSTED_DEMO_MODE=true). Other environments use initialData.
+    const seed = process.env.HOSTED_DEMO_MODE === 'true' ? require('./demo_seed') : initialData;
+    writeDbFile(seed);
+    return seed;
   }
   // A wrong or missing key throws here on purpose, so seed data can never overwrite real records
   return readDbFile();

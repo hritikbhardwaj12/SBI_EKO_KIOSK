@@ -13,6 +13,16 @@ const PROVIDER_URL = process.env.SMS_PROVIDER_URL || '';
 const PROVIDER_KEY = process.env.SMS_PROVIDER_KEY || '';
 const MODE = PROVIDER_URL ? 'live' : 'mock';
 
+// DEMO mode (MOCK_OTP_ENABLED=true): any valid number gets the fixed code DEMO_OTP, and no SMS is sent.
+// On a hosted server (Render sets RENDER; NODE_ENV=production) it also needs HOSTED_DEMO_MODE=true,
+// which is set only on the separate demo service. Without it the module refuses to load.
+const DEMO = process.env.MOCK_OTP_ENABLED === 'true';
+const HOSTED = !!(process.env.RENDER || process.env.NODE_ENV === 'production');
+if (DEMO && HOSTED && process.env.HOSTED_DEMO_MODE !== 'true') {
+  throw new Error('MOCK_OTP_ENABLED is refused on hosted or production servers unless HOSTED_DEMO_MODE=true (demo service only).');
+}
+const DEMO_OTP = '123456';
+
 const OTP_TTL_MS = 5 * 60 * 1000;     // OTP valid for 5 minutes
 const RESEND_GAP_MS = 30 * 1000;      // 30 seconds between sends
 const MAX_ATTEMPTS = 5;               // wrong tries before the OTP is voided
@@ -44,15 +54,16 @@ async function requestOtp(mobile) {
   const recent = (sendLog.get(mobile) || []).filter(t => now - t < 3600000);
   if (recent.length >= MAX_SENDS_PER_HOUR) return { ok: false, status: 429, error: 'Too many OTP requests. Try again in an hour.' };
 
-  const otp = String(crypto.randomInt(100000, 1000000));
+  const otp = DEMO ? DEMO_OTP : String(crypto.randomInt(100000, 1000000));
   try {
-    if (MODE === 'live') await sendSms(mobile, otp);
+    if (DEMO) console.log(`[DEMO OTP] ${mobile}: ${otp}`);
+    else if (MODE === 'live') await sendSms(mobile, otp);
     else console.log(`[MOCK OTP] ${mobile}: ${otp}`);
   } catch (e) { return { ok: false, status: 502, error: 'Could not send SMS. Try again.' }; }
 
   pending.set(mobile, { hash: hash(mobile, otp), exp: now + OTP_TTL_MS, attempts: 0, sentAt: now });
   recent.push(now); sendLog.set(mobile, recent);
-  return { ok: true, devOtp: MODE === 'mock' ? otp : undefined };
+  return { ok: true, demo: DEMO, devOtp: !DEMO && MODE === 'mock' ? otp : undefined };
 }
 
 function checkOtp(mobile, otp) {
@@ -66,4 +77,4 @@ function checkOtp(mobile, otp) {
   return { ok: true };
 }
 
-module.exports = { requestOtp, checkOtp, validMobile, MODE };
+module.exports = { requestOtp, checkOtp, validMobile, MODE, DEMO, DEMO_OTP };
