@@ -302,10 +302,10 @@ test('15. database unavailable does not crash the agent', async () => {
 });
 
 test('18. invalid AI-generated tool arguments are rejected and AI recovers cleanly', async () => {
-  const prevKey = process.env.ANTHROPIC_API_KEY;
+  const prevKey = process.env.PRIMARY_AI_KEY;
   const prevPref = process.env.AI_PROVIDER;
-  process.env.ANTHROPIC_API_KEY = 'test-key';
-  process.env.AI_PROVIDER = 'claude';
+  process.env.PRIMARY_AI_KEY = 'test-key';
+  process.env.AI_PROVIDER = 'primary';
 
   let callCount = 0;
   const mockFetch = async () => {
@@ -349,22 +349,22 @@ test('18. invalid AI-generated tool arguments are rejected and AI recovers clean
       nowMs: NOW,
       fetchFn: mockFetch
     });
-    assert.equal(r.mode, 'ai-claude');
+    assert.equal(r.mode, 'ai-primary');
     assert.equal(r.recommended, 'A');
     assert.equal(r.activity[0].status, 'error');
     assert.match(r.activity[0].detail, /Invalid input/i);
     assert.equal(r.activity[2].status, 'done');
   } finally {
-    if (prevKey === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = prevKey;
+    if (prevKey === undefined) delete process.env.PRIMARY_AI_KEY; else process.env.PRIMARY_AI_KEY = prevKey;
     if (prevPref === undefined) delete process.env.AI_PROVIDER; else process.env.AI_PROVIDER = prevPref;
   }
 });
 
 test('19. agent stops safely at maximum iteration limit and returns deterministic results', async () => {
-  const prevKey = process.env.ANTHROPIC_API_KEY;
+  const prevKey = process.env.PRIMARY_AI_KEY;
   const prevPref = process.env.AI_PROVIDER;
-  process.env.ANTHROPIC_API_KEY = 'test-key';
-  process.env.AI_PROVIDER = 'claude';
+  process.env.PRIMARY_AI_KEY = 'test-key';
+  process.env.AI_PROVIDER = 'primary';
 
   // Mock AI keeps calling get_user_location indefinitely
   const loopingFetch = async () => ({
@@ -389,7 +389,7 @@ test('19. agent stops safely at maximum iteration limit and returns deterministi
     assert.equal(r.recommended, 'A');
     assert.ok(r.activity.length <= 10);
   } finally {
-    if (prevKey === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = prevKey;
+    if (prevKey === undefined) delete process.env.PRIMARY_AI_KEY; else process.env.PRIMARY_AI_KEY = prevKey;
     if (prevPref === undefined) delete process.env.AI_PROVIDER; else process.env.AI_PROVIDER = prevPref;
   }
 });

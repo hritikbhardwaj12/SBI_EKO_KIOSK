@@ -14,8 +14,8 @@ flowchart TD
     O --> IP[IntentParser<br/>intent.js]
     O --> MEM[AgentMemoryService<br/>memory.js]
     O --> PL{AgentPlanner<br/>planner.js}
-    PL -->|ANTHROPIC_API_KEY| CL[Claude Tool-Calling Loop]
-    PL -->|GEMINI_API_KEY| GM[Gemini Function-Calling Loop]
+    PL -->|PRIMARY_AI_KEY| CL[primary AI Tool-Calling Loop]
+    PL -->|SECONDARY_AI_KEY| GM[secondary AI Function-Calling Loop]
     PL -->|No Key / API Failure| RL[Deterministic Rule Planner]
     CL & GM & RL --> TR[ToolRegistry<br/>tools.js<br/>13 Validated Tools]
     TR --> LOC[LocationService<br/>location.js]
@@ -39,7 +39,7 @@ flowchart TD
 | **CspLocatorAgent** | `server/locator/agent.js` | Public agent entrypoint and exports |
 | **AgentOrchestrator** | `server/locator/orchestrator.js` | Controlled execution loop, grounding, response composition |
 | **IntentParser** | `server/locator/intent.js` | Extracts open-now, after-time, weekday/Sunday, PIN, landmark, compare, alternative, and radius criteria |
-| **AgentPlanner** | `server/locator/planner.js` | Claude / Gemini tool-calling planners + deterministic rule planner |
+| **AgentPlanner** | `server/locator/planner.js` | primary AI / secondary AI tool-calling planners + deterministic rule planner |
 | **ToolRegistry** | `server/locator/tools.js` | 13 validated tools, per-turn read cache, duplicate stateful guard |
 | **CspSearchService** | `server/locator/search.js` | Radius search, status filtering, comparison builder |
 | **LocationService** | `server/locator/location.js` | Coordinate validation and PIN/locality/landmark resolution |
@@ -95,7 +95,7 @@ flowchart TD
 ## Running, Testing & Deployment
 
 1. Configure environment variables (copy `server/.env.example` to `server/.env`):
-   - Set `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` for LLM tool-calling, or leave unset to run the deterministic rule planner.
+   - Set `PRIMARY_AI_KEY` or `SECONDARY_AI_KEY` for LLM tool-calling, or leave unset to run the deterministic rule planner.
    - Optionally configure `DATABASE_URL` and apply `server/locator/schema.sql` to PostgreSQL + PostGIS for production geospatial queries.
 2. Start the server:
    ```bash

@@ -1,13 +1,13 @@
 // AgentPlanner: contains the deterministic rule planner (state machine) and the
-// LLM tool-calling planners (Anthropic Claude & Google Gemini) sharing the same ToolRegistry.
+// LLM tool-calling planners (primary AI & Google secondary AI) sharing the same ToolRegistry.
 
 const { TOOLS, definitions, execute } = require('./tools');
 const { fmtClock } = require('./status');
 const { RADII, MAX_RADIUS } = require('./search');
 
 const MAX_STEPS = Number(process.env.LOCATOR_MAX_STEPS || process.env.LOCATOR_MAX_ITERATIONS || 12);
-const CLAUDE_MODEL = process.env.CLAUDE_MODEL || 'claude-3-7-sonnet-latest';
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const PRIMARY_AI_MODEL = process.env.PRIMARY_AI_MODEL || 'claude-3-7-sonnet-latest';
+const SECONDARY_AI_MODEL = process.env.SECONDARY_AI_MODEL || 'gemini-2.5-flash';
 
 const ACTIVITY = {
   get_current_datetime: 'Checking the current time in India',
@@ -119,9 +119,9 @@ function runRules(ctx, maxSteps = MAX_STEPS) {
   return 'max_steps';
 }
 
-// ---------- Gemini Schema Adapter ----------
-const GEMINI_SCHEMA_KEYS = new Set(['type', 'format', 'description', 'nullable', 'enum', 'properties', 'required', 'items']);
-function geminiSchema(s) {
+// ---------- secondary AI Schema Adapter ----------
+const SECONDARY_SCHEMA_KEYS = new Set(['type', 'format', 'description', 'nullable', 'enum', 'properties', 'required', 'items']);
+function secondarySchema(s) {
   if (!s || typeof s !== 'object') return s;
   const out = {};
   if (Array.isArray(s.enum) && s.enum.some(v => typeof v !== 'string')) {
@@ -131,10 +131,10 @@ function geminiSchema(s) {
     return out;
   }
   for (const k of Object.keys(s)) {
-    if (!GEMINI_SCHEMA_KEYS.has(k)) continue;
+    if (!SECONDARY_SCHEMA_KEYS.has(k)) continue;
     if (k === 'type' && typeof s[k] === 'string') out[k] = s[k].toUpperCase();
-    else if (k === 'properties') out[k] = Object.fromEntries(Object.entries(s[k]).map(([p, v]) => [p, geminiSchema(v)]));
-    else if (k === 'items') out[k] = geminiSchema(s[k]);
+    else if (k === 'properties') out[k] = Object.fromEntries(Object.entries(s[k]).map(([p, v]) => [p, secondarySchema(v)]));
+    else if (k === 'items') out[k] = secondarySchema(s[k]);
     else out[k] = s[k];
   }
   return out;
@@ -152,9 +152,9 @@ function coerceArgs(name, args) {
   return out;
 }
 
-// ---------- Gemini Planner ----------
-async function runGemini(ctx, message, mem, { fetchFn = fetch, maxSteps = MAX_STEPS } = {}) {
-  const key = process.env.GEMINI_API_KEY;
+// ---------- secondary AI Planner ----------
+async function runSecondary(ctx, message, mem, { fetchFn = fetch, maxSteps = MAX_STEPS } = {}) {
+  const key = process.env.SECONDARY_AI_KEY;
   const contents = [{
     role: 'user',
     parts: [{
@@ -169,7 +169,7 @@ async function runGemini(ctx, message, mem, { fetchFn = fetch, maxSteps = MAX_ST
   const functionDeclarations = definitions().map(d => ({
     name: d.name,
     description: d.description,
-    parameters: geminiSchema(d.input_schema)
+    parameters: secondarySchema(d.input_schema)
   }));
 
   for (let i = 0; i < maxSteps; i++) {
@@ -182,7 +182,7 @@ async function runGemini(ctx, message, mem, { fetchFn = fetch, maxSteps = MAX_ST
     let res;
     for (let attempt = 0; ; attempt++) {
       res = await fetchFn(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(SECONDARY_AI_MODEL)}:generateContent`,
         {
           method: 'POST',
           headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
@@ -216,9 +216,9 @@ async function runGemini(ctx, message, mem, { fetchFn = fetch, maxSteps = MAX_ST
   return { text: null, stop: 'max_steps' };
 }
 
-// ---------- Anthropic Claude Planner ----------
-async function runClaude(ctx, message, mem, { fetchFn = fetch, maxSteps = MAX_STEPS } = {}) {
-  const key = process.env.ANTHROPIC_API_KEY;
+// ---------- primary AI Planner ----------
+async function runPrimary(ctx, message, mem, { fetchFn = fetch, maxSteps = MAX_STEPS } = {}) {
+  const key = process.env.PRIMARY_AI_KEY;
   const messages = [{
     role: 'user',
     content: `Customer message: ${message}\nConversation state: ${JSON.stringify({
@@ -238,7 +238,7 @@ async function runClaude(ctx, message, mem, { fetchFn = fetch, maxSteps = MAX_ST
         'anthropic-version': '2023-06-01'
       },
       body: JSON.stringify({
-        model: CLAUDE_MODEL,
+        model: PRIMARY_AI_MODEL,
         max_tokens: 700,
         system: SYSTEM_PROMPT,
         tools: definitions(),
@@ -274,7 +274,7 @@ module.exports = {
   SYSTEM_PROMPT,
   planNext,
   runRules,
-  runGemini,
-  runClaude,
+  runSecondary,
+  runPrimary,
   recordStep
 };

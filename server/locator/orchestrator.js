@@ -6,7 +6,7 @@ const { sortRank, buildComparisonSummary, RADII } = require('./search');
 const { cleanCoordinates } = require('./location');
 const { getSession, getValidLocation, updateMemory } = require('./memory');
 const { parseIntent } = require('./intent');
-const { MAX_STEPS, runRules, runGemini, runClaude } = require('./planner');
+const { MAX_STEPS, runRules, runSecondary, runPrimary } = require('./planner');
 const fallback = require('./fallback');
 
 const isOpenish = c => c.status.code === 'OPEN' || c.status.code === 'CLOSING_SOON';
@@ -187,10 +187,10 @@ function selectProvider(forceRules) {
   if (forceRules) return null;
   const pref = String(process.env.AI_PROVIDER || 'auto').toLowerCase();
   if (pref === 'rules') return null;
-  if (pref === 'claude' && process.env.ANTHROPIC_API_KEY) return 'claude';
-  if (pref === 'gemini' && process.env.GEMINI_API_KEY) return 'gemini';
-  if (process.env.ANTHROPIC_API_KEY) return 'claude';
-  if (process.env.GEMINI_API_KEY) return 'gemini';
+  if (pref === 'primary' && process.env.PRIMARY_AI_KEY) return 'primary';
+  if (pref === 'secondary' && process.env.SECONDARY_AI_KEY) return 'secondary';
+  if (process.env.PRIMARY_AI_KEY) return 'primary';
+  if (process.env.SECONDARY_AI_KEY) return 'secondary';
   return null;
 }
 
@@ -251,12 +251,12 @@ async function handleMessage({ sessionId, message, location, radiusKm, deps, now
   if (provider) {
     try {
       const opts = { fetchFn: fetchFn || fetch, maxSteps: stepCap };
-      const r = provider === 'claude'
-        ? await runClaude(ctx, text, mem, opts)
-        : await runGemini(ctx, text, mem, opts);
+      const r = provider === 'primary'
+        ? await runPrimary(ctx, text, mem, opts)
+        : await runSecondary(ctx, text, mem, opts);
       modelText = r.text;
       stopReason = r.stop;
-      mode = provider === 'claude' ? 'ai-claude' : 'ai-gemini';
+      mode = provider === 'primary' ? 'ai-primary' : 'ai-secondary';
 
       // If AI hit max_steps or ended without running search when location was available, finish deterministically
       if ((stopReason === 'max_steps' || (!ctx.searched && ctx.location)) && !ctx.dbError) {

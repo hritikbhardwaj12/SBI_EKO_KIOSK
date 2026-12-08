@@ -11,7 +11,7 @@ An intelligent multi-agent platform designed to streamline banking kiosk operati
    - Compliance audit logging.
 
 2. **Six Specialized AI Agents**:
-   - **Agent 1: CSP Locator Agent** ([server/locator/](server/locator/README.md)): Goal-oriented AI locator with 13 validated tools, deterministic IST operating hours/holidays/freshness evaluation, conversational memory, interactive map + fallback radar, and Claude/Gemini/rule planning.
+   - **Agent 1: CSP Locator Agent** ([server/locator/](server/locator/README.md)): Goal-oriented AI locator with 13 validated tools, deterministic IST operating hours/holidays/freshness evaluation, conversational memory, interactive map + fallback radar, and primary AI/secondary AI/rule planning.
    - **Agent 2: Cash Availability Agent**: Evaluates indicative cash telemetry and freshness.
    - **Agent 3: Service Request Agent**: Structures preliminary KYC and service requests for operators.
    - **Agent 4: Customer Feedback Agent**: Categorizes complaints and flags critical issues to Area Managers.
