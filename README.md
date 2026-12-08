@@ -62,8 +62,6 @@ counter verifies the request before serving it.
 ```mermaid
 flowchart LR
     C[Customer<br/>customer.html · locator.html] -->|requests, slips, OTP| S[Node.js server<br/>server/server.js]
-    C -->|speech or text| Z[Zero UI assistant<br/>zero_ui.js + zero-ui.js]
-    Z -->|intent + slots| S
     O[CSP operator<br/>operator.html] -->|status, cash, queue| S
     H[Helpdesk / Area manager] -->|alerts, audit| S
     S --> DB[(data.json<br/>AES-256-GCM encrypted)]
@@ -76,7 +74,6 @@ flowchart LR
 | Part | Role | Where |
 |---|---|---|
 | Customer portal | Services, slips, OTP sign-in, profile, notifications, multilingual UI | `server/public/customer.html` |
-| Zero UI assistant | Voice or text requests that open the right screen and fill fields. Never submits. | `server/zero_ui.js`, `server/public/zero-ui.js`, `zero-ui.css` |
 | CSP locator | Conversational nearest-open-CSP search with deterministic hours and distance | `server/locator/` |
 | Operator dashboard | Counter status, cash float, heartbeat, request queue, verification | `server/public/operator.html` |
 | Orchestrator and agents | Routes intents to the six agents; advisor, form assist, closure handling | `server/orchestrator.js`, `agents.js`, `advisor.js`, `form_assist.js`, `contingency.js` |
@@ -95,10 +92,6 @@ flowchart LR
   you no longer need, as long as the counter has not started it.
 - Sign in with a mobile OTP, then see your requests, their status, and notifications (including closure choices).
 - Give feedback on a counter's service and behaviour. Helpdesk alerts escalate critical issues.
-- **Zero UI assistant:** speak or type, e.g. "I want to withdraw 2000", "find the nearest kiosk", "show kiosks open now",
-  "check my status", "register a complaint". It opens the right screen, fills what was said, and reads the reply aloud.
-  Works in English and Hindi with speech input; other languages use the page's translations and fall back to English for
-  assistant text.
 
 **Operators**
 - Sign in to their counter with a per-counter password.
@@ -116,16 +109,14 @@ flowchart LR
 
 Use this to check the prototype in about five minutes.
 
-1. **Open the customer portal** (`/customer.html`). On the home screen, tap **CSP Near Me**, or use the Zero UI bar at the bottom.
+1. **Open the customer portal** (`/customer.html`). On the home screen, tap **CSP Near Me**.
 2. **Find a kiosk.** Allow location, or say "find the nearest kiosk". Open kiosks are listed first, with cash freshness.
 3. **Start a withdrawal.** Pick a kiosk, then **Cash Withdrawal**. Sign in with your mobile number and the OTP. (The demo
    code works only on a local or isolated demo server, see [Configuration](#configuration).)
-4. **Try the assistant.** Say or type "I want to withdraw 2000 and my name is Ravi Kumar". The form opens with the amount and
-   name filled. It is not submitted.
-5. **Review and send.** Tap **Review**, check the slip, and submit. Use **Back** to change anything.
-6. **Check status.** My Generated Slips shows the request. **Withdraw** cancels it while the counter has not started it.
-7. **Operator view** (`/operator.html`). Sign in to that counter, open its queue, verify the request, and serve it.
-8. **Closure path (optional).** Close a counter that has requests waiting, then sign in as a customer on those requests to see the choices.
+4. **Review and send.** Tap **Review**, check the slip, and submit. Use **Back** to change anything.
+5. **Check status.** My Generated Slips shows the request. **Withdraw** cancels it while the counter has not started it.
+6. **Operator view** (`/operator.html`). Sign in to that counter, open its queue, verify the request, and serve it.
+7. **Closure path (optional).** Close a counter that has requests waiting, then sign in as a customer on those requests to see the choices.
 
 ---
 
@@ -164,7 +155,7 @@ Set these in `server/.env` locally, or in the host's environment. Never commit r
 | `MOCK_OTP_ENABLED` | Demo only | `true` allows the fixed demo code `123456`. Refused on hosted servers. |
 | `HOSTED_DEMO_MODE` | Demo service only | Must be `true` to allow `MOCK_OTP_ENABLED` on Render. Never set on the real service. |
 | `SMS_PROVIDER_URL`, `SMS_PROVIDER_KEY` | For live OTP | SMS gateway for real OTPs. Without them the server runs in mock mode. |
-| `PRIMARY_AI_KEY`, `PRIMARY_AI_MODEL` | Optional | Claude key and model for the locator planner and the Zero UI classifier. Without it, rule-based fallbacks are used. |
+| `PRIMARY_AI_KEY`, `PRIMARY_AI_MODEL` | Optional | Claude key and model for the locator planner. Without it, the rule-based planner is used. |
 | `SECONDARY_AI_KEY`, `SECONDARY_AI_MODEL` | Optional | Gemini key and model, used when `AI_PROVIDER` selects it. |
 | `AI_PROVIDER` | Optional | `auto` (default), `primary`, `secondary` or `rules`. |
 | `LOCATOR_MAX_STEPS` | Optional | Max tool-calling steps per locator turn (default 12). |
@@ -188,7 +179,7 @@ Create a **Web Service** from this repository:
 | Environment | the variables in [Configuration](#configuration). Set `DATA_KEY` and `OPERATOR_PASSWORDS`. |
 
 Notes:
-- Render serves HTTPS, which the browser needs before it allows microphone access for the Zero UI assistant.
+- Render serves HTTPS.
 - `data.json` is git-ignored. Without a persistent disk it resets on each deploy, so do not treat hosted data as permanent.
 - Auto-deploy runs on pushes to `main` that change files under `server/`.
 
@@ -199,7 +190,6 @@ Notes:
 ```bash
 cd server
 node --test *.test.js locator/*.test.js    # 123 tests, all passing
-node --test zero_ui.test.js                # Zero UI intent rules only (11 tests)
 ```
 
 | Area | Tests | Covers |
@@ -210,10 +200,7 @@ node --test zero_ui.test.js                # Zero UI intent rules only (11 tests
 | Form assist | `form_assist.test.js` | Field checks, autofill, name matching |
 | Storage | `db.test.js`, `demo_seed.test.js` | Encryption round-trip, demo seed data |
 | OTP | `sms_otp.test.js` | Expiry, attempt limits, send limits |
-| Zero UI | `zero_ui.test.js` | Multilingual phrases, amounts, account masking, AI fallback |
 
-The Zero UI screens were also checked in headless Microsoft Edge (34 browser checks, including language switching and
-the form-filling flows). That browser script is not part of the repository yet.
 
 ---
 
@@ -238,7 +225,6 @@ SBI_EKO_KIOSK/
     ├── form_assist.js         slip checks and autofill
     ├── contingency.js         closure choices and the 60-second worker
     ├── sms_otp.js             OTP issue and check
-    ├── zero_ui.js             Zero UI intent rules and optional classifier
     ├── locator/               CSP locator agent (tools, planner, status, search)
     ├── public/                customer, operator and locator pages, slip and translation scripts
     └── *.test.js              automated tests
@@ -289,7 +275,6 @@ A change is done when all of these hold. Reviewers check them before merge.
 - [x] Locator: conversational search, deterministic hours/holidays/distance, fallbacks (covered by `locator/locator.test.js`)
 - [x] Operator: per-counter login, status, cash float, heartbeat, queue, verification
 - [x] Closure contingency: choices, 60-second worker, audit trail
-- [x] Zero UI assistant: speech and text, opens and fills existing forms, never submits (11 unit tests, 34 browser checks)
 - [x] Encrypted storage (AES-256-GCM)
 
 **Open before a production launch**
@@ -299,19 +284,23 @@ A change is done when all of these hold. Reviewers check them before merge.
 - [ ] Live SMS provider configured and tested (`SMS_PROVIDER_URL`, `SMS_PROVIDER_KEY`)
 - [ ] Persistent storage: move from `data.json` to PostgreSQL/PostGIS (schema and repository class exist; not wired in)
 - [ ] Native-speaker review of Odia, Malayalam, Punjabi and Kannada text (and Hindi for the assistant)
-- [ ] Zero UI tested with a live `PRIMARY_AI_KEY` (only the rule path and the fallback have run)
-- [ ] Speech tested on Android and iOS browsers as well as desktop Chrome and Edge
-- [ ] Browser check script for the customer and operator flows added to the repository
 - [ ] Operator and helpdesk accounts and passwords set by the bank, not the demo values
+
+---
+
+## Future work
+
+Not part of the current scope. These are planned and are not supported, documented or tested as release features.
+
+- **Zero UI voice and text assistant.** A conversational layer on the customer portal: a customer speaks or types a
+  request, and the page opens the matching screen and fills in what was said. It would never submit a slip without the
+  customer's own tap. An early prototype exists in the code. It is not documented as a feature, and it is not covered by the
+  Definition of Done until it is brought into scope.
 
 ---
 
 ## Known limits
 
-- **Speech depends on the browser.** Chrome and Edge send audio to Google for recognition. Support for Odia and some other
-  languages is limited; typing always works.
-- **Assistant text is English and Hindi only.** Other languages show English assistant messages. Speech recognition still uses
-  the selected language.
 - **Printed bank slips stay in English**, as the operator and bank read them in that form.
 - **Storage is a single encrypted file.** It suits a prototype, not several servers writing at once.
 - **Demo data is fictional.** The seeded CSPs and customers are not real.
@@ -324,9 +313,7 @@ A change is done when all of these hold. Reviewers check them before merge.
   it makes `data.json` unreadable.
 - Operator passwords are set per counter in `OPERATOR_PASSWORDS`, not stored in code.
 - OTPs expire after 5 minutes, allow 5 wrong attempts, and 5 sends per mobile per hour.
-- When an AI key is set, the Zero UI classifier masks account numbers before the request text is sent to the provider.
-  The customer's location is not sent with it.
-- The assistant and locator logs record the outcome only, not the words customers say or their locations.
+- The locator logs record the outcome only, not the words customers say or their locations.
 - Data protection duties are set out in [docs/closure-agent/PRIVACY_DPDP.md](docs/closure-agent/PRIVACY_DPDP.md).
 
 To report a security issue, do not open a public issue; contact the repository owner directly.
