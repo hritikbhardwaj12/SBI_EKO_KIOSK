@@ -2264,6 +2264,7 @@ function logout(){
   }
 }
 
+let profileSlipsCache = [];
 async function loadProfileSlips(){
   const container = document.getElementById('profileSlipList');
   const countSpan = document.getElementById('profSlipCount');
@@ -2273,19 +2274,107 @@ async function loadProfileSlips(){
     const r = await fetch(API + '/api/my-requests', { headers: { 'Authorization': 'Bearer ' + auth.token } });
     if (r.status === 401) { logout(); return; }
     const hist = await r.json();
+    profileSlipsCache = hist;
     countSpan.textContent = hist.length + (hist.length === 1 ? ' slip' : ' slips');
     container.innerHTML = hist.length ? hist.map((r) => {
       const csp = allCsps.find(c => c.id === r.targetCspId);
       const amt = r.details && r.details.total ? ' · ₹' + Number(r.details.total).toLocaleString('en-IN') : '';
-      return `<div style="border:1.5px solid var(--line); border-radius:10px; padding:12px; margin-bottom:8px; background:#fff;">
+      const isReturned = r.status === 'RETURNED_TO_CUSTOMER';
+      const badgeCls = r.status === 'COMPLETED' ? 'open' : isReturned ? 'temp' : 'closed';
+      const statusLbl = isReturned ? 'Sent back for edit' : r.status;
+      return `<div style="border:1.5px solid ${isReturned ? 'var(--amber)' : 'var(--line)'}; border-radius:10px; padding:12px; margin-bottom:8px; background:${isReturned ? '#fffbeb' : '#fff'};">
         <div style="font-weight:700; color:var(--ink-dark);">${r.serviceType} ${amt}</div>
         <div style="font-size:12px; color:var(--ink-light); margin-top:2px;">${csp ? csp.name : r.targetCspId} &middot; ${new Date(r.createdAt).toLocaleDateString('en-IN', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'})}</div>
-        <div style="margin-top:6px; font-size:11.5px;">Status: <span class="badge ${r.status === 'COMPLETED' ? 'open' : 'closed'}">${r.status}</span></div>
+        <div style="margin-top:6px; font-size:11.5px;">Status: <span class="badge ${badgeCls}">${statusLbl}</span></div>
+        ${isReturned && r.operatorNotes ? `<div style="margin-top:6px; font-size:12px; color:#92400e; background:#fef3c7; padding:6px 8px; border-radius:6px;"><b>Operator note:</b> ${r.operatorNotes}</div>` : ''}
+        <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm" style="padding:5px 10px; font-size:12px;" onclick="viewProfileSlip('${r.id}')">View Slip & Details</button>
+          ${isReturned ? `<button class="btn btn-sm" style="padding:5px 10px; font-size:12px; background:var(--amber); color:#111;" onclick="editReturnedSlip('${r.id}')">✎ Edit & Resubmit</button>` : ''}
+        </div>
+        <div id="profSlipDetail_${r.id}" style="display:none; margin-top:10px; border-top:1px dashed var(--line); padding-top:10px;"></div>
       </div>`;
     }).join('') : '<div style="text-align:center; padding:20px; color:var(--ink-light); font-size:13px;">No slips created yet.</div>';
   } catch (e) {
     container.innerHTML = '<div style="text-align:center; padding:16px; color:var(--red); font-size:13px;">Failed to load slips.</div>';
   }
+}
+
+function viewProfileSlip(id){
+  const box = document.getElementById('profSlipDetail_' + id);
+  const r = profileSlipsCache.find(x => x.id === id);
+  if (!box || !r) return;
+  if (box.style.display === 'block' && box.dataset.mode === 'view') { box.style.display = 'none'; return; }
+  box.dataset.mode = 'view';
+  box.style.display = 'block';
+  const csp = allCsps.find(c => c.id === r.targetCspId);
+  const skip = ['customerId', 'mobileVerified', 'notes', 'total'];
+  const extraRows = Object.entries(r.details || {})
+    .filter(([k, v]) => !skip.includes(k) && v !== '' && v !== null && v !== undefined)
+    .map(([k, v]) => `<div style="display:flex; justify-content:space-between; font-size:12px; padding:3px 0; border-bottom:1px solid #f1f5f9;"><span style="color:var(--ink-light); text-transform:capitalize;">${k.replace(/([A-Z])/g, ' $1')}</span><span style="font-weight:600; color:var(--ink-dark);">${typeof v === 'object' ? JSON.stringify(v) : v}</span></div>`)
+    .join('');
+  box.innerHTML = (typeof SlipLib !== 'undefined' && SlipLib.render ? SlipLib.render(r, csp ? csp.name : r.targetCspId) : '') +
+    (extraRows ? `<div style="margin-top:8px; background:#f8fafc; padding:8px; border-radius:8px;"><div style="font-size:11.5px; font-weight:700; color:var(--ink-dark); margin-bottom:4px;">Additional Information</div>${extraRows}</div>` : '');
+}
+
+function editReturnedSlip(id){
+  const box = document.getElementById('profSlipDetail_' + id);
+  const r = profileSlipsCache.find(x => x.id === id);
+  if (!box || !r) return;
+  box.dataset.mode = 'edit';
+  box.style.display = 'block';
+  const d = r.details || {};
+  const skip = ['customerId', 'mobileVerified', 'notes', 'total', 'coins'];
+  let html = `<div style="font-size:12.5px; font-weight:700; color:var(--ink-dark); margin-bottom:6px;">Edit & Resubmit Form</div>`;
+  html += `<label style="display:block; font-size:11.5px; margin-bottom:4px;">Customer Name <input id="ed_${id}_customerName" value="${(r.customerName || '').replace(/"/g, '&quot;')}" style="width:100%; padding:6px; border:1px solid var(--line); border-radius:6px; margin-top:2px;"></label>`;
+  if (d.notes && typeof d.notes === 'object') {
+    html += `<div style="font-size:11.5px; font-weight:600; margin:6px 0 4px;">Cash Notes</div><div style="display:grid; grid-template-columns:repeat(4,1fr); gap:4px;">`;
+    [500, 200, 100, 50, 20, 10, 5].forEach(dn => {
+      html += `<label style="font-size:11px;">₹${dn}<input type="number" min="0" id="ed_${id}_n_${dn}" value="${d.notes[dn] || 0}" style="width:100%; padding:4px; border:1px solid var(--line); border-radius:4px;"></label>`;
+    });
+    html += `</div><label style="display:block; font-size:11.5px; margin:6px 0;">Coins (₹) <input type="number" min="0" id="ed_${id}_coins" value="${d.coins || 0}" style="width:100%; padding:6px; border:1px solid var(--line); border-radius:6px; margin-top:2px;"></label>`;
+  }
+  Object.entries(d).forEach(([k, v]) => {
+    if (skip.includes(k) || typeof v === 'object') return;
+    const type = typeof v === 'number' ? 'number' : 'text';
+    html += `<label style="display:block; font-size:11.5px; margin-bottom:4px; text-transform:capitalize;">${k.replace(/([A-Z])/g, ' $1')} <input type="${type}" id="ed_${id}_f_${k}" value="${String(v ?? '').replace(/"/g, '&quot;')}" style="width:100%; padding:6px; border:1px solid var(--line); border-radius:6px; margin-top:2px;"></label>`;
+  });
+  html += `<div id="edMsg_${id}" style="font-size:12px; color:var(--red); margin:6px 0;"></div>`;
+  html += `<div style="display:flex; gap:8px; margin-top:8px;"><button class="btn btn-sm" onclick="saveReturnedSlip('${id}')">Save & Resubmit</button><button class="btn btn-sm" style="background:#e2e8f0; color:#1e293b;" onclick="document.getElementById('profSlipDetail_${id}').style.display='none'">Cancel</button></div>`;
+  box.innerHTML = html;
+}
+
+async function saveReturnedSlip(id){
+  const r = profileSlipsCache.find(x => x.id === id);
+  const msg = document.getElementById('edMsg_' + id);
+  if (!r) return;
+  const d = r.details || {};
+  const details = {};
+  if (d.notes && typeof d.notes === 'object') {
+    details.notes = {};
+    [500, 200, 100, 50, 20, 10, 5].forEach(dn => {
+      details.notes[dn] = parseInt(document.getElementById(`ed_${id}_n_${dn}`).value || '0', 10) || 0;
+    });
+    details.coins = Number(document.getElementById(`ed_${id}_coins`).value || '0') || 0;
+  }
+  const skip = ['customerId', 'mobileVerified', 'notes', 'total', 'coins'];
+  Object.entries(d).forEach(([k, v]) => {
+    if (skip.includes(k) || typeof v === 'object') return;
+    const el = document.getElementById(`ed_${id}_f_${k}`);
+    if (!el) return;
+    details[k] = typeof v === 'number' ? Number(el.value || 0) : el.value;
+  });
+  const customerName = document.getElementById(`ed_${id}_customerName`).value.trim();
+  msg.textContent = 'Saving...';
+  try {
+    const res = await fetch(API + '/api/service-requests/' + id + '/details', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.token },
+      body: JSON.stringify({ customerName, details })
+    });
+    const out = await res.json();
+    if (!res.ok) { msg.textContent = out.error || 'Could not save changes.'; return; }
+    loadProfileSlips();
+  } catch (e) { msg.textContent = 'Could not reach server.'; }
 }
 
 function lockId(n, p){

@@ -314,7 +314,7 @@ function operatorGate(req, pathname, query, method) {
     return needCounter(query.cspId);
   }
 
-  const reqMatch = pathname.match(/^\/api\/service-requests\/([^\/]+)\/(status|details|history-check)$/);
+  const reqMatch = pathname.match(/^\/api\/service-requests\/([^\/]+)\/(status|history-check)$/);
   if (reqMatch) {
     if (!op) return notLoggedIn;
     const item = getDb().serviceRequests.find(r => r.id === reqMatch[1]);
@@ -758,19 +758,22 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { message: 'Opening float saved', floatToday: csp.openingFloat.amount, summary: buildSummary(db, csp) });
     }
 
-    // 10c. Operator edits a customer's submitted form before completing it
+    // 10c. Customer edits a slip that was sent back by the operator
     const detailsMatch = pathname.match(/^\/api\/service-requests\/([^\/]+)\/details$/);
     if (req.method === 'PATCH' && detailsMatch) {
-      const body = await parseJsonBody(req);
+      const bearerD = (req.headers['authorization'] || '').replace('Bearer ', '');
       const db = getDb();
+      const sessD = (db.sessions || []).find(x => x.token === bearerD && x.mobile);
+      if (!sessD) return sendJson(res, 401, { error: 'Please verify your mobile number with OTP first.' });
+
+      const body = await parseJsonBody(req);
       const reqItem = db.serviceRequests.find(r => r.id === detailsMatch[1]);
       if (!reqItem) return sendJson(res, 404, { error: 'Request not found' });
-      if (['COMPLETED', 'REJECTED'].includes(reqItem.status)) {
-        return sendJson(res, 409, { error: 'Completed or rejected requests cannot be edited.' });
+      if (!reqItem.details || reqItem.details.customerId !== sessD.mobile) {
+        return sendJson(res, 403, { error: 'You can only edit your own slips.' });
       }
-      const reqCsp = db.csps.find(c => c.id === reqItem.targetCspId);
-      if (!reqCsp || floatToday(reqCsp) == null) {
-        return sendJson(res, 409, { error: "Enter today's opening float before handling transactions." });
+      if (reqItem.status !== 'RETURNED_TO_CUSTOMER') {
+        return sendJson(res, 409, { error: 'Only slips sent back by the operator can be edited.' });
       }
 
       const DENOMS = [5, 10, 20, 50, 100, 200, 500];
@@ -825,11 +828,13 @@ const server = http.createServer(async (req, res) => {
       }
       if (!reqItem.originalDetails) reqItem.originalDetails = JSON.parse(JSON.stringify(reqItem.details));
       reqItem.details = updated;
+      reqItem.status = 'PENDING_OPERATOR_VERIFICATION';
+      delete reqItem.operatorNotes;
       reqItem.auditTrail = reqItem.auditTrail || [];
       reqItem.auditTrail.push({
         time: new Date().toISOString(),
-        action: `Form edited by operator (${[...new Set(changed)].join(', ') || 'no fields'})`,
-        actor: 'CSP_OPERATOR_HUMAN'
+        action: `Form edited and resubmitted by customer (${[...new Set(changed)].join(', ') || 'no fields'})`,
+        actor: 'CUSTOMER'
       });
       saveDb(db);
       return sendJson(res, 200, { message: 'Form updated', request: reqItem });

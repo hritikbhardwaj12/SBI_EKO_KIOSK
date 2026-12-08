@@ -169,7 +169,7 @@
           <div style="display:flex;gap:8px;margin-top:12px;"><button class="btn btn-amber btn-sm" onclick="saveEdit()">Save changes</button><button class="btn btn-ghost btn-sm" onclick="closeEdit()">Cancel</button></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-ghost" id="btnEdit" disabled onclick="openEdit()">✎ Edit form</button>
+          <button class="btn btn-ghost" id="btnSendBack" disabled onclick="sendBackToCustomer()">↩ Send back to customer</button>
           <button class="btn btn-amber" id="btnStart" disabled onclick="setStatus('IN_PROGRESS')">▶ Start serving</button>
           <button class="btn btn-green" id="btnComplete" disabled onclick="setStatus('COMPLETED')">✓ Mark completed</button>
           <button class="btn btn-red" id="btnReject" disabled onclick="setStatus('REJECTED')">Reject</button>
@@ -479,7 +479,7 @@ function updateActions(){
   // "Start serving" records when work began, so the agent can learn real service times
   const startBtn = document.getElementById('btnStart');
   if (startBtn) startBtn.disabled = locked || held || !cur || cur.status !== 'PENDING_OPERATOR_VERIFICATION';
-  document.getElementById('btnEdit').disabled = locked || !editable;
+  document.getElementById('btnSendBack').disabled = locked || !editable || cur.status === 'RETURNED_TO_CUSTOMER';
   // Explain a held withdrawal instead of leaving the buttons to fail
   const info = document.getElementById('holdInfo');
   info.style.display = held ? 'block' : 'none';
@@ -504,6 +504,22 @@ const FIELD_LABELS = {
 };
 const humanize = k => k.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
 
+async function sendBackToCustomer(){
+  if (!cur) return;
+  const reason = prompt('Reason for sending back to customer (optional):');
+  if (reason === null) return;
+  try {
+    const r = await apiFetch(API + '/api/service-requests/' + cur.id + '/status', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'RETURNED_TO_CUSTOMER', operatorNotes: reason.trim() })
+    });
+    const d = await r.json();
+    if (!r.ok) return alert(d.error || 'Could not send back.');
+    await refresh();
+    if (cur) pick(cur.id);
+  } catch (e) { if (e.message !== 'auth') alert('Could not reach server.'); }
+}
 function openEdit(){
   if (!cur) return;
   const d = cur.details || {};
