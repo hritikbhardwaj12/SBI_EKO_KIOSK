@@ -509,16 +509,16 @@ async function sendBackToCustomer(){
   const reason = prompt('Reason for sending back to customer (optional):');
   if (reason === null) return;
   try {
-    const r = await apiFetch(API + '/api/service-requests/' + cur.id + '/status', {
+    const r = await fetch(API + '/api/service-requests/' + cur.id + '/status', {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ status: 'RETURNED_TO_CUSTOMER', operatorNotes: reason.trim() })
     });
-    const d = await r.json();
+    const d = await r.json().catch(() => ({}));
     if (!r.ok) return alert(d.error || 'Could not send back.');
-    await refresh();
-    if (cur) pick(cur.id);
-  } catch (e) { if (e.message !== 'auth') alert('Could not reach server.'); }
+    closeDetail();
+    refresh();
+  } catch (e) { alert('Could not reach server.'); }
 }
 function openEdit(){
   if (!cur) return;
