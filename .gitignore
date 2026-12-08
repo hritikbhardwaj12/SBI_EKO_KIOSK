@@ -1,4 +1,16 @@
 node_modules/
+
+# Secrets: API keys and the data encryption key live only in server/.env
 .env
-*.log
+.env.*
+!.env.example
+
+# Customer and operator data (encrypted at rest, but still never published)
 server/data.json
+server/data.json.*
+*.bak
+*.before*.json
+
+# Logs and local tool settings
+*.log
+.claude/settings.local.json
