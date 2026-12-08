@@ -7,14 +7,18 @@
  *  2. Waits for a stated reason to be shown straight away; with no reason it waits OFFLINE_ESCALATE_MIN
  *     minutes before acting.
  *  3. Offers the customer three choices: move to a nearby open CSP (full details sent), keep waiting for
- *     this CSP, or cancel. The recommended choice follows this CSP's own closure history.
- *  4. Learns from each closure (cause, length, customer choice) and keeps that log in the database.
+ *     this CSP, or cancel. The recommended choice follows this CSP's own closure history. If no CSP is
+ *     open nearby, it recommends waiting and says so.
+ *  4. Learns from each closure (cause, length, customer choices) and keeps one log entry per closure.
+ *  5. Raises cases it cannot settle to a human (helpdesk alerts): no nearby CSP, unknown cause,
+ *     a request with no customer to notify, and an offer left undecided for UNDECIDED_HOURS.
  *
  * Rules and history only. The customer makes the final choice.
  */
 
 const OFFLINE_ESCALATE_MIN = 60;
 const NEARBY_OPTIONS = 3;
+const UNDECIDED_HOURS = 4;
 const ACTIVE = ['PENDING_OPERATOR_VERIFICATION', 'IN_PROGRESS', 'WAITING_FOR_CASH'];
 const CLOSED_STATUSES = ['CLOSED', 'TEMPORARILY_UNAVAILABLE'];
 const IST_OFFSET_MS = 5.5 * 3600 * 1000;
@@ -109,15 +113,31 @@ function recommendFor(db, csp, nowMs) {
 
 function reasonLine(diag) {
   if (diag.kind === 'NOT_ONLINE') return `${diag.usual} It has been offline for ${diag.offlineMin} minutes and no reason was given.`;
-  return `It is closed${diag.reason ? ' (' + diag.reason + ')' : ''}. ${diag.usual || ''}`.trim();
+  if (!diag.reason) return 'It is closed. The operator has not given a reason for the closure.';
+  return `It is closed (${diag.reason}). ${diag.usual || ''}`.trim();
 }
 
-// Builds the customer's message with the three choices
+// Builds the customer's message with the choices. With no open CSP nearby, it offers no move.
 function offerMessage(csp, request, diag, options, rec) {
+  if (!options.length) {
+    return `Your request ${request.id} at ${csp.name} is on hold. ${reasonLine(diag)} ` +
+      `No other open counter is nearby right now, so moving is not possible. ` +
+      `We suggest you keep waiting at ${csp.name}, or cancel the request.`;
+  }
   const lines = options.map((o, i) => `${i + 1}) Move to ${o.name} (${o.distanceKm} km away${o.address ? ', ' + o.address : ''}${o.phone ? ', phone ' + o.phone : ''}).`);
   return `Your request ${request.id} at ${csp.name} is on hold. ${reasonLine(diag)} Please choose: ` +
-    (lines.length ? lines.join(' ') + ' ' : '') +
+    lines.join(' ') + ' ' +
     `Or keep waiting at ${csp.name}, or cancel the request. Recommended: ${rec.choice === 'WAIT' ? 'keep waiting' : 'move'}. ${rec.basis}`;
+}
+
+// Raises a case to a human. One alert per type and request, so a repeated run adds nothing.
+// Returns true when a new alert was added.
+function alertHuman(db, nowMs, type, requestId, cspId, detail) {
+  db.helpdeskAlerts = db.helpdeskAlerts || [];
+  if (db.helpdeskAlerts.some(a => a.type === type && a.requestId === requestId)) return false;
+  db.helpdeskAlerts.push({ id: `HD-${nowMs.toString(36).toUpperCase()}-${db.helpdeskAlerts.length}`, type, requestId, cspId,
+    detail, time: new Date(nowMs).toISOString(), handled: false });
+  return true;
 }
 
 // Decides, for every active request, what the agent should do now.
@@ -126,17 +146,17 @@ function runContingency(db, nowMs, freeCashFor, km, notify) {
   db.closureLog = db.closureLog || [];
   db.cspEpisodes = db.cspEpisodes || {};
   let changed = 0;
-  const cspsSeen = new Set();
 
   for (const csp of db.csps) {
     const diag = diagnose(db, csp, nowMs);
     const episode = db.cspEpisodes[csp.id];
     if (!diag) {
       if (episode) {
-        // The CSP is working again: close the episode and tell customers still waiting
+        // The CSP is working again: log this closure once, and tell customers still waiting
         const endedAt = new Date(nowMs).toISOString();
         db.closureLog.push({ cspId: csp.id, cause: episode.category, startedAt: episode.startedAt, endedAt,
-          durationMin: Math.round((nowMs - Date.parse(episode.startedAt)) / 60000), requests: episode.requests || 0 });
+          durationMin: Math.round((nowMs - Date.parse(episode.startedAt)) / 60000), requests: episode.requests || 0,
+          choices: episode.choices || {} });
         for (const r of db.serviceRequests) {
           if (r.targetCspId !== csp.id || !r.contingency) continue;
           if (['WAITING', 'OFFERED'].includes(r.contingency.state)) {
@@ -153,7 +173,6 @@ function runContingency(db, nowMs, freeCashFor, km, notify) {
       }
       continue;
     }
-    cspsSeen.add(csp.id);
     if (!episode) {
       db.cspEpisodes[csp.id] = { startedAt: new Date(nowMs).toISOString(), category: diag.category, requests: 0 };
     }
@@ -161,35 +180,62 @@ function runContingency(db, nowMs, freeCashFor, km, notify) {
     const waiting = db.serviceRequests.filter(r => r.targetCspId === csp.id && ACTIVE.includes(r.status));
     for (const r of waiting) {
       const sinceStartMin = (nowMs - Date.parse(ep.startedAt)) / 60000;
-      // Explained closures are offered straight away; unexplained ones after the escalation time
+      // Explained closures are offered straight away; unexplained ones after the escalation time.
       // A closed CSP with no reason waits the escalation time; 'not online' was already silent for that long
       if (!diag.explained && diag.kind === 'CLOSED' && sinceStartMin < OFFLINE_ESCALATE_MIN) continue;
-      if (r.contingency && r.contingency.state !== 'NONE' && r.contingency.state !== 'RESOLVED') continue;
+      // Only a request that already has an open choice is left alone. A moved, resolved or cancelled one can be offered again.
+      if (r.contingency && (r.contingency.state === 'OFFERED' || r.contingency.state === 'WAITING')) continue;
+      const customerId = r.details && r.details.customerId;
+      if (!customerId) {
+        if (alertHuman(db, nowMs, 'NO_CUSTOMER_ID', r.id, csp.id, 'The request has no customer ID, so the customer cannot be reached.')) changed++;
+        continue;
+      }
       const options = nearbyOptions(db, csp, r, freeCashFor, km);
-      const rec = recommendFor(db, csp, nowMs);
+      const rec = options.length ? recommendFor(db, csp, nowMs)
+        : { choice: 'WAIT', basis: 'Moving needs an open counter, and there is none nearby right now.' };
       r.contingency = {
         state: 'OFFERED', cause: diag.category, reason: diag.reason, offeredAt: new Date(nowMs).toISOString(),
-        episodeStart: ep.startedAt, options, recommended: rec.choice, basis: rec.basis, chosen: null
+        episodeStart: ep.startedAt, cspId: csp.id, options, recommended: rec.choice, basis: rec.basis, chosen: null
       };
       r.auditTrail = r.auditTrail || [];
       r.auditTrail.push({ time: new Date(nowMs).toISOString(), action: `AI Closure Agent: ${csp.name} is ${diag.kind === 'NOT_ONLINE' ? 'offline' : 'closed'}. Options sent to the customer.`, actor: 'AI_AGENT_CLOSURE' });
-      notify(db, { customerId: r.details && r.details.customerId, cspId: csp.id, requestId: r.id, type: 'CSP_CLOSED_OPTIONS',
+      notify(db, { customerId, cspId: csp.id, requestId: r.id, type: 'CSP_CLOSED_OPTIONS',
         title: `Your request at ${csp.name} needs your choice`,
         message: offerMessage(csp, r, diag, options, rec), options: options.map(o => ({ cspId: o.cspId, name: o.name })) });
+      if (!options.length && alertHuman(db, nowMs, 'NO_OPTIONS', r.id, csp.id, 'No open CSP nearby can take this request.')) changed++;
+      if ((diag.category === 'UNKNOWN' || diag.category === 'OTHER') &&
+          alertHuman(db, nowMs, 'UNKNOWN_CAUSE', r.id, csp.id, 'The operator gave no reason, or one that matches no known category. Please categorise it.')) changed++;
       ep.requests = (ep.requests || 0) + 1;
       changed++;
+    }
+  }
+
+  // Offers the customer has not answered for UNDECIDED_HOURS go to a human
+  for (const r of db.serviceRequests) {
+    const c = r.contingency;
+    if (!c || c.state !== 'OFFERED' || !c.offeredAt) continue;
+    if (nowMs - Date.parse(c.offeredAt) >= UNDECIDED_HOURS * 3600 * 1000) {
+      if (alertHuman(db, nowMs, 'UNDECIDED_4H', r.id, r.targetCspId, `No choice from the customer for ${UNDECIDED_HOURS} hours after the offer.`)) changed++;
     }
   }
   return changed;
 }
 
-// The customer's choice: MOVE (to one of the offered CSPs), WAIT or CANCEL
+// The customer's choice: MOVE (to one of the offered CSPs), WAIT or CANCEL.
+// After a WAIT the customer may still MOVE or CANCEL. A second WAIT is refused.
 function applyChoice(db, request, choice, cspId, freeCashFor, nowMs, notify, holdIfNoCash) {
   const c = request.contingency;
-  if (!c || c.state !== 'OFFERED') return { ok: false, status: 409, error: 'There is no open choice for this request.' };
+  const open = !!c && (c.state === 'OFFERED' || (c.state === 'WAITING' && choice !== 'WAIT'));
+  if (!open) return { ok: false, status: 409, error: 'There is no open choice for this request.' };
   const csp = db.csps.find(x => x.id === request.targetCspId);
+  const episode = (db.cspEpisodes || {})[request.targetCspId];
   const at = new Date(nowMs).toISOString();
   const audit = (action) => { request.auditTrail = request.auditTrail || []; request.auditTrail.push({ time: at, action, actor: 'CUSTOMER' }); };
+  const countChoice = () => {
+    if (!episode) return;
+    episode.choices = episode.choices || {};
+    episode.choices[choice] = (episode.choices[choice] || 0) + 1;
+  };
 
   if (choice === 'MOVE') {
     const opt = (c.options || []).find(o => o.cspId === cspId);
@@ -201,7 +247,7 @@ function applyChoice(db, request, choice, cspId, freeCashFor, nowMs, notify, hol
     request.movedFrom = from;
     c.state = 'MOVED'; c.chosen = 'MOVE'; c.chosenAt = at; c.movedTo = target.id;
     audit(`Moved to ${target.name} by the customer after closure at ${csp ? csp.name : from}`);
-    const amount = Number((request.details && (request.details.total || request.details.amount)) || 0);
+    countChoice();
     const isWithdrawal = /^cash withdrawal/i.test(request.serviceType || '');
     let held = false;
     if (isWithdrawal && holdIfNoCash) held = holdIfNoCash(db, request, target, freeCashFor(target));
@@ -213,12 +259,12 @@ function applyChoice(db, request, choice, cspId, freeCashFor, nowMs, notify, hol
         `${target.operatingDays ? ', ' + target.operatingDays : ''}. ${held ? 'The cash for this withdrawal is not ready yet, so it is held until cash is available. ' : ''}` +
         `Please visit or wait for the operator there. You do not need to submit the request again.`,
       options: [] });
-    closeEpisodeFor(db, from, request, 'MOVE', nowMs);
     return { ok: true, request, moved: target.id, held };
   }
   if (choice === 'WAIT') {
     c.state = 'WAITING'; c.chosen = 'WAIT'; c.chosenAt = at;
     audit(`Customer chose to wait for ${csp ? csp.name : request.targetCspId} to open`);
+    countChoice();
     notify(db, { customerId: request.details && request.details.customerId, cspId: request.targetCspId, requestId: request.id, type: 'CSP_WAITING',
       title: 'We will tell you when it opens', message: `Your request ${request.id} stays at ${csp ? csp.name : request.targetCspId}. We will notify you here as soon as it is open again.`, options: [] });
     return { ok: true, request };
@@ -228,21 +274,12 @@ function applyChoice(db, request, choice, cspId, freeCashFor, nowMs, notify, hol
     request.status = 'REJECTED';
     request.cancelledByCustomer = true;
     audit('Cancelled by the customer after closure');
+    countChoice();
     notify(db, { customerId: request.details && request.details.customerId, cspId: request.targetCspId, requestId: request.id, type: 'REQUEST_CANCELLED',
       title: 'Request cancelled', message: `Your request ${request.id} has been cancelled as you asked. You can submit a new request at any time.`, options: [] });
-    closeEpisodeFor(db, request.targetCspId, request, 'CANCEL', nowMs);
     return { ok: true, request };
   }
   return { ok: false, status: 400, error: 'Choice must be MOVE, WAIT or CANCEL.' };
 }
 
-// Records the customer's choice in the closure log (learning)
-function closeEpisodeFor(db, cspId, request, choice, nowMs) {
-  const ep = (db.cspEpisodes || {})[cspId];
-  db.closureLog = db.closureLog || [];
-  db.closureLog.push({ cspId, cause: request.contingency && request.contingency.cause, startedAt: ep ? ep.startedAt : request.contingency && request.contingency.episodeStart,
-    endedAt: new Date(nowMs).toISOString(), durationMin: ep ? Math.round((nowMs - Date.parse(ep.startedAt)) / 60000) : null,
-    customerChoice: choice, requestId: request.id });
-}
-
-module.exports = { diagnose, nearbyOptions, recommendFor, offerMessage, runContingency, applyChoice, isOperatingNow, causeOf, OFFLINE_ESCALATE_MIN, CAUSES };
+module.exports = { diagnose, nearbyOptions, recommendFor, offerMessage, runContingency, applyChoice, isOperatingNow, causeOf, OFFLINE_ESCALATE_MIN, UNDECIDED_HOURS, CAUSES };

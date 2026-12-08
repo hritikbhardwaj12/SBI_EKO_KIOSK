@@ -338,6 +338,8 @@ function operatorGate(req, pathname, query, method) {
   ];
   if (globalRoutes.some(([m, p]) => m === method && p === pathname)) return needAny();
   if (method === 'POST' && /^\/api\/locator\/feedback\/[^\/]+\/review$/.test(pathname)) return needAny();
+  if (method === 'GET' && pathname === '/api/helpdesk/alerts') return needAny();
+  if (method === 'POST' && /^\/api\/helpdesk\/alerts\/[^\/]+\/handled$/.test(pathname)) return needAny();
 
   return null;
 }
@@ -909,6 +911,22 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && pathname === '/api/audit-logs') {
       const db = getDb();
       return sendJson(res, 200, db.auditLogs);
+    }
+
+    // 12b. Helpdesk alerts raised by the Closure Agent: cases a person must settle (operator login required)
+    if (req.method === 'GET' && pathname === '/api/helpdesk/alerts') {
+      const db = getDb();
+      return sendJson(res, 200, (db.helpdeskAlerts || []).filter(a => !a.handled));
+    }
+    const alertHandled = pathname.match(/^\/api\/helpdesk\/alerts\/([^\/]+)\/handled$/);
+    if (req.method === 'POST' && alertHandled) {
+      const dbA = getDb();
+      const alert = (dbA.helpdeskAlerts || []).find(a => a.id === alertHandled[1]);
+      if (!alert) return sendJson(res, 404, { error: 'Alert not found' });
+      alert.handled = true;
+      alert.handledAt = new Date().toISOString();
+      saveDb(dbA);
+      return sendJson(res, 200, { ok: true });
     }
 
     // 13. Operator Broadcast Notifications for Customers

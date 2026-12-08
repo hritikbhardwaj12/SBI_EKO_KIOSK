@@ -160,12 +160,12 @@ test('CANCEL rejects the request and tells the customer', () => {
   assert.ok(out.some(n => n.type === 'REQUEST_CANCELLED'));
 });
 
-test('a choice can only be made once', () => {
+test('a cancelled request cannot be changed afterwards', () => {
   const { store, r, notify } = offeredStore();
-  C.applyChoice(store, r, 'WAIT', null, freeCash, NOW, notify, null);
-  const again = C.applyChoice(store, r, 'CANCEL', null, freeCash, NOW, notify, null);
+  C.applyChoice(store, r, 'CANCEL', null, freeCash, NOW, notify, null);
+  const again = C.applyChoice(store, r, 'WAIT', null, freeCash, NOW, notify, null);
   assert.equal(again.ok, false);
-  assert.equal(r.status, 'PENDING_OPERATOR_VERIFICATION');
+  assert.equal(r.status, 'REJECTED');
 });
 
 // ---- Learning and resolution ----
@@ -186,4 +186,120 @@ test('when the CSP opens again, waiting customers are told and the closure is lo
   assert.ok(out.some(n => n.type === 'CSP_OPEN_AGAIN'));
   assert.equal(store.closureLog.length, 1); // the closure itself, with its length
   assert.ok(store.closureLog.some(e => e.durationMin === 40));
+});
+
+// ---- Defects found when writing the spec (docs/closure-agent/README.md) ----
+const alertsOf = store => store.helpdeskAlerts || [];
+
+// Defect 1: no open CSP nearby must not offer an empty "move" list or recommend moving
+test('no open CSP nearby: recommends waiting, says so plainly, and alerts a human', () => {
+  const csp = Object.assign({}, home, { status: 'CLOSED', statusReason: 'Staff leave' });
+  const r = pending('D1', 'HOME');
+  const store = db([csp], [r]); // no other CSPs at all
+  const { out, notify } = notes();
+  C.runContingency(store, NOW, freeCash, kmBetween, notify);
+  assert.equal(r.contingency.state, 'OFFERED');
+  assert.equal(r.contingency.recommended, 'WAIT');
+  assert.ok(!out[0].message.includes('Please choose: Or'));
+  assert.ok(out[0].message.includes('No other open counter is nearby'));
+  assert.ok(!out[0].message.includes('Recommended: move'));
+  assert.ok(alertsOf(store).some(a => a.type === 'NO_OPTIONS' && a.requestId === 'D1'));
+});
+
+// Defect 2: a closure with no reason must say the operator gave no reason, and alert a human
+test('a closure with no reason says so, and alerts a human to categorise it', () => {
+  const csp = Object.assign({}, home, { status: 'CLOSED', statusReason: null, lastSeenAt: min(90) });
+  const r = pending('D2', 'HOME');
+  const store = db([csp, near], [r]);
+  const { out, notify } = notes();
+  C.runContingency(store, NOW, freeCash, kmBetween, notify);
+  C.runContingency(store, NOW + 61 * 60000, freeCash, kmBetween, notify);
+  assert.ok(out[0].message.includes('The operator has not given a reason'));
+  assert.notEqual(out[0].message, 'It is closed.');
+  assert.ok(alertsOf(store).some(a => a.type === 'UNKNOWN_CAUSE' && a.requestId === 'D2'));
+});
+
+// Defect 3 (escalation): an offer left undecided for 4 hours is raised to a human, once
+test('an offer with no customer choice after 4 hours is raised to a human, once', () => {
+  const csp = Object.assign({}, home, { status: 'CLOSED', statusReason: 'Power cut' });
+  const r = pending('D3', 'HOME');
+  const store = db([csp, near], [r]);
+  const { notify } = notes();
+  C.runContingency(store, NOW, freeCash, kmBetween, notify);
+  C.runContingency(store, NOW + 3 * 3600 * 1000, freeCash, kmBetween, notify);
+  assert.equal(alertsOf(store).filter(a => a.type === 'UNDECIDED_4H').length, 0);
+  C.runContingency(store, NOW + 4 * 3600 * 1000 + 60000, freeCash, kmBetween, notify);
+  C.runContingency(store, NOW + 5 * 3600 * 1000, freeCash, kmBetween, notify);
+  assert.equal(alertsOf(store).filter(a => a.type === 'UNDECIDED_4H' && a.requestId === 'D3').length, 1);
+});
+
+// Defect 4: one closure must give exactly one closure-log entry, even if a customer moves
+test('a closure with a customer move is logged once, when the counter reopens', () => {
+  const csp = Object.assign({}, home, { status: 'CLOSED', statusReason: 'Power cut' });
+  const r = pending('D4', 'HOME');
+  const store = db([csp, near, far], [r]);
+  const { notify } = notes();
+  C.runContingency(store, NOW, freeCash, kmBetween, notify);
+  C.applyChoice(store, r, 'MOVE', 'NEAR', freeCash, NOW + 5 * 60000, notify, null);
+  assert.equal(store.closureLog.length, 0, 'a move must not log a partial closure');
+  Object.assign(store.csps.find(c => c.id === 'HOME'), { status: 'OPEN', statusReason: null });
+  C.runContingency(store, NOW + 40 * 60000, freeCash, kmBetween, notify);
+  assert.equal(store.closureLog.length, 1);
+  assert.equal(store.closureLog[0].durationMin, 40);
+});
+
+// Defect 5: a notice must never go out without a customer, to everyone
+test('a request with no customer ID is not sent to everyone; a human is alerted instead', () => {
+  const csp = Object.assign({}, home, { status: 'CLOSED', statusReason: 'Power cut' });
+  const r = pending('D5', 'HOME');
+  r.details = { total: 5000 }; // no customerId
+  const store = db([csp, near], [r]);
+  const { out, notify } = notes();
+  C.runContingency(store, NOW, freeCash, kmBetween, notify);
+  assert.equal(out.length, 0);
+  assert.ok(alertsOf(store).some(a => a.type === 'NO_CUSTOMER_ID' && a.requestId === 'D5'));
+});
+
+// Defect 6: a moved request whose new CSP closes must get a fresh offer
+test('a request moved to a CSP that later closes is offered again', () => {
+  const csp = Object.assign({}, home, { status: 'CLOSED', statusReason: 'Power cut' });
+  const r = pending('D6', 'HOME');
+  const store = db([csp, near, far], [r]);
+  const { out, notify } = notes();
+  C.runContingency(store, NOW, freeCash, kmBetween, notify);
+  C.applyChoice(store, r, 'MOVE', 'NEAR', freeCash, NOW + 5 * 60000, notify, null);
+  const near2 = store.csps.find(c => c.id === 'NEAR');
+  Object.assign(near2, { status: 'CLOSED', statusReason: 'Staff leave' });
+  C.runContingency(store, NOW + 10 * 60000, freeCash, kmBetween, notify);
+  assert.equal(r.contingency.state, 'OFFERED');
+  assert.equal(r.targetCspId, 'NEAR');
+  assert.ok(!r.contingency.options.some(o => o.cspId === 'NEAR'));
+  assert.ok(r.contingency.options.some(o => o.cspId === 'FAR'));
+});
+
+// Defect 7: a customer who chose WAIT may still move or cancel while the counter is closed
+test('a customer who chose WAIT can change their mind to MOVE', () => {
+  const { store, r, notify } = offeredStore();
+  C.applyChoice(store, r, 'WAIT', null, freeCash, NOW, notify, null);
+  const res = C.applyChoice(store, r, 'MOVE', 'FAR', freeCash, NOW + 10 * 60000, notify, null);
+  assert.equal(res.ok, true);
+  assert.equal(r.targetCspId, 'FAR');
+  assert.equal(r.contingency.state, 'MOVED');
+});
+
+test('a customer who chose WAIT can change their mind to CANCEL', () => {
+  const { store, r, notify } = offeredStore();
+  C.applyChoice(store, r, 'WAIT', null, freeCash, NOW, notify, null);
+  const res = C.applyChoice(store, r, 'CANCEL', null, freeCash, NOW + 10 * 60000, notify, null);
+  assert.equal(res.ok, true);
+  assert.equal(r.status, 'REJECTED');
+});
+
+test('a choice is refused once the request is cancelled or moved, and WAIT is not repeated', () => {
+  const { store, r, notify } = offeredStore();
+  C.applyChoice(store, r, 'CANCEL', null, freeCash, NOW, notify, null);
+  assert.equal(C.applyChoice(store, r, 'MOVE', 'NEAR', freeCash, NOW, notify, null).ok, false);
+  const s2 = offeredStore();
+  C.applyChoice(s2.store, s2.r, 'WAIT', null, freeCash, NOW, s2.notify, null);
+  assert.equal(C.applyChoice(s2.store, s2.r, 'WAIT', null, freeCash, NOW, s2.notify, null).ok, false);
 });
