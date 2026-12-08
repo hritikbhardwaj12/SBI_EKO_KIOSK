@@ -2,6 +2,9 @@
 (function () {
   const DENOMS = [500, 200, 100, 50, 20, 10, 5];
 
+  // Labels come from the customer page's translations (T) when it is loaded; otherwise the English text is used
+  function L(key, en) { return typeof T === 'function' ? T(key) : en; }
+
   function inr(n) { return Number(n || 0).toLocaleString('en-IN'); }
 
   function boxes(text, count) {
@@ -30,31 +33,31 @@
     const coins = Number(d.coins || 0);
     return `
 <div class="sl-slip">
-  <div class="sl-title">DEPOSIT / PAY IN SLIP</div>
+  <div class="sl-title">${L('sl_deposit_title', 'DEPOSIT / PAY IN SLIP')}</div>
   <div class="sl-head">
-    <div class="sl-bank"><span class="sl-logo"></span><b>State Bank of India</b></div>
-    <div class="sl-date">Date: <b>${dateStr}</b></div>
+    <div class="sl-bank"><span class="sl-logo"></span><b>${L('sl_bank', 'State Bank of India')}</b></div>
+    <div class="sl-date">${L('sl_date', 'Date:')} <b>${dateStr}</b></div>
   </div>
-  <div class="sl-line"><b>Branch :</b> ${csp ? csp.name : ''}</div>
-  <div class="sl-small">SB/CA/RD/OD/CC/TL/DL A/c No./Credit Card No.</div>
+  <div class="sl-line"><b>${L('sl_branch', 'Branch :')}</b> ${csp ? csp.name : ''}</div>
+  <div class="sl-small">${L('sl_acc_no', 'SB/CA/RD/OD/CC/TL/DL A/c No./Credit Card No.')}</div>
   ${boxes(d.accountNo, 15)}
-  <div class="sl-line"><b>Name</b> <span class="sl-fill">${req.customerName || ''}</span></div>
-  <div class="sl-line"><b>Tel. No./Mobile No.</b> <span class="sl-fill">${req.customerPhone || ''}</span></div>
-  <div class="sl-line"><b>Amount</b> <span class="sl-amt">&#8377; ${inr(total)}</span></div>
+  <div class="sl-line"><b>${L('sl_name', 'Name')}</b> <span class="sl-fill">${req.customerName || ''}</span></div>
+  <div class="sl-line"><b>${L('sl_mobile', 'Tel. No./Mobile No.')}</b> <span class="sl-fill">${req.customerPhone || ''}</span></div>
+  <div class="sl-line"><b>${L('sl_amount', 'Amount')}</b> <span class="sl-amt">&#8377; ${inr(total)}</span></div>
 
   <table class="sl-tbl">
-    <tr class="sl-dark"><td colspan="3">CASH DEPOSIT</td></tr>
-    <tr class="sl-hd"><td>Notes</td><td>No.</td><td class="r">&#8377;</td></tr>
+    <tr class="sl-dark"><td colspan="3">${L('sl_cash_deposit', 'CASH DEPOSIT')}</td></tr>
+    <tr class="sl-hd"><td>${L('sl_notes', 'Notes')}</td><td>${L('sl_no', 'No.')}</td><td class="r">&#8377;</td></tr>
     ${rows}
-    <tr><td>Coins</td><td></td><td class="r">${coins ? inr(coins) : ''}</td></tr>
-    <tr class="sl-total"><td colspan="2" class="r">Total</td><td class="r">${inr(total)}</td></tr>
+    <tr><td>${L('sl_coins', 'Coins')}</td><td></td><td class="r">${coins ? inr(coins) : ''}</td></tr>
+    <tr class="sl-total"><td colspan="2" class="r">${L('sl_total', 'Total')}</td><td class="r">${inr(total)}</td></tr>
   </table>
 
   <div class="sl-foot">
-    <div class="sl-box">Transaction ID<br><b>${req.id}</b><br><small>SWO / Passing Officer: ${csp ? csp.operatorName : ''}</small></div>
-    <div class="sl-sign">Signature of Depositor</div>
+    <div class="sl-box">${L('sl_txn_id', 'Transaction ID')}<br><b>${req.id}</b><br><small>${L('sl_swo', 'SWO / Passing Officer:')} ${csp ? csp.operatorName : ''}</small></div>
+    <div class="sl-sign">${L('sl_depositor_sign', 'Signature of Depositor')}</div>
   </div>
-  <div class="sl-tf">SBI toll free, 24 Hours Call Centre No. 18004253800, 1800112211</div>
+  <div class="sl-tf">${L('sl_toll', 'SBI toll free, 24 Hours Call Centre No. 18004253800, 1800112211')}</div>
 </div>`;
   }
 
@@ -82,25 +85,25 @@
     const amt = Number(d.amount || d.total || 0);
     return `
 <div class="sl-slip">
-  <div class="sl-title">SAVINGS BANK WITHDRAWAL</div>
+  <div class="sl-title">${L('sl_withdraw_title', 'SAVINGS BANK WITHDRAWAL')}</div>
   <div class="sl-title" style="font-size:12px;font-weight:400">&#2348;&#2330;&#2340; &#2348;&#2376;&#2306;&#2325; &#2310;&#2361;&#2352;&#2339; &#2347;&#2377;&#2352;&#2381;&#2350;</div>
   <div class="sl-head">
-    <div class="sl-bank"><span class="sl-logo"></span><b>SBI</b></div>
-    <div class="sl-date">Date: <b>${dateStr}</b></div>
+    <div class="sl-bank"><span class="sl-logo"></span><b>${L('sl_sbi', 'SBI')}</b></div>
+    <div class="sl-date">${L('sl_date', 'Date:')} <b>${dateStr}</b></div>
   </div>
-  <div class="sl-line"><b>Branch :</b> ${csp ? csp.name : ''}</div>
-  <div class="sl-line"><b>Name of the Account Holder(s):</b> <span class="sl-fill">${req.customerName || ''}</span></div>
-  <div class="sl-small">Account Number</div>
+  <div class="sl-line"><b>${L('sl_branch', 'Branch :')}</b> ${csp ? csp.name : ''}</div>
+  <div class="sl-line"><b>${L('sl_holders', 'Name of the Account Holder(s):')}</b> <span class="sl-fill">${req.customerName || ''}</span></div>
+  <div class="sl-small">${L('sl_acct_number', 'Account Number')}</div>
   ${boxes(d.accountNo, 15)}
-  <div class="sl-small" style="margin-top:6px">THIS FORM IS NOT A CHEQUE. PAYABLE TO ACCOUNT HOLDER(S) ONLY.</div>
-  <div class="sl-line"><b>Please pay to self only. Rupees:</b> <span class="sl-fill" style="min-width:55%">${words(amt)}</span></div>
-  <div class="sl-line">And debit the amount to my above Savings Bank Account <span class="sl-amt">&#8377; ${inr(amt)}</span></div>
-  <div class="sl-line"><b>Mobile No:</b> ${req.customerPhone || ''}</div>
+  <div class="sl-small" style="margin-top:6px">${L('sl_not_cheque', 'THIS FORM IS NOT A CHEQUE. PAYABLE TO ACCOUNT HOLDER(S) ONLY.')}</div>
+  <div class="sl-line"><b>${L('sl_pay_self', 'Please pay to self only. Rupees:')}</b> <span class="sl-fill" style="min-width:55%">${words(amt)}</span></div>
+  <div class="sl-line">${L('sl_debit_self', 'And debit the amount to my above Savings Bank Account')} <span class="sl-amt">&#8377; ${inr(amt)}</span></div>
+  <div class="sl-line"><b>${L('sl_mobile_no', 'Mobile No:')}</b> ${req.customerPhone || ''}</div>
   <div class="sl-foot">
-    <div class="sl-box">Transaction ID<br><b>${req.id}</b><br><small>Passing Officer: ${csp ? csp.operatorName : ''}</small></div>
-    <div class="sl-sign">Signature of the Account Holder(s)</div>
+    <div class="sl-box">${L('sl_txn_id', 'Transaction ID')}<br><b>${req.id}</b><br><small>${L('sl_passing', 'Passing Officer:')} ${csp ? csp.operatorName : ''}</small></div>
+    <div class="sl-sign">${L('sl_holder_sign', 'Signature of the Account Holder(s)')}</div>
   </div>
-  <div class="sl-tf">Not negotiable. For office use: OVD Type / OVD No. to be filled by the operator.</div>
+  <div class="sl-tf">${L('sl_not_negot', 'Not negotiable. For office use: OVD Type / OVD No. to be filled by the operator.')}</div>
 </div>`;
   }
 
@@ -112,32 +115,32 @@
     const row = (k, v) => `<tr><td style="width:42%"><b>${k}</b></td><td>${v || '-'}</td></tr>`;
     return `
 <div class="sl-slip">
-  <div class="sl-title">ACCOUNT OPENING APPLICATION</div>
+  <div class="sl-title">${L('sl_acct_title', 'ACCOUNT OPENING APPLICATION')}</div>
   <div class="sl-head">
-    <div class="sl-bank"><span class="sl-logo"></span><b>State Bank of India</b></div>
-    <div class="sl-date">Date: <b>${dateStr}</b></div>
+    <div class="sl-bank"><span class="sl-logo"></span><b>${L('sl_bank', 'State Bank of India')}</b></div>
+    <div class="sl-date">${L('sl_date', 'Date:')} <b>${dateStr}</b></div>
   </div>
-  <div class="sl-line"><b>Branch / CSP :</b> ${csp ? csp.name : ''}</div>
+  <div class="sl-line"><b>${L('sl_branch_csp', 'Branch / CSP :')}</b> ${csp ? csp.name : ''}</div>
   <table class="sl-tbl">
-    <tr class="sl-dark"><td colspan="2">APPLICANT DETAILS</td></tr>
-    ${row('Account type', d.acctType)}
-    ${row('Name', req.customerName)}
-    ${row('Date of birth', d.dob)}
-    ${row('Mobile (OTP verified)', req.customerPhone)}
-    ${row('Email', d.email)}
-    ${row('Address', d.address)}
-    ${row('Nominee', d.nominee)}
-    <tr class="sl-dark"><td colspan="2">KYC DOCUMENTS (originals to be shown to CSP)</td></tr>
-    ${row('Identity proof', (d.idType || '') + (d.idMasked ? ' &middot; ' + d.idMasked : ''))}
-    ${row('Address proof', d.addrProof)}
-    ${row('PAN / Form 60', d.form60 ? 'Form 60 (no PAN)' : d.panMasked)}
-    ${row('Photographs', '1-2 passport size photos to be carried')}
+    <tr class="sl-dark"><td colspan="2">${L('sl_applicant', 'APPLICANT DETAILS')}</td></tr>
+    ${row(L('sl_acct_type', 'Account type'), d.acctType)}
+    ${row(L('sl_name', 'Name'), req.customerName)}
+    ${row(L('sl_dob', 'Date of birth'), d.dob)}
+    ${row(L('sl_mobile_otp', 'Mobile (OTP verified)'), req.customerPhone)}
+    ${row(L('sl_email', 'Email'), d.email)}
+    ${row(L('sl_address', 'Address'), d.address)}
+    ${row(L('sl_nominee', 'Nominee'), d.nominee)}
+    <tr class="sl-dark"><td colspan="2">${L('sl_kyc', 'KYC DOCUMENTS (originals to be shown to CSP)')}</td></tr>
+    ${row(L('sl_id_proof', 'Identity proof'), (d.idType || '') + (d.idMasked ? ' &middot; ' + d.idMasked : ''))}
+    ${row(L('sl_addr_proof', 'Address proof'), d.addrProof)}
+    ${row(L('sl_pan', 'PAN / Form 60'), d.form60 ? L('sl_form60', 'Form 60 (no PAN)') : d.panMasked)}
+    ${row(L('sl_photos', 'Photographs'), L('sl_photos_val', '1-2 passport size photos to be carried'))}
   </table>
   <div class="sl-foot">
-    <div class="sl-box">Application ID<br><b>${req.id}</b><br><small>Status: pending CSP verification<br>Operator: ${csp ? csp.operatorName : ''}</small></div>
-    <div class="sl-sign">Signature of Applicant</div>
+    <div class="sl-box">${L('sl_app_id', 'Application ID')}<br><b>${req.id}</b><br><small>${L('sl_status_pending', 'Status: pending CSP verification')}<br>${L('sl_operator', 'Operator:')} ${csp ? csp.operatorName : ''}</small></div>
+    <div class="sl-sign">${L('sl_sign_applicant', 'Signature of Applicant')}</div>
   </div>
-  <div class="sl-tf">Account opens after the CSP operator verifies your original documents and biometric/KYC.</div>
+  <div class="sl-tf">${L('sl_acct_foot', 'Account opens after the CSP operator verifies your original documents and biometric/KYC.')}</div>
 </div>`;
   }
 
@@ -155,33 +158,33 @@
     const tick = on => `<span class="sl-tick">${on ? '&#10003;' : ''}</span>`;
     return `
 <div class="sl-slip">
-  <div class="sl-title">Application for RTGS / NEFT Remittance</div>
+  <div class="sl-title">${L('sl_remit_title', 'Application for RTGS / NEFT Remittance')}</div>
   <div class="sl-head">
-    <div class="sl-bank"><span class="sl-logo"></span><b>State Bank of India</b></div>
-    <div class="sl-date">${tick(d.mode === 'NEFT')} NEFT &nbsp; ${tick(d.mode === 'RTGS')} RTGS<br>Date: <b>${dateStr}</b></div>
+    <div class="sl-bank"><span class="sl-logo"></span><b>${L('sl_bank', 'State Bank of India')}</b></div>
+    <div class="sl-date">${tick(d.mode === 'NEFT')} NEFT &nbsp; ${tick(d.mode === 'RTGS')} RTGS<br>${L('sl_date', 'Date:')} <b>${dateStr}</b></div>
   </div>
-  <div class="sl-line"><b>Branch :</b> ${csp ? csp.name : ''}</div>
-  <div class="sl-line">Please remit the sum of <b>&#8377; ${inr(amt)}</b> (${words(amt)})</div>
-  <div class="sl-line">By debiting my account No. <span class="sl-fill" style="min-width:35%">${d.debitAccount || ''}</span> by way of: <b>${d.payBy || ''}</b></div>
-  <div class="sl-line"><b>Name of Beneficiary</b> <span class="sl-fill">${d.beneficiaryName || ''}</span></div>
-  <div class="sl-line"><b>Beneficiary Bank &amp; Branch</b> <span class="sl-fill" style="min-width:50%">${d.beneficiaryBank || ''}</span></div>
-  <div class="sl-small">IFSC Code</div>
+  <div class="sl-line"><b>${L('sl_branch', 'Branch :')}</b> ${csp ? csp.name : ''}</div>
+  <div class="sl-line">${L('sl_remit_sum', 'Please remit the sum of')} <b>&#8377; ${inr(amt)}</b> (${words(amt)})</div>
+  <div class="sl-line">${L('sl_by_debit', 'By debiting my account No.')} <span class="sl-fill" style="min-width:35%">${d.debitAccount || ''}</span> ${L('sl_by_way', 'by way of:')} <b>${d.payBy || ''}</b></div>
+  <div class="sl-line"><b>${L('sl_ben_name', 'Name of Beneficiary')}</b> <span class="sl-fill">${d.beneficiaryName || ''}</span></div>
+  <div class="sl-line"><b>${L('sl_ben_bank', 'Beneficiary Bank & Branch')}</b> <span class="sl-fill" style="min-width:50%">${d.beneficiaryBank || ''}</span></div>
+  <div class="sl-small">${L('sl_ifsc', 'IFSC Code')}</div>
   ${boxesAny(d.ifsc, 11)}
-  <div class="sl-small">Beneficiary Account Number</div>
+  <div class="sl-small">${L('sl_ben_acc', 'Beneficiary Account Number')}</div>
   ${boxesAny(d.beneficiaryAccount, 18)}
   <table class="sl-tbl">
-    <tr><td>Remittance Amount</td><td class="r">&#8377; ${inr(amt)}</td></tr>
-    <tr><td>Remittance Charge</td><td class="r">As applicable (CSP will confirm)</td></tr>
-    <tr class="sl-total"><td>Total (excluding charges)</td><td class="r">&#8377; ${inr(amt)}</td></tr>
+    <tr><td>${L('sl_remit_amt', 'Remittance Amount')}</td><td class="r">&#8377; ${inr(amt)}</td></tr>
+    <tr><td>${L('sl_remit_charge', 'Remittance Charge')}</td><td class="r">${L('sl_charge_val', 'As applicable (CSP will confirm)')}</td></tr>
+    <tr class="sl-total"><td>${L('sl_total_ex', 'Total (excluding charges)')}</td><td class="r">&#8377; ${inr(amt)}</td></tr>
   </table>
-  <div class="sl-line"><b>Name of Applicant</b> <span class="sl-fill">${req.customerName || ''}</span></div>
-  <div class="sl-line"><b>Address</b> <span class="sl-fill">${d.address || ''}</span></div>
-  <div class="sl-line"><b>Mobile No.</b> ${req.customerPhone || ''}</div>
+  <div class="sl-line"><b>${L('sl_applicant_name', 'Name of Applicant')}</b> <span class="sl-fill">${req.customerName || ''}</span></div>
+  <div class="sl-line"><b>${L('sl_address', 'Address')}</b> <span class="sl-fill">${d.address || ''}</span></div>
+  <div class="sl-line"><b>${L('sl_mobile_no2', 'Mobile No.')}</b> ${req.customerPhone || ''}</div>
   <div class="sl-foot">
-    <div class="sl-box">Transaction ID<br><b>${req.id}</b><br><small>UTR No &amp; Date: to be filled by CSP<br>Passing Officer: ${csp ? csp.operatorName : ''}</small></div>
-    <div class="sl-sign">Signature of Customer / Applicant</div>
+    <div class="sl-box">${L('sl_txn_id', 'Transaction ID')}<br><b>${req.id}</b><br><small>${L('sl_utr', 'UTR No & Date: to be filled by CSP')}<br>${L('sl_passing', 'Passing Officer:')} ${csp ? csp.operatorName : ''}</small></div>
+    <div class="sl-sign">${L('sl_sign_customer', 'Signature of Customer / Applicant')}</div>
   </div>
-  <div class="sl-tf">I have read and understood the T&amp;C of RTGS / NEFT remittance.</div>
+  <div class="sl-tf">${L('sl_tc', 'I have read and understood the T&C of RTGS / NEFT remittance.')}</div>
 </div>`;
   }
 
