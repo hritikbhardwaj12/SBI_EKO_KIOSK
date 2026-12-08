@@ -605,7 +605,7 @@ input.fa-warn { border:2px solid #f59e0b !important; background:#fffbeb !importa
       <p class="page-desc" data-i18n="card_dir_desc">Browse and search all authorized SBI kiosks across the network.</p>
 
       <div class="filter-row">
-        <input type="text" id="dirSearchInput" class="filter-input" placeholder="Search by name, district, or landmark..." oninput="renderDirectoryTable()"/>
+        <input type="text" id="dirSearchInput" class="filter-input" data-i18n-ph="dir_search_ph" placeholder="Search by name, district, or landmark..." oninput="renderDirectoryTable()"/>
         <select id="dirStatusSelect" class="filter-select" onchange="renderDirectoryTable()">
           <option value="ALL" data-i18n="dir_all">All Statuses</option>
           <option value="OPEN" data-i18n="dir_open">Open Only</option>
@@ -687,9 +687,9 @@ input.fa-warn { border:2px solid #f59e0b !important; background:#fffbeb !importa
         <ul style="font-size:13px; color:var(--ink); padding-left:18px; margin-bottom:14px;">
           <li data-i18n="sup_l1">Always demand an official printed thermal receipt and SMS.</li>
           <li data-i18n="sup_l2">Report any unauthorized commission demands immediately.</li>
-          <li>SBI Central Toll-Free Helpline: <b>1800 1234 / 1800 2100</b></li>
+          <li><span data-i18n="sup_l3">SBI Central Toll-Free Helpline:</span> <b>1800 1234 / 1800 2100</b></li>
         </ul>
-        <button class="btn" onclick="alert('To lodge a grievance, please call +91 8527931552 or email kiosk@eko.co.in with your transaction slip ID.')" data-i18n="btn_lodge">Lodge a Grievance</button>
+        <button class="btn" onclick="alert(T('lodge_alert', { phone: '+91 8527931552', email: 'kiosk@eko.co.in' }))" data-i18n="btn_lodge">Lodge a Grievance</button>
       </div>
     </div>
 
@@ -741,7 +741,7 @@ input.fa-warn { border:2px solid #f59e0b !important; background:#fffbeb !importa
       <h3 style="margin:0 0 8px; color:var(--ink-dark); font-size:17px;" data-i18n="f_dep_title">Generate Deposit Slip</h3>
       <p style="font-size:12.5px; color:var(--amber-dark); font-weight:700; margin:0 0 10px;" data-i18n="f_dep_limit">Limit: ₹50,000 deposit per bank account and per mobile number per day, at any kiosk.</p>
       <div class="chosen" id="depCsp"></div>
-      <input id="dPhone" placeholder="Mobile Number" readonly/>
+      <input id="dPhone" data-i18n-ph="f_mobile_ph" placeholder="Mobile Number" readonly/>
       <input id="dName" data-i18n-ph="f_name_ph" placeholder="Your Name" oninput="faSchedule('depositScreen')"/>
       <input id="dAcc" data-i18n-ph="f_acc_opt_ph" placeholder="SBI Account Number (optional)" inputmode="numeric" maxlength="18" oninput="faSchedule('depositScreen')"/>
       <div class="fa-tools"><button class="fa-btn" type="button" onclick="faAutofill('depositScreen')" data-i18n="f_fill_dep">Fill from my last deposit</button></div>
@@ -759,7 +759,7 @@ input.fa-warn { border:2px solid #f59e0b !important; background:#fffbeb !importa
       <h3 style="margin:0 0 8px; color:var(--ink-dark); font-size:17px;" data-i18n="f_wd_title">Cash Withdrawal Slip</h3>
       <p style="font-size:12.5px; color:var(--amber-dark); font-weight:700; margin:0 0 10px;" data-i18n="f_wd_limit">Limit: ₹30,000 withdrawal per bank account and per mobile number per day, at any kiosk.</p>
       <div class="chosen" id="wdCsp"></div>
-      <input id="wPhone" placeholder="Mobile Number" readonly/>
+      <input id="wPhone" data-i18n-ph="f_mobile_ph" placeholder="Mobile Number" readonly/>
       <input id="wName" data-i18n-ph="f_holder_name" placeholder="Account Holder Name" oninput="faSchedule('withdrawScreen')"/>
       <input id="wAcc" data-i18n-ph="f_acc_wd_ph" placeholder="SBI Account Number (9-18 digits)" inputmode="numeric" maxlength="18" oninput="faSchedule('withdrawScreen')"/>
       <div class="fa-tools"><button class="fa-btn" type="button" onclick="faAutofill('withdrawScreen')" data-i18n="f_fill_wd">Fill from my last withdrawal</button></div>
@@ -775,7 +775,7 @@ input.fa-warn { border:2px solid #f59e0b !important; background:#fffbeb !importa
       <h3 style="margin:0 0 8px; color:var(--ink-dark); font-size:17px;" data-i18n="f_tr_title">Money Transfer (NEFT / RTGS)</h3>
       <div class="chosen" id="trCsp"></div>
       <select id="tMode" onchange="trMode();faSchedule('transferScreen')"><option value="NEFT" data-i18n="f_tr_neft">NEFT (Cash or SBI Account)</option><option value="RTGS" data-i18n="f_tr_rtgs">RTGS (Min ₹2,00,000)</option></select>
-      <p id="tModeNote" style="font-size:12px; color:var(--ink-light); margin:-6px 0 10px;">Cash NEFT up to ₹50,000 per transfer.</p>
+      <p id="tModeNote" style="font-size:12px; color:var(--ink-light); margin:-6px 0 10px;" data-i18n="f_tr_note">Cash NEFT up to ₹50,000 per transfer.</p>
       <input id="tName" data-i18n-ph="f_applicant_name_ph" placeholder="Applicant Name" oninput="faSchedule('transferScreen')"/>
       <input id="tPhone" data-i18n-ph="f_mobile_ph" placeholder="Mobile Number" readonly/>
       <input id="tAddr" data-i18n-ph="f_address_ph" placeholder="Applicant Address"/>
@@ -882,6 +882,8 @@ input.fa-warn { border:2px solid #f59e0b !important; background:#fffbeb !importa
 <script src="i18n-flow-4.js"></script>
 <script src="i18n-flow-5.js"></script>
 <script src="i18n-flow-6.js"></script>
+<script src="i18n-flow-7.js"></script>
+<script src="i18n-flow-8.js"></script>
 <script>
 const EMBEDDED_CSPS = [{"id":"GGN-CSP-01","name":"Eko SBI Grahak Seva Kendra – DLF Phase 3","operatorName":"Demo Operator 01","operatorPhone":"+91 90000 00011","address":"Shop No. 7, U-Block Market, DLF Phase 3, Sector 24, Gurgaon – 122002","landmark":"Near U-Block Community Centre","area":"DLF Phase 3, Sector 24","city":"Gurgaon","pincode":"122002","coordinates":{"lat":28.4982,"lng":77.0901},"distanceKm":0.4,"status":"OPEN","statusReason":null,"operatingHours":"09:00 AM – 07:00 PM","operatingDays":"Monday – Saturday","sundayOpen":false,"cashAvailable":62000,"cashLastUpdated":"2026-11-25T18:30:43.767Z","cashUpdatedMinsAgo":18,"cashUpdateStatus":"FRESH","services":["Cash Deposit","Cash Withdrawal (AePS / Micro-ATM)","New Account Opening (Savings / PMJDY)","Money Transfer (IMPS / NEFT / RTGS)","Bill & Utility Payments","Aadhaar Seeding & Update","Passbook Printing","Balance Enquiry"],"rating":4.7,"totalReviews":143,"issuesReported":[],"sbiLinked":true,"ekoId":"EKO-GGN-7701"},{"id":"GGN-CSP-02","name":"Eko SBI Banking Point – Cyber City Sector 24","operatorName":"Demo Operator 02","operatorPhone":"+91 90000 00012","address":"Ground Floor, Plot 14, Sector 24 Chowk, Near Cyber City Metro Exit-2, Gurgaon – 122002","landmark":"Opposite Cyber City Gate No. 2 Footover Bridge","area":"Sector 24, Cyber City","city":"Gurgaon","pincode":"122002","coordinates":{"lat":28.4971,"lng":77.0808},"distanceKm":0.9,"status":"OPEN","statusReason":null,"operatingHours":"09:30 AM – 08:00 PM","operatingDays":"Monday – Saturday","sundayOpen":true,"cashAvailable":85000,"cashLastUpdated":"2026-11-25T18:06:43.769Z","cashUpdatedMinsAgo":42,"cashUpdateStatus":"FRESH","services":["Cash Deposit","Cash Withdrawal (AePS / Micro-ATM)","New Account Opening (Savings / PMJDY)","Money Transfer (IMPS / NEFT)","FASTag Recharge","Bill & Utility Payments","LIC Premium Payment","Aadhaar Seeding"],"rating":4.9,"totalReviews":221,"issuesReported":[],"sbiLinked":true,"ekoId":"EKO-GGN-7702"},{"id":"GGN-CSP-03","name":"Eko SBI Kiosk – Sector 25 DLF","operatorName":"Demo Operator 03","operatorPhone":"+91 90000 00013","address":"Shop 3, A-Block Market, Sector 25, DLF Phase 2, Gurgaon – 122002","landmark":"Adjacent to Sector 25 SBI ATM Booth","area":"Sector 25, DLF Phase 2","city":"Gurgaon","pincode":"122002","coordinates":{"lat":28.489,"lng":77.0821},"distanceKm":1.4,"status":"TEMPORARILY_UNAVAILABLE","statusReason":"SBI Core Banking server maintenance. Expected to resume by 5:00 PM today.","operatingHours":"09:00 AM – 06:30 PM","operatingDays":"Monday – Saturday","sundayOpen":false,"cashAvailable":34000,"cashLastUpdated":"2026-11-25T15:43:43.769Z","cashUpdatedMinsAgo":185,"cashUpdateStatus":"OUTDATED","services":["Cash Deposit","Cash Withdrawal (AePS)","Money Transfer (IMPS / NEFT)","Balance Enquiry","Aadhaar Seeding"],"rating":4.2,"totalReviews":68,"issuesReported":["SBI terminal goes offline occasionally during server maintenance windows"],"sbiLinked":true,"ekoId":"EKO-GGN-7703"},{"id":"GGN-CSP-04","name":"Eko SBI Jan Seva Kendra – Sikanderpur","operatorName":"Demo Operator 04","operatorPhone":"+91 90000 00014","address":"Shop 22, Basement Market, Sikanderpur Village, Sector 26, Gurgaon – 122003","landmark":"100m from Sikanderpur Metro Station Gate 3","area":"Sikanderpur, Sector 26","city":"Gurgaon","pincode":"122003","coordinates":{"lat":28.4805,"lng":77.0963},"distanceKm":2.1,"status":"OPEN","statusReason":null,"operatingHours":"08:30 AM – 08:00 PM","operatingDays":"Monday – Sunday","sundayOpen":true,"cashAvailable":120000,"cashLastUpdated":"2026-11-25T18:39:43.769Z","cashUpdatedMinsAgo":9,"cashUpdateStatus":"FRESH","services":["Cash Deposit","Cash Withdrawal (AePS / Micro-ATM / Debit Card)","New Account Opening (Savings / PMJDY / Current)","Money Transfer (IMPS / NEFT / RTGS)","FASTag Recharge","Bill Payments (Electricity, Gas, Water)","Govt Scheme Enrolment (PMJJBY / PMSBY / APY)","Aadhaar Seeding & Update","Passbook Update","LIC & Insurance Premium Payment"],"rating":4.8,"totalReviews":376,"issuesReported":[],"sbiLinked":true,"ekoId":"EKO-GGN-7704"},{"id":"GGN-CSP-05","name":"Eko SBI Sahayata Kendra – MG Road","operatorName":"Demo Operator 05","operatorPhone":"+91 90000 00015","address":"Shop 5, Plaza Market, MG Road, Sector 28, Gurgaon – 122002","landmark":"Near IFFCO Chowk Metro Station, Opposite Sahara Mall","area":"MG Road, Sector 28","city":"Gurgaon","pincode":"122002","coordinates":{"lat":28.474,"lng":77.0745},"distanceKm":2.8,"status":"OPEN","statusReason":null,"operatingHours":"10:00 AM – 07:30 PM","operatingDays":"Monday – Saturday","sundayOpen":false,"cashAvailable":48000,"cashLastUpdated":"2026-11-25T17:43:43.769Z","cashUpdatedMinsAgo":65,"cashUpdateStatus":"FRESH","services":["Cash Deposit","Cash Withdrawal (AePS / Micro-ATM)","New Account Opening (Savings / PMJDY)","Money Transfer (IMPS / NEFT)","Bill Payments","Aadhaar Seeding"],"rating":4.3,"totalReviews":112,"issuesReported":[],"sbiLinked":true,"ekoId":"EKO-GGN-7705"},{"id":"GGN-CSP-06","name":"Eko SBI Kiosk – South City 1 Market","operatorName":"Demo Operator 06","operatorPhone":"+91 90000 00016","address":"SCO-18, South City 1 Shopping Complex, Sector 41, Gurgaon – 122001","landmark":"Near South City 1 Club Gate, Sector 41","area":"South City 1, Sector 41","city":"Gurgaon","pincode":"122001","coordinates":{"lat":28.4668,"lng":77.0831},"distanceKm":3.5,"status":"OPEN","statusReason":null,"operatingHours":"09:00 AM – 06:00 PM","operatingDays":"Monday – Saturday","sundayOpen":false,"cashAvailable":9500,"cashLastUpdated":"2026-11-25T16:56:43.769Z","cashUpdatedMinsAgo":112,"cashUpdateStatus":"LOW","services":["Cash Deposit","Cash Withdrawal (AePS)","Money Transfer (IMPS / NEFT)","Balance Enquiry","Passbook Printing"],"rating":3.9,"totalReviews":44,"issuesReported":["Cash frequently runs low by afternoon on paydays"],"sbiLinked":true,"ekoId":"EKO-GGN-7706"},{"id":"GGN-CSP-07","name":"Eko SBI Banking Kiosk – Sector 56 Chowk","operatorName":"Demo Operator 07","operatorPhone":"+91 90000 00017","address":"Ground Floor, Huda Market, Sector 56 Main Road, Gurgaon – 122011","landmark":"Opposite SBI Branch Sector 56, Near Vatika Chowk","area":"Sector 56","city":"Gurgaon","pincode":"122011","coordinates":{"lat":28.4581,"lng":77.1025},"distanceKm":4.2,"status":"OPEN","statusReason":null,"operatingHours":"09:30 AM – 07:00 PM","operatingDays":"Monday – Saturday","sundayOpen":false,"cashAvailable":73000,"cashLastUpdated":"2026-11-25T18:17:43.769Z","cashUpdatedMinsAgo":31,"cashUpdateStatus":"FRESH","services":["Cash Deposit","Cash Withdrawal (AePS / Micro-ATM)","New Account Opening (Savings / PMJDY)","Money Transfer (IMPS / NEFT)","FASTag Recharge","Govt Scheme Enrolment (PMJJBY / PMSBY / APY)","Bill Payments","Aadhaar Seeding"],"rating":4.6,"totalReviews":189,"issuesReported":[],"sbiLinked":true,"ekoId":"EKO-GGN-7707"},{"id":"GGN-CSP-08","name":"Eko SBI Grahak Point – Palam Vihar Extension","operatorName":"Demo Operator 08","operatorPhone":"+91 90000 00018","address":"Shop 11, B-Block Market, Palam Vihar Extension, Sector 2, Gurgaon – 122017","landmark":"Near Palam Vihar Extension Bus Stand, B-Block","area":"Palam Vihar Extension","city":"Gurgaon","pincode":"122017","coordinates":{"lat":28.5061,"lng":77.0612},"distanceKm":5,"status":"CLOSED","statusReason":"Operator on medical leave. Kiosk will reopen on 27-Nov-2026.","operatingHours":"09:00 AM – 06:00 PM","operatingDays":"Monday – Friday","sundayOpen":false,"cashAvailable":0,"cashLastUpdated":"2026-11-24T18:48:43.769Z","cashUpdatedMinsAgo":1440,"cashUpdateStatus":"OUTDATED","services":["Cash Deposit","Cash Withdrawal (AePS)","Money Transfer (IMPS / NEFT)","Balance Enquiry"],"rating":4,"totalReviews":57,"issuesReported":["Extended closure due to operator leave"],"sbiLinked":true,"ekoId":"EKO-GGN-7708"},{"id":"GGN-CSP-09","name":"Eko SBI Mini Branch – Sector 14 Huda Market","operatorName":"Demo Operator 09","operatorPhone":"+91 90000 00019","address":"Shop 3, Huda Shopping Complex, Sector 14, Old Gurgaon – 122001","landmark":"Ground Floor, Beside PNB ATM, Sector 14 Market","area":"Sector 14, Old Gurgaon","city":"Gurgaon","pincode":"122001","coordinates":{"lat":28.5112,"lng":77.0734},"distanceKm":5.9,"status":"OPEN","statusReason":null,"operatingHours":"09:00 AM – 05:30 PM","operatingDays":"Monday – Saturday","sundayOpen":false,"cashAvailable":54000,"cashLastUpdated":"2026-11-25T17:53:43.769Z","cashUpdatedMinsAgo":55,"cashUpdateStatus":"FRESH","services":["Cash Deposit","Cash Withdrawal (AePS / Micro-ATM)","New Account Opening (Savings / PMJDY)","Money Transfer (IMPS / NEFT)","Social Security Schemes","Bill Payments","Aadhaar Seeding & Update","Passbook Printing"],"rating":4.4,"totalReviews":98,"issuesReported":[],"sbiLinked":true,"ekoId":"EKO-GGN-7709"},{"id":"GGN-CSP-10","name":"Eko SBI Kiosk – Udyog Vihar Phase 5","operatorName":"Demo Operator 10","operatorPhone":"+91 90000 00020","address":"Plot No. 423, Udyog Vihar Phase 5, Near IMT Manesar Highway, Gurgaon – 122016","landmark":"Ground Floor, opposite BATA Factory Gate, Udyog Vihar Phase 5","area":"Udyog Vihar Phase 5","city":"Gurgaon","pincode":"122016","coordinates":{"lat":28.4699,"lng":77.0532},"distanceKm":7.3,"status":"OPEN","statusReason":null,"operatingHours":"08:00 AM – 05:00 PM","operatingDays":"Monday – Saturday","sundayOpen":false,"cashAvailable":150000,"cashLastUpdated":"2026-11-25T18:26:43.769Z","cashUpdatedMinsAgo":22,"cashUpdateStatus":"FRESH","services":["Cash Deposit","Cash Withdrawal (AePS / Micro-ATM / Debit Card)","New Account Opening (Savings / PMJDY / Current)","Money Transfer (IMPS / NEFT / RTGS)","Salary Account Processing Assistance","Bill Payments","FASTag Recharge","Govt Scheme Enrolment","Aadhaar Seeding"],"rating":4.5,"totalReviews":267,"issuesReported":[],"sbiLinked":true,"ekoId":"EKO-GGN-7710"}];
 window.EMBEDDED_CSPS = EMBEDDED_CSPS;
@@ -1702,6 +1704,10 @@ function refreshOpenScreens() {
   if (isActiveScreen('notifScreen')) renderNotifications();
   if (isActiveScreen('transferScreen')) trMode();
   if (isActiveScreen('screen-directory')) renderDirectoryTable();
+  if (isActiveScreen('screen-services')) renderServicesList(svcFilterCat);
+  if (isActiveScreen('screen-feedback') || isActiveScreen('screen-csp')) renderFeedbackForm();
+  const fbOpt = document.querySelector('#fbCsp option[value=""]');
+  if (fbOpt) fbOpt.textContent = T('fb_choose_kiosk');
   if (cspPageId && isActiveScreen('screen-csp')) renderCspInfo();
   document.querySelectorAll('#noteRows .nl[data-d]').forEach(el => { el.textContent = T('f_note_row', { d: el.dataset.d }); });
 }
@@ -1845,9 +1851,9 @@ async function detectAndCompare() {
   const { loc, fallback } = await getLocation();
   
   if (fallback) {
-    bannerText.innerHTML = '⚠️ GPS permission not granted. Showing outlets near <b>DLF Phase 3, Gurgaon (Default)</b>:';
+    bannerText.innerHTML = '⚠️ ' + T('loc_denied');
   } else {
-    bannerText.innerHTML = `🎯 <b>Location found</b> (${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)})`;
+    bannerText.innerHTML = `🎯 ${T('loc_found', { lat: loc.lat.toFixed(4), lng: loc.lng.toFixed(4) })}`;
   }
 
   // Ask the AI CSP Locator Agent to fetch, evaluate live schedules, and rank nearby CSPs
@@ -1904,28 +1910,28 @@ async function detectAndCompare() {
 
 // 2. Services Page Action
 const SERVICES_DATA = [
-  { name: "Cash Deposit (Own Bank)", cat: "core", icon: "📥", desc: "Deposit cash directly into your SBI account with instant credit." },
-  { name: "Cash Withdrawal (AePS / Micro-ATM)", cat: "core", icon: "🏧", desc: "Biometric Aadhaar or RuPay debit card cash withdrawal." },
-  { name: "Fund Transfer (AePS / Own Bank)", cat: "core", icon: "↔️", desc: "Transfer money between SBI accounts or AePS banks." },
-  { name: "Balance Enquiry", cat: "core", icon: "👁️", desc: "Instant biometric or card-based balance verification." },
-  { name: "Mini Statement", cat: "core", icon: "📜", desc: "Print or view last 10 transactions of your bank account." },
-  { name: "Passbook Printing & Update", cat: "core", icon: "🖨️", desc: "Automated barcode passbook printing for complete record." },
-  { name: "IMPS - Instant Money Transfer", cat: "transfer", icon: "⚡", desc: "24x7 instant remittance to any bank account in India." },
-  { name: "NEFT - National Electronic Fund Transfer", cat: "transfer", icon: "🏦", desc: "Scheduled electronic batch transfer for cash or account." },
-  { name: "RTGS - High Value Settlement", cat: "transfer", icon: "🚀", desc: "Real-time settlement for transfers ₹2,00,000 and above." },
-  { name: "Indo-Nepal Remittance", cat: "transfer", icon: "🌏", desc: "Direct cross-border remittance to Nepal via SBI Prabhu Money." },
-  { name: "New Account Opening (Savings / PMJDY)", cat: "account", icon: "📝", desc: "Zero-balance BSBDA and Jan Dhan accounts via e-KYC." },
-  { name: "Aadhaar Seeding & Authentication", cat: "account", icon: "🆔", desc: "Link Aadhaar to receive DBT government subsidies directly." },
-  { name: "Re-KYC at CSP Outlet", cat: "account", icon: "🔄", desc: "Periodic KYC refresh for active and dormant accounts." },
-  { name: "Activation of In-operative Accounts", cat: "account", icon: "🔓", desc: "Revive inactive accounts without visiting the base branch." },
-  { name: "Nomination Facility", cat: "account", icon: "👥", desc: "Register or modify bank account nominee details." },
-  { name: "PMSBY (Accident Insurance ₹20/yr)", cat: "gov", icon: "🛡️", desc: "₹2 Lakh accident cover under Pradhan Mantri Suraksha Bima Yojana." },
-  { name: "PMJJBY (Life Insurance ₹436/yr)", cat: "gov", icon: "❤️", desc: "₹2 Lakh renewable life insurance under Jeevan Jyoti Bima Yojana." },
-  { name: "APY - Atal Pension Yojana", cat: "gov", icon: "👵", desc: "Guaranteed monthly pension of ₹1,00,00 post 60 years." },
-  { name: "Mudra Loan Lead Sourcing", cat: "gov", icon: "💼", desc: "Collateral-free micro loans for small enterprises." },
-  { name: "Bill Payment (BBPS)", cat: "utility", icon: "💡", desc: "Pay electricity, water, gas, broadband and municipal taxes." },
-  { name: "Mobile & DTH Recharge", cat: "utility", icon: "📶", desc: "Instant recharge for all major telecom operators." },
-  { name: "Debit Card Request & Green PIN", cat: "utility", icon: "💳", desc: "Apply for RuPay debit cards and generate instant ATM PIN." }
+  { k: 1, name: "Cash Deposit (Own Bank)", cat: "core", icon: "📥", desc: "Deposit cash directly into your SBI account with instant credit." },
+  { k: 2, name: "Cash Withdrawal (AePS / Micro-ATM)", cat: "core", icon: "🏧", desc: "Biometric Aadhaar or RuPay debit card cash withdrawal." },
+  { k: 3, name: "Fund Transfer (AePS / Own Bank)", cat: "core", icon: "↔️", desc: "Transfer money between SBI accounts or AePS banks." },
+  { k: 4, name: "Balance Enquiry", cat: "core", icon: "👁️", desc: "Instant biometric or card-based balance verification." },
+  { k: 5, name: "Mini Statement", cat: "core", icon: "📜", desc: "Print or view last 10 transactions of your bank account." },
+  { k: 6, name: "Passbook Printing & Update", cat: "core", icon: "🖨️", desc: "Automated barcode passbook printing for complete record." },
+  { k: 7, name: "IMPS - Instant Money Transfer", cat: "transfer", icon: "⚡", desc: "24x7 instant remittance to any bank account in India." },
+  { k: 8, name: "NEFT - National Electronic Fund Transfer", cat: "transfer", icon: "🏦", desc: "Scheduled electronic batch transfer for cash or account." },
+  { k: 9, name: "RTGS - High Value Settlement", cat: "transfer", icon: "🚀", desc: "Real-time settlement for transfers ₹2,00,000 and above." },
+  { k: 10, name: "Indo-Nepal Remittance", cat: "transfer", icon: "🌏", desc: "Direct cross-border remittance to Nepal via SBI Prabhu Money." },
+  { k: 11, name: "New Account Opening (Savings / PMJDY)", cat: "account", icon: "📝", desc: "Zero-balance BSBDA and Jan Dhan accounts via e-KYC." },
+  { k: 12, name: "Aadhaar Seeding & Authentication", cat: "account", icon: "🆔", desc: "Link Aadhaar to receive DBT government subsidies directly." },
+  { k: 13, name: "Re-KYC at CSP Outlet", cat: "account", icon: "🔄", desc: "Periodic KYC refresh for active and dormant accounts." },
+  { k: 14, name: "Activation of In-operative Accounts", cat: "account", icon: "🔓", desc: "Revive inactive accounts without visiting the base branch." },
+  { k: 15, name: "Nomination Facility", cat: "account", icon: "👥", desc: "Register or modify bank account nominee details." },
+  { k: 16, name: "PMSBY (Accident Insurance ₹20/yr)", cat: "gov", icon: "🛡️", desc: "₹2 Lakh accident cover under Pradhan Mantri Suraksha Bima Yojana." },
+  { k: 17, name: "PMJJBY (Life Insurance ₹436/yr)", cat: "gov", icon: "❤️", desc: "₹2 Lakh renewable life insurance under Jeevan Jyoti Bima Yojana." },
+  { k: 18, name: "APY - Atal Pension Yojana", cat: "gov", icon: "👵", desc: "Guaranteed monthly pension of ₹1,00,00 post 60 years." },
+  { k: 19, name: "Mudra Loan Lead Sourcing", cat: "gov", icon: "💼", desc: "Collateral-free micro loans for small enterprises." },
+  { k: 20, name: "Bill Payment (BBPS)", cat: "utility", icon: "💡", desc: "Pay electricity, water, gas, broadband and municipal taxes." },
+  { k: 21, name: "Mobile & DTH Recharge", cat: "utility", icon: "📶", desc: "Instant recharge for all major telecom operators." },
+  { k: 22, name: "Debit Card Request & Green PIN", cat: "utility", icon: "💳", desc: "Apply for RuPay debit cards and generate instant ATM PIN." }
 ];
 
 function openServices() {
@@ -1933,14 +1939,16 @@ function openServices() {
   renderServicesList('all');
 }
 
+let svcFilterCat = 'all';
 function renderServicesList(cat) {
+  svcFilterCat = cat;
   const container = document.getElementById('servicesGrid');
   const filtered = cat === 'all' ? SERVICES_DATA : SERVICES_DATA.filter(s => s.cat === cat);
   container.innerHTML = filtered.map(s => `
     <div class="service-item">
       <div class="svc-ico">${s.icon}</div>
-      <h4>${s.name}</h4>
-      <p>${s.desc}</p>
+      <h4>${escHtml(T('sv_n_' + s.k))}</h4>
+      <p>${escHtml(T('sv_d_' + s.k))}</p>
     </div>
   `).join('');
 }
@@ -2077,12 +2085,12 @@ function nextFromService() {
 
 // 6. Customer feedback on the operator's service and behaviour
 const FB_TOPICS = [
-  ['SERVICE_QUALITY', 'Service quality'],
-  ['OPERATOR_CONDUCT', 'Operator behaviour'],
-  ['CASH_SHORTAGE', 'Cash shortage'],
-  ['AVAILABILITY_TIMING', 'Kiosk closed / timing'],
-  ['TECHNICAL_CONNECTIVITY', 'Network / machine issue'],
-  ['GENERAL', 'Other']
+  ['SERVICE_QUALITY', 'fb_t_service'],
+  ['OPERATOR_CONDUCT', 'fb_t_conduct'],
+  ['CASH_SHORTAGE', 'fb_t_cash'],
+  ['AVAILABILITY_TIMING', 'fb_t_timing'],
+  ['TECHNICAL_CONNECTIVITY', 'fb_t_network'],
+  ['GENERAL', 'fb_t_other']
 ];
 const fbState = { serviceRating: 0, behaviourRating: 0, topic: null };
 
@@ -2090,11 +2098,11 @@ function renderFeedbackForm() {
   document.querySelectorAll('.fb-stars').forEach(box => {
     const key = box.dataset.key;
     box.innerHTML = [1, 2, 3, 4, 5].map(n =>
-      `<button type="button" class="fb-star ${fbState[key] >= n ? 'on' : ''}" onclick="setFbStars('${key}', ${n})" aria-label="${n} star${n > 1 ? 's' : ''}">★</button>`
+      `<button type="button" class="fb-star ${fbState[key] >= n ? 'on' : ''}" onclick="setFbStars('${key}', ${n})" aria-label="${n === 1 ? T('fb_star_one') : T('fb_star_many', { n: n })}">★</button>`
     ).join('');
   });
   document.getElementById('fbTopics').innerHTML = FB_TOPICS.map(([value, label]) =>
-    `<button type="button" class="fb-topic ${fbState.topic === value ? 'on' : ''}" onclick="setFbTopic('${value}')">${label}</button>`
+    `<button type="button" class="fb-topic ${fbState.topic === value ? 'on' : ''}" onclick="setFbTopic('${value}')">${T(label)}</button>`
   ).join('');
 }
 function setFbStars(key, n) { fbState[key] = n; renderFeedbackForm(); }
@@ -2105,27 +2113,27 @@ function feedbackFormHTML(showSelect) {
   return `
     <div class="fb-form">
       ${showSelect
-        ? `<label class="fb-label" for="fbCsp">Which kiosk did you visit?</label><select id="fbCsp" class="fb-select"></select>`
+        ? `<label class="fb-label" for="fbCsp" data-i18n="fb_csp_label">${T('fb_csp_label')}</label><select id="fbCsp" class="fb-select"></select>`
         : `<input type="hidden" id="fbCsp"/>`}
 
-      <label class="fb-label">Service quality (stars)</label>
+      <label class="fb-label" data-i18n="fb_service_stars">${T('fb_service_stars')}</label>
       <div class="fb-stars" data-key="serviceRating"></div>
 
-      <label class="fb-label">Operator behaviour &amp; courtesy (stars)</label>
+      <label class="fb-label" data-i18n="fb_behaviour_stars">${T('fb_behaviour_stars')}</label>
       <div class="fb-stars" data-key="behaviourRating"></div>
 
-      <label class="fb-label">What is this about? (optional)</label>
+      <label class="fb-label" data-i18n="fb_topic_label">${T('fb_topic_label')}</label>
       <div class="fb-topics" id="fbTopics"></div>
 
-      <label class="fb-label" for="fbComment">Comments (optional)</label>
-      <textarea id="fbComment" class="fb-textarea" maxlength="500" placeholder="What went well, or what should improve?"
+      <label class="fb-label" for="fbComment" data-i18n="fb_comment_label">${T('fb_comment_label')}</label>
+      <textarea id="fbComment" class="fb-textarea" maxlength="500" data-i18n-ph="fb_comment_ph" placeholder="${T('fb_comment_ph')}"
         oninput="document.getElementById('fbCount').textContent = this.value.length"></textarea>
       <div style="font-size:12px; color:var(--ink-light); text-align:right; margin-top:4px;"><span id="fbCount">0</span>/500</div>
 
-      <label class="fb-label" for="fbName">Your name (optional)</label>
-      <input id="fbName" class="fb-input" maxlength="60" placeholder="Leave blank to stay anonymous"/>
+      <label class="fb-label" for="fbName" data-i18n="fb_name_label">${T('fb_name_label')}</label>
+      <input id="fbName" class="fb-input" maxlength="60" data-i18n-ph="fb_name_ph" placeholder="${T('fb_name_ph')}"/>
 
-      <button class="btn" id="fbSubmit" onclick="submitFeedback()" style="margin-top:18px;">Submit Feedback</button>
+      <button class="btn" id="fbSubmit" onclick="submitFeedback()" style="margin-top:18px;" data-i18n="fb_submit">${T('fb_submit')}</button>
       <div id="fbMsg" class="fb-msg" role="status"></div>
     </div>`;
 }
@@ -2146,7 +2154,7 @@ async function openFeedback(cspId) {
   if (!list.length) list = await fetch(API + '/api/csps').then(r => r.json()).catch(() => []);
   mountFeedback('fbHost', true);
   const sel = document.getElementById('fbCsp');
-  sel.appendChild(new Option('Choose a kiosk…', ''));
+  sel.appendChild(new Option(T('fb_choose_kiosk'), ''));
   list.forEach(c => sel.appendChild(new Option(c.name, c.id)));
   if (cspId) sel.value = cspId;
   goScreen('feedback');
@@ -2176,7 +2184,7 @@ async function renderCspInfo() {
   const box = document.getElementById('cspInfo');
   if (!id || !box) return;
   const c = allCsps.find(x => x.id === id) || nearbyCsps.find(x => x.id === id);
-  if (!c) { box.innerHTML = '<div class="empty">Kiosk not found.</div>'; return; }
+  if (!c) { box.innerHTML = '<div class="empty">' + T('k_not_found') + '</div>'; return; }
 
   const notices = (notifications || []).filter(n => n.cspId === id).slice(0, 5);
   const queue = await fetch(API + '/api/csp/' + encodeURIComponent(id) + '/queue').then(r => r.json()).catch(() => null);
@@ -2190,7 +2198,7 @@ async function renderCspInfo() {
   const svc = avg(fb, 'serviceRating');
   const beh = avg(fb, 'behaviourRating');
   const comments = fb.filter(f => f.comment && f.comment !== 'Feedback submitted').slice(0, 3);
-  const topicLabel = t => (FB_TOPICS.find(x => x[0] === t) || [null, 'General'])[1];
+  const topicLabel = t => T((FB_TOPICS.find(x => x[0] === t) || [null, 'fb_t_general'])[1]);
   const hours = c.operatingHours || '09:00 AM – 07:00 PM';
   const services = c.services && c.services.length ? c.services : [
     'Cash Deposit', 'Cash Withdrawal (AePS / Micro-ATM)', 'New Account Opening (Savings / PMJDY)', 'Money Transfer (IMPS / NEFT / RTGS)', 'Bill & Utility Payments'
@@ -2206,13 +2214,13 @@ async function renderCspInfo() {
 
     <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
       <button class="btn" style="width:auto;" onclick="selectCsp('${escHtml(id)}')">${T('select_slip')}</button>
-      <a class="btn-map" target="_blank" rel="noopener" href="${mapsUrl}">🚗 Directions</a>
+      <a class="btn-map" target="_blank" rel="noopener" href="${mapsUrl}">🚗 ${T('k_directions')}</a>
     </div>
 
     <div class="support-box">
-      <h3>📍 Location &amp; timings</h3>
+      <h3>📍 ${T('k_location')}</h3>
       <div class="contact-line"><div>${escHtml(c.address || '')}${c.landmark ? '<br>' + T('lbl_landmark') + ': ' + escHtml(c.landmark) : ''}</div></div>
-      <div class="contact-line"><div>🕒 ${escHtml(hours)} · ${escHtml(c.operatingDays || 'Monday – Saturday')}${c.sundayOpen ? ' · Open on Sunday' : ''}</div></div>
+      <div class="contact-line"><div>🕒 ${escHtml(hours)} · ${escHtml(c.operatingDays || T('k_mon_sat'))}${c.sundayOpen ? ' · ' + T('k_open_sun') : ''}</div></div>
     </div>
 
     <div class="support-box">
@@ -2227,22 +2235,22 @@ async function renderCspInfo() {
     </div>
 
     <div class="support-box">
-      <h3>⏱ Queue now</h3>
+      <h3>⏱ ${T('k_queue')}</h3>
       ${!queue ? '' : queue.waiting === 0
         ? `<p style="font-size:14px; margin:0;">${T('msg_no_wait')}</p>`
-        : `<p style="font-size:14px; margin:0;"><b>${queue.waiting} ${queue.waiting === 1 ? 'person' : 'people'} ahead</b> · about <b>${queue.etaMinutes} min</b> wait for the next person.</p>`}
+        : `<p style="font-size:14px; margin:0;"><b>${queue.waiting === 1 ? T('k_one_ahead', { n: queue.waiting }) : T('k_many_ahead', { n: queue.waiting })}</b> · ${T('k_eta', { m: queue.etaMinutes })}</p>`}
       ${queue && queue.heldForCash ? `<p style="font-size:12.5px; color:var(--ink-light); margin:6px 0 0;">${T('msg_held_cash')}</p>` : ''}
     </div>
 
     <div class="support-box">
-      <h3>🧾 Services at this kiosk</h3>
+      <h3>🧾 ${T('k_services')}</h3>
       <ul style="font-size:13.5px; color:var(--ink); padding-left:18px; margin:0;">
-        ${services.map(s => `<li>${escHtml(s)}</li>`).join('')}
+        ${services.map(s => `<li>${escHtml(svcName(s))}</li>`).join('')}
       </ul>
     </div>
 
     <div class="support-box">
-      <h3>📢 Latest updates</h3>
+      <h3>📢 ${T('k_updates')}</h3>
       ${notices.length ? notices.map(n => `
         <div style="border-left:3px solid var(--primary); padding:6px 10px; margin-bottom:8px; background:#fff; border-radius:6px;">
           <b style="font-size:13.5px;">${escHtml(n.title)}</b>
@@ -2252,10 +2260,10 @@ async function renderCspInfo() {
     </div>
 
     <div class="support-box">
-      <h3>⭐ Customer ratings</h3>
+      <h3>⭐ ${T('k_ratings')}</h3>
       ${overall ? `
-        <p style="font-size:14px; margin:0 0 8px;"><b>${overall} / 5</b> average from ${fb.length} rating${fb.length === 1 ? '' : 's'}
-          ${svc ? ' · Service ' + svc : ''}${beh ? ' · Behaviour ' + beh : ''}</p>
+        <p style="font-size:14px; margin:0 0 8px;">${T(fb.length === 1 ? 'k_avg_one' : 'k_avg_many', { avg: overall, n: fb.length })}
+          ${svc ? ' · ' + T('k_svc_avg', { v: svc }) : ''}${beh ? ' · ' + T('k_beh_avg', { v: beh }) : ''}</p>
         ${comments.map(f => `
           <div style="font-size:13px; color:var(--ink); border-top:1px solid var(--line); padding:8px 0;">
             <span class="badge open" style="font-size:10px;">${escHtml(topicLabel(f.category))}</span> ${escHtml(f.comment)}
@@ -2264,7 +2272,7 @@ async function renderCspInfo() {
     </div>
 
     <h3 style="font-size:16px; color:var(--ink-dark); margin:18px 0 4px;">${T('lbl_rate_kiosk')}</h3>
-    <p class="page-desc" style="margin-bottom:6px;">Rate the operator's service and behaviour at ${escHtml(c.name)}.</p>`;
+    <p class="page-desc" style="margin-bottom:6px;">${T('k_rate_desc', { csp: escHtml(c.name) })}</p>`;
 }
 
 // The kiosk page refreshes its details every 10 seconds; the feedback form is left alone so typing is kept
@@ -2279,11 +2287,11 @@ async function submitFeedback() {
   const show = (text, ok) => { msg.textContent = text; msg.className = 'fb-msg ' + (ok ? 'ok' : 'err'); };
 
   const cspId = document.getElementById('fbCsp').value;
-  if (!cspId) return show('Please choose the kiosk you visited.', false);
-  if (!fbState.serviceRating || !fbState.behaviourRating) return show('Please give both a service and a behaviour star rating.', false);
+  if (!cspId) return show(T('fb_err_kiosk'), false);
+  if (!fbState.serviceRating || !fbState.behaviourRating) return show(T('fb_err_stars'), false);
 
   btn.disabled = true;
-  show('Sending…', true);
+  show(T('fb_sending'), true);
   try {
     const res = await fetch(API + '/api/agents/feedback', {
       method: 'POST',
@@ -2298,9 +2306,9 @@ async function submitFeedback() {
       })
     });
     const data = await res.json();
-    if (!res.ok) return show(data.error || 'Could not save your feedback. Please try again.', false);
+    if (!res.ok) return show(data.error || T('fb_fail'), false);
 
-    show('Thank you! Your feedback ID is ' + data.feedback.id + '.', true);
+    show(T('fb_thanks', { id: data.feedback.id }), true);
     fbState.serviceRating = 0;
     fbState.behaviourRating = 0;
     fbState.topic = null;
@@ -2309,7 +2317,7 @@ async function submitFeedback() {
     renderFeedbackForm();
     if (cspPageId) renderCspInfo(); // show the new rating on the kiosk page
   } catch (e) {
-    show('Could not reach the server. Please try again.', false);
+    show(T('fb_unreachable'), false);
   } finally {
     btn.disabled = false;
   }
@@ -2335,7 +2343,7 @@ function openProfile(){
 }
 
 function logout(){
-  if (confirm('Are you sure you want to log out?')) {
+  if (confirm(T('f_logout_confirm'))) {
     auth = null;
     sessionStorage.removeItem('eko_auth');
     paintUser();
@@ -2891,6 +2899,21 @@ function toggleNotifPanel() {
   renderNotifications();
 }
 
+// System notices are stored in English. These show them in the customer's language.
+const NOTICE_SENDERS = {
+  'AI Cash Agent': 'sender_cash_agent', 'AI Availability Agent': 'sender_avail_agent',
+  'AI Closure Agent': 'sender_closure_agent', 'SBI Eko Central Helpdesk': 'sender_helpdesk', 'CSP Operator': 'sender_operator'
+};
+function noticeSender(s) { return NOTICE_SENDERS[s] ? T(NOTICE_SENDERS[s]) : (s || T('sender_operator')); }
+function noticeTitle(n) { return n.type === 'SLA_OVERDUE' ? T('ntf_sla_title') : n.title; }
+function noticeMessage(n) {
+  if (n.type !== 'SLA_OVERDUE') return n.message;
+  // Stored text: "Your request REQ-... at <kiosk> has passed <minutes> minutes. ..."
+  const m = /^Your request (\S+) at (.+?) has passed (\d+) minutes/.exec(n.message || '');
+  if (!m) return n.message;
+  return T('ntf_sla_msg', { id: m[1], csp: m[2], m: m[3] });
+}
+
 function renderNotifications() {
   const container = document.getElementById('notifListContainer');
   if (!notifications.length) {
@@ -2905,12 +2928,12 @@ function renderNotifications() {
     return `
     <div style="border:1.5px solid var(--line); border-left:4px solid ${n.type === 'CSP_CLOSED_OPTIONS' ? '#f59e0b' : 'var(--primary)'}; border-radius:10px; padding:12px 14px; background:#fff;">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:4px;">
-        <b style="font-size:14px; color:var(--ink-dark);">${escHtml(n.title)}</b>
+        <b style="font-size:14px; color:var(--ink-dark);">${escHtml(noticeTitle(n))}</b>
         <span style="font-size:11px; color:var(--ink-light);">${new Date(n.time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
       </div>
-      <p style="font-size:13px; color:var(--ink); margin:0 0 6px; line-height:1.4;">${escHtml(n.message)}</p>
+      <p style="font-size:13px; color:var(--ink); margin:0 0 6px; line-height:1.4;">${escHtml(noticeMessage(n))}</p>
       ${actions}
-      <div style="font-size:11.5px; color:var(--primary); font-weight:600;">📣 ${escHtml(n.sender || 'CSP Operator')}</div>
+      <div style="font-size:11.5px; color:var(--primary); font-weight:600;">📣 ${escHtml(noticeSender(n.sender))}</div>
     </div>`;
   }).join('');
 }
