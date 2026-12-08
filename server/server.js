@@ -666,6 +666,40 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, mine);
     }
 
+    // 9c. A customer withdraws their own request. It closes the same way as a cancel after closure
+    // (status REJECTED + cancelledByCustomer), so the operator queue, held-cash list and contingency logic all ignore it.
+    const withdrawMatch = pathname.match(/^\/api\/my-requests\/([^\/]+)\/withdraw$/);
+    if (req.method === 'POST' && withdrawMatch) {
+      const bearerW = (req.headers['authorization'] || '').replace('Bearer ', '');
+      const dbW = getDb();
+      const sessW = (dbW.sessions || []).find(x => x.token === bearerW && x.mobile);
+      if (!sessW) return sendJson(res, 401, { error: 'Please verify your mobile number with OTP first.' });
+      const reqW = dbW.serviceRequests.find(r => r.id === withdrawMatch[1] && r.details && r.details.customerId === sessW.mobile);
+      if (!reqW) return sendJson(res, 404, { error: 'Request not found', code: 'NOT_FOUND' });
+      if (['COMPLETED', 'REJECTED'].includes(reqW.status)) {
+        return sendJson(res, 409, { error: 'This request is already finished and cannot be withdrawn.', code: 'ALREADY_FINISHED' });
+      }
+      if (reqW.status === 'IN_PROGRESS') {
+        return sendJson(res, 409, { error: 'The operator has already started this request.', code: 'ALREADY_STARTED' });
+      }
+      const WITHDRAWABLE = ['PENDING_OPERATOR_VERIFICATION', 'WAITING_FOR_CASH', 'RETURNED_TO_CUSTOMER'];
+      if (!WITHDRAWABLE.includes(reqW.status)) {
+        return sendJson(res, 409, { error: 'This request can no longer be withdrawn.', code: 'NOT_WITHDRAWABLE' });
+      }
+      const nowW = new Date().toISOString();
+      const contW = reqW.contingency;
+      if (contW && (contW.state === 'OFFERED' || contW.state === 'WAITING')) {
+        contW.state = 'CANCELLED'; contW.chosen = 'CANCEL'; contW.chosenAt = nowW;
+      }
+      reqW.status = 'REJECTED';
+      reqW.cancelledByCustomer = true;
+      reqW.withdrawnAt = nowW;
+      reqW.auditTrail = reqW.auditTrail || [];
+      reqW.auditTrail.push({ time: nowW, action: 'Withdrawn by the customer', actor: 'CUSTOMER' });
+      saveDb(dbW);
+      return sendJson(res, 200, { message: 'Your request has been withdrawn.', request: reqW });
+    }
+
     // 10. Service Requests List & Operator Approval
     if (req.method === 'GET' && pathname === '/api/service-requests') {
       const db = getDb();

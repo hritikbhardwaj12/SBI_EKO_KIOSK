@@ -414,7 +414,7 @@ function renderRequests(){
     const amt = r.details && (r.details.total || r.details.amount) ? ' · ' + inr(r.details.total || r.details.amount) : '';
     const held = r.status === 'WAITING_FOR_CASH';
     const cls = r.status === 'COMPLETED' ? 'b-done' : r.status === 'REJECTED' ? 'b-rej' : held ? 'b-temp' : 'b-pend';
-    const lbl = r.status === 'COMPLETED' ? 'Completed' : r.status === 'REJECTED' ? 'Rejected' : held ? 'Waiting for cash' : 'Pending';
+    const lbl = r.status === 'COMPLETED' ? 'Completed' : r.status === 'REJECTED' ? (r.cancelledByCustomer ? 'Withdrawn by customer' : 'Rejected') : held ? 'Waiting for cash' : 'Pending';
     return `<div class="req ${cur && cur.id === r.id ? 'sel' : ''}" onclick="openReq(${i})">
       <div><div class="n">${esc(r.customerName)}</div><div class="m">${esc(r.serviceType)}${amt} · ${new Date(r.createdAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</div></div>
       <span class="badge ${cls}">${lbl}</span></div>`;
