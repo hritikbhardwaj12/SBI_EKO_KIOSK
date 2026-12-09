@@ -106,4 +106,5 @@
 
 /* While a kiosk slip is open the assistant stays on top of it, so it can keep helping.
    The conversation panel gets shorter so the slip's fields and button stay visible. */
-body:has(#action-modal.show) .zui-panel { max-height: 36vh; }
+body:has(#action-modal.show) .zui-panel { max-height: 30vh; }
+body:has(#action-modal.show) .zui-chips { display: none; }

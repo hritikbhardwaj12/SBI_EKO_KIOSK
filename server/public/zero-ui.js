@@ -583,7 +583,8 @@
   function perform(out) {
     const intent = out.intent;
     const s = out.slots || {};
-    const act = fn => { collapse(); return fn(); };
+    // Changing screen does not close the conversation: the customer minimises or closes it.
+    const act = fn => fn();
     switch (intent) {
       // Forms do not close the conversation: the assistant stays open above the slip.
       case 'WITHDRAW': case 'DEPOSIT': case 'TRANSFER': case 'OPEN_ACCOUNT':

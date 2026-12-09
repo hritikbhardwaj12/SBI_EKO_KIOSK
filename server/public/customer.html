@@ -398,6 +398,26 @@ input.fa-bad { border:2px solid #dc2626 !important; background:#fef2f2 !importan
 input.fa-warn { border:2px solid #f59e0b !important; background:#fffbeb !important; }
 .fa-field-msg { font-size:12px; line-height:1.35; color:#b91c1c; margin:-6px 0 10px 4px; font-weight:600; }
 .fa-field-msg.warn { color:#92400e; }
+  /* ---------- Phones: the page is laid out for a narrow screen first ---------- */
+  @media (max-width: 600px) {
+    header { flex-wrap: wrap; gap: 10px; padding: 12px 14px; }
+    .brand { min-width: 0; }
+    .logo { font-size: 22px; }
+    .logo span { font-size: 11px; padding: 1px 6px; white-space: nowrap; }
+    .header-right { flex: 1 1 auto; justify-content: flex-end; gap: 6px; flex-wrap: nowrap; min-width: 0; }
+    .header-right select { max-width: 96px; min-width: 0; font-size: 12px; padding: 5px 6px; }
+    .header-right > div[style*="position:relative"] { flex: 0 0 auto; }
+    .btn-login { padding: 8px 12px; font-size: 12.5px; white-space: nowrap; }
+    main { margin: 14px auto 96px; padding: 0 10px; min-width: 0; }
+    .main-box { padding: 20px 16px; border-radius: 18px; }
+    .home-header h1 { font-size: 21px; }
+    .home-header p { font-size: 13.5px; }
+    .services-grid { grid-template-columns: 1fr; }
+    .filter-row > * { flex: 1 1 100%; min-width: 0; }
+    table { display: block; overflow-x: auto; white-space: nowrap; }
+    #action-modal { padding: 10px 10px 96px; align-items: flex-end; }
+    .modal-box { max-height: calc(100vh - 110px); padding: 20px 16px; border-radius: 16px; }
+  }
 </style>
 <link rel="stylesheet" href="zero-ui.css"/>
 </head>
