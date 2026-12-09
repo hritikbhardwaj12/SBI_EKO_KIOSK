@@ -45,7 +45,14 @@
       r_unknown: 'Sorry, I did not catch that. You can ask me for withdrawal, deposit, money transfer, the nearest kiosk, or your request status.',
       r_help_none: 'Please ask the kiosk operator or call the helpline for this.',
       r_pick_csp: 'First choose a kiosk near you from this list. Then I will open your {svc} form.',
-      r_form_open: 'Your {svc} form is open for {csp}. Check the details, then tap Review.',
+      r_form_open: 'Your {svc} form is open for {csp}. Check the details, then press the button at the bottom of the form.',
+      switch_ask: 'You asked for {to}, but the {from} form is open. Shall I switch to the {to} form? Anything typed in it will be cleared. Say yes or no.',
+      ok_continue: 'Okay, I will keep the form as it is.',
+      hist_ask: 'I found your last request: {note} Shall I fill those details here? Say yes or no.',
+      hist_filled: 'Done. I have filled the details from your last request. Please check them.',
+      all_set: 'All the details are filled. Please check them, then press the button at the bottom of the form. I will not press it for you.',
+      field_got: 'Got it: {field} {value}.',
+      field_again: 'Sorry, I did not catch the {field}. Please say it again.',
       r_deposit_hint: 'Enter the number of notes and coins on the form.',
       r_filled: 'I have filled in: {what}.',
       r_ask_amount: 'Please tell me the amount.',
@@ -83,7 +90,14 @@
       r_unknown: 'माफ़ कीजिए, मुझे समझ नहीं आया। आप मुझसे निकासी, जमा, ट्रांसफर, नज़दीकी केंद्र या अपने अनुरोध की स्थिति के बारे में पूछ सकते हैं।',
       r_help_none: 'इसके लिए केंद्र ऑपरेटर से पूछें या हेल्पलाइन पर कॉल करें।',
       r_pick_csp: 'पहले इस सूची से अपना नज़दीकी केंद्र चुनें। फिर मैं आपका {svc} फ़ॉर्म खोल दूँगा।',
-      r_form_open: '{csp} के लिए आपका {svc} फ़ॉर्म खुल गया है। विवरण जाँचें, फिर रिव्यू दबाएँ।',
+      r_form_open: '{csp} के लिए आपका {svc} फ़ॉर्म खुल गया है। विवरण जाँचें, फिर फ़ॉर्म के नीचे का बटन दबाएँ।',
+      switch_ask: 'आपने {to} कहा, पर अभी {from} फ़ॉर्म खुला है। क्या मैं {to} फ़ॉर्म खोल दूँ? इसमें लिखा सब कुछ साफ़ हो जाएगा। हाँ या नहीं कहें।',
+      ok_continue: 'ठीक है, फ़ॉर्म जैसा है वैसा ही रहेगा।',
+      hist_ask: 'मुझे आपका पिछला अनुरोध मिला: {note} क्या मैं ये विवरण यहाँ भर दूँ? हाँ या नहीं कहें।',
+      hist_filled: 'हो गया। पिछले अनुरोध से विवरण भर दिए हैं। कृपया जाँच लें।',
+      all_set: 'सारे विवरण भर गए हैं। कृपया जाँचें, फिर फ़ॉर्म के नीचे का बटन दबाएँ। बटन मैं आपके लिए नहीं दबाऊँगा।',
+      field_got: '{field} {value} दर्ज किया।',
+      field_again: 'माफ़ कीजिए, {field} समझ नहीं आया। कृपया फिर से बताएँ।',
       r_deposit_hint: 'फ़ॉर्म में नोटों और सिक्कों की संख्या भरें।',
       r_filled: 'मैंने भर दिया है: {what}।',
       r_ask_amount: 'कृपया राशि बताएँ।',
@@ -135,6 +149,8 @@
   let speakGen = 0;              // bumps on every speech start or stop, so stale callbacks do nothing
   let greeted = false;           // the welcome is said once per page visit
   let pending = null;            // a form the customer asked for before choosing a kiosk
+  let pendingAsk = null;         // a yes/no question the assistant asked: { yes(), no() }
+  let followUp = null;           // runs after the current reply is spoken (e.g. offer the last request)
   let lastReply = '';
   let els = {};
 
@@ -305,8 +321,14 @@
       listenIfVoice();
     }
   }
+  // Keeps listening while the conversation is open, so the assistant stays with the customer.
   function listenIfVoice() {
-    if (mode === 'voice' && SR && state === 'idle') startListening();
+    if (panelOpen() && mode === 'voice' && SR && state === 'idle') startListening();
+  }
+  // Adds a message from the assistant on its own (not as an answer), then speaks it.
+  function say(text) {
+    addBot(text);
+    speak(text, listenIfVoice);
   }
   // Hides the conversation. The dock stays so the customer can speak again.
   function collapse() {
@@ -354,7 +376,8 @@
     rec.onerror = e => {
       heardFinal = '';
       interim = '';
-      const key = e.error === 'no-speech' ? 'no_speech'
+      // Silence is not an error while the customer is filling a form: the assistant just waits.
+      const key = e.error === 'no-speech' ? null
         : (e.error === 'not-allowed' || e.error === 'service-not-allowed') ? 'mic_denied'
         : e.error === 'aborted' ? null : 'net_err';
       setState('idle');
@@ -415,10 +438,144 @@
       setState('idle');
       return addBot(zt('r_error'));
     }
-    const reply = perform(out);
+    const reply = respond(out, text);
     setState('idle');
     addBot(reply);
-    if (source === 'voice' || speakOn) speak(reply);
+    const next = followUp;
+    followUp = null;
+    // After the reply is spoken, offer anything pending (such as the last request), else keep listening.
+    speak(reply, async () => {
+      if (next) await next();
+      else listenIfVoice();
+    });
+  }
+
+  // ---------- form context: the assistant stays with the customer while a slip is open ----------
+  const YES_RE = /^(yes\b|yeah\b|yep\b|ya\b|ok\b|okay\b|sure\b|correct\b|right\b|please\b|go ahead|do it|kar do|karo|haan|han\b|ha\b|ji\b|theek|thik|हाँ|हां|हा(?![ऀ-ॿ])|जी|ठीक|अच्छा|कर दो|करो)/i;
+  const NO_RE = /^(no\b|nope\b|nahi|nahin|नहीं|नही)/i;
+  const FIELDS = {
+    withdrawScreen: [['wAmount', 'amount'], ['wName', 'name']],
+    transferScreen: [['tAmount', 'amount'], ['tName', 'name']],
+    depositScreen: [['dName', 'name']],
+    openaccScreen: [['oName', 'name']]
+  };
+
+  // The intent of the slip that is open right now, or null
+  function openFormIntent() {
+    if (!document.getElementById('action-modal').classList.contains('show')) return null;
+    return Object.keys(FORM_SCREEN).find(k => isActiveScreen(FORM_SCREEN[k])) || null;
+  }
+  function missingFields(screen) {
+    return (FIELDS[screen] || []).filter(([id]) => !fvalue(id));
+  }
+  function promptFor(kind) {
+    return zt(kind === 'amount' ? 'r_ask_amount' : 'r_ask_name');
+  }
+
+  // Opens a form and, if it still has empty fields, offers the customer's last request of that type.
+  function startFormTurn(intent, s) {
+    const reply = startForm(intent, s);
+    const screen = FORM_SCREEN[intent];
+    if (openFormIntent() === intent && missingFields(screen).length) {
+      followUp = () => offerHistory(screen);
+    }
+    return reply;
+  }
+
+  // Decides the reply while a slip may already be open. It never submits anything.
+  function respond(out, text) {
+    const intent = out.intent;
+    const s = out.slots || {};
+    followUp = null;
+
+    // An answer to the yes/no question asked last
+    if (pendingAsk) {
+      const q = pendingAsk;
+      pendingAsk = null;
+      const t = String(text || '').trim();
+      if (NO_RE.test(t)) return q.no();
+      if (YES_RE.test(t)) return q.yes();
+    }
+
+    const open = openFormIntent();
+    if (!open) return perform(out);
+
+    // Speaks a different service while another slip is open: ask first, never switch silently
+    if (FORM_SCREEN[intent] && intent !== open) {
+      const from = zt(SVC_KEY[open]);
+      const to = zt(SVC_KEY[intent]);
+      pendingAsk = {
+        yes: () => startFormTurn(intent, s),
+        no: () => zt('ok_continue')
+      };
+      return zt('switch_ask', { from, to });
+    }
+    // Same service: fill what was said into the open slip
+    if (intent === open) return fillForm(open, s, zt(SVC_KEY[open]));
+    // Plain words while a slip is open: the answer to the next empty field
+    if (intent === 'UNKNOWN') return answerField(open, s, text);
+    return perform(out);
+  }
+
+  // Treats the customer's words as the answer to the first empty field of the open slip.
+  function answerField(screen, s, text) {
+    const missing = missingFields(screen);
+    if (!missing.length) return zt('all_set');
+    const [id, kind] = missing[0];
+    let val = null;
+    if (kind === 'amount') {
+      if (s.amount) val = String(s.amount);
+      else {
+        const digits = String(text || '').replace(/\D/g, '');
+        if (digits && digits.length <= 9) val = digits;
+      }
+    } else if (s.name) {
+      val = s.name;
+    } else {
+      const t = String(text || '').trim().replace(/[.!?।]+$/, '');
+      if (/^[\p{L}\s.'-]+$/u.test(t) && t.split(/\s+/).length <= 4) val = t;
+    }
+    if (!val) return zt('field_again', { field: zt('fld_' + kind) });
+    setField(id, val);
+    if (id === 'wAmount') wdWords();
+    if (id === 'tAmount') trWords();
+    faSchedule(screen);
+    const got = zt('field_got', { field: zt('fld_' + kind), value: val });
+    const rest = missingFields(screen);
+    return rest.length ? got + ' ' + promptFor(rest[0][1]) : got + ' ' + zt('all_set');
+  }
+
+  // Asks whether to use the customer's own last request of this type. Only their own record is used.
+  async function offerHistory(screen) {
+    if (!auth || !auth.token) return;
+    const cfg = FA_FORMS[screen];
+    let data;
+    try {
+      const res = await fetch(API + '/api/form-assist/autofill?serviceType=' + encodeURIComponent(cfg.serviceType()), {
+        headers: { 'Authorization': 'Bearer ' + auth.token }
+      });
+      data = await res.json();
+    } catch (e) { return; }
+    if (!data || !data.found || openFormIntent() !== Object.keys(FORM_SCREEN).find(k => FORM_SCREEN[k] === screen)) return;
+    pendingAsk = {
+      yes: () => applyHistory(screen, data),
+      no: () => zt('ok_continue')
+    };
+    say(zt('hist_ask', { note: data.note || '' }));
+  }
+
+  // Fills only the empty fields from the customer's last request. The customer still reviews and submits.
+  function applyHistory(screen, data) {
+    const cfg = FA_FORMS[screen];
+    let filled = 0;
+    for (const [inputId, key] of Object.entries(cfg.fill)) {
+      const el = document.getElementById(inputId);
+      const val = data.fields[key];
+      if (el && val && !String(el.value || '').trim()) { el.value = val; filled++; }
+    }
+    if (filled) faSchedule(screen);
+    const rest = missingFields(screen);
+    return zt(filled ? 'hist_filled' : 'all_set') + (rest.length ? ' ' + promptFor(rest[0][1]) : '');
   }
 
   // Runs the screen the intent names. Returns the text to show and speak.
@@ -428,8 +585,9 @@
     const s = out.slots || {};
     const act = fn => { collapse(); return fn(); };
     switch (intent) {
+      // Forms do not close the conversation: the assistant stays open above the slip.
       case 'WITHDRAW': case 'DEPOSIT': case 'TRANSFER': case 'OPEN_ACCOUNT':
-        return act(() => startForm(intent, s));
+        return startFormTurn(intent, s);
       case 'OPEN_NOW':
         return act(() => {
           const sel = document.getElementById('dirStatusSelect');
@@ -522,9 +680,11 @@
     if (pending && picked && picked.id === id) {
       const p = pending;
       pending = null;
-      const reply = startForm(p.intent, p.slots);
+      const reply = startFormTurn(p.intent, p.slots);
       if (els.panel) addBot(reply);
-      speak(reply);
+      const next = followUp;
+      followUp = null;
+      speak(reply, async () => { if (next) await next(); });
     }
   };
 

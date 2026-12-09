@@ -1,10 +1,10 @@
 /* Zero UI: the voice and text assistant. Mobile first: the dock is a single row across the
    bottom of the phone screen, and it becomes a centred floating bar from 720px wide.
-   Layers: page < dock (150) < action modal (200) < conversation panel (900). */
+   Layers: page < action modal (200) < dock and launcher (250) < conversation panel (900). */
 
 .zui-dock {
   --zui-btn: clamp(40px, 11vw, 52px);           /* round buttons: 40px on 360px phones, 52px at most */
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 150;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 250;
   display: flex; align-items: center; gap: 6px;
   padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
   font-family: inherit; color: var(--ink-dark);
@@ -46,7 +46,7 @@
 
 /* Floating launcher shown after the customer closes the assistant with X. */
 .zui-launch {
-  position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 150;
+  position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 250;
   width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--primary); color: #fff;
   display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
   box-shadow: 0 8px 22px rgba(2, 71, 148, .3);
@@ -104,7 +104,6 @@
   .zui-panel[data-state] .zui-dot { animation: none !important; }
 }
 
-/* While a kiosk form is open, the form owns the screen: hide the assistant behind it. */
-#action-modal.show ~ .zui-dock, #action-modal.show ~ .zui-panel, #action-modal.show ~ .zui-launch {
-  display: none !important;
-}
+/* While a kiosk slip is open the assistant stays on top of it, so it can keep helping.
+   The conversation panel gets shorter so the slip's fields and button stay visible. */
+body:has(#action-modal.show) .zui-panel { max-height: 36vh; }
