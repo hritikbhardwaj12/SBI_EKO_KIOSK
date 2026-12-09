@@ -5,6 +5,11 @@
  * service and fills the form fields. It never submits. The customer checks the slip, taps
  * Review and then the existing submit button.
  *
+ * Mobile-first dock (bottom of the screen, left to right):
+ *   [speaker] read replies aloud on/off   [chevron] minimise the conversation
+ *   [ pill ] tap to speak (voice) or type (text)
+ *   [mic / keyboard] switch between voice and typing   [X] close the assistant
+ *
  * Loaded after the main customer script, so it can call its functions and read its globals
  * (currentLang, picked, auth, ...). Exposed as window.zui for the inline handlers.
  */
@@ -14,22 +19,19 @@
   // Assistant strings. Hindi and English are complete; other languages use English until translated.
   const STR = {
     en: {
-      bar_title: 'Tell Eko what you need',
       title: 'Eko Assistant',
-      sub: 'Speak or type. I will open the right screen for you.',
-      tab_voice: '🎤 Speak', tab_text: '⌨️ Type',
-      hint_voice: 'Tap the mic and say what you need, for example “withdraw 2000”.',
-      mic_label: 'Start speaking',
-      type_ph: 'Type here, for example: withdraw 2000',
-      send: 'Send', stop: 'Stop', exit: 'Back to website',
-      read_aloud: 'Read replies aloud',
-      st_ready: 'Ready', st_listening: 'Listening…', st_thinking: 'Thinking…', st_speaking: 'Speaking…',
+      greet: 'Welcome to Eko. How can I help you today?',
+      ph_voice: 'Tap here and speak',
+      ph_type: 'Type your request',
+      to_text: 'Switch to typing', to_voice: 'Switch to voice',
+      dock_speak_on: 'Read replies aloud: on', dock_speak_off: 'Read replies aloud: off',
+      dock_min: 'Minimise', dock_close: 'Close assistant', launch: 'Open Eko Assistant',
       chip_withdraw: 'Withdraw cash', chip_deposit: 'Deposit cash', chip_find: 'Nearest kiosk',
       chip_open: 'Open now', chip_status: 'Check my status', chip_complaint: 'Register complaint',
-      greet: 'Hello! What would you like to do? You can say: withdraw 2000, find the nearest kiosk, or check my status.',
+      st_ready: 'Ready', st_listening: 'Listening…', st_thinking: 'Thinking…', st_speaking: 'Speaking…',
       mic_unsupported: 'Voice is not supported in this browser. Please type instead.',
       mic_denied: 'Microphone permission is off. Allow it in the browser, or type instead.',
-      no_speech: 'I did not hear anything. Tap the mic and try again.',
+      no_speech: 'I did not hear anything. Tap here and try again.',
       net_err: 'The voice service is not reachable. Please type instead.',
       r_error: 'Something went wrong. Please try again.',
       r_find: 'Opening kiosks near you.',
@@ -39,8 +41,8 @@
       r_complaint: 'Opening the complaint form. Choose the kiosk and tell us what happened.',
       r_support: 'Here is how to reach our helpline.',
       r_home: 'Back to the home screen.',
-      r_exit: 'Okay. Tap the microphone whenever you need me.',
-      r_unknown: 'I did not understand that. Try “withdraw 2000”, “find the nearest kiosk”, or “check my status”.',
+      r_exit: 'Okay. Tap here whenever you need me.',
+      r_unknown: 'Sorry, I did not catch that. You can ask me for withdrawal, deposit, money transfer, the nearest kiosk, or your request status.',
       r_help_none: 'Please ask the kiosk operator or call the helpline for this.',
       r_pick_csp: 'First choose a kiosk near you from this list. Then I will open your {svc} form.',
       r_form_open: 'Your {svc} form is open for {csp}. Check the details, then tap Review.',
@@ -55,22 +57,19 @@
       svc_withdraw: 'withdrawal', svc_deposit: 'deposit', svc_transfer: 'money transfer', svc_account: 'account opening'
     },
     hi: {
-      bar_title: 'Eko को बताएं, क्या चाहिए',
       title: 'Eko सहायक',
-      sub: 'बोलें या लिखें। मैं सही स्क्रीन खोल दूँगा।',
-      tab_voice: '🎤 बोलें', tab_text: '⌨️ लिखें',
-      hint_voice: 'माइक दबाएँ और बोलें, जैसे “2000 निकालने हैं”।',
-      mic_label: 'बोलना शुरू करें',
-      type_ph: 'यहाँ लिखें, जैसे: 2000 निकालने हैं',
-      send: 'भेजें', stop: 'रोकें', exit: 'वेबसाइट पर वापस',
-      read_aloud: 'जवाब बोलकर सुनाएँ',
-      st_ready: 'तैयार', st_listening: 'सुन रहा हूँ…', st_thinking: 'समझ रहा हूँ…', st_speaking: 'बोल रहा हूँ…',
+      greet: 'Eko में आपका स्वागत है। मैं आपकी कैसे मदद कर सकता हूँ?',
+      ph_voice: 'यहाँ दबाएँ और बोलें',
+      ph_type: 'यहाँ अपनी बात लिखें',
+      to_text: 'लिखने के लिए बदलें', to_voice: 'बोलने के लिए बदलें',
+      dock_speak_on: 'जवाब बोलकर सुनाएँ: चालू', dock_speak_off: 'जवाब बोलकर सुनाएँ: बंद',
+      dock_min: 'छोटा करें', dock_close: 'सहायक बंद करें', launch: 'Eko सहायक खोलें',
       chip_withdraw: 'पैसे निकालें', chip_deposit: 'पैसे जमा करें', chip_find: 'नज़दीकी केंद्र',
       chip_open: 'अभी खुले केंद्र', chip_status: 'मेरी स्थिति देखें', chip_complaint: 'शिकायत दर्ज करें',
-      greet: 'नमस्ते! आप क्या करना चाहते हैं? आप कह सकते हैं: 2000 निकालने हैं, नज़दीकी केंद्र खोजें, या मेरी स्थिति देखें।',
+      st_ready: 'तैयार', st_listening: 'सुन रहा हूँ…', st_thinking: 'समझ रहा हूँ…', st_speaking: 'बोल रहा हूँ…',
       mic_unsupported: 'इस ब्राउज़र में आवाज़ सपोर्ट नहीं है। कृपया लिखें।',
       mic_denied: 'माइक्रोफ़ोन की अनुमति बंद है। ब्राउज़र में अनुमति दें या लिखें।',
-      no_speech: 'कुछ सुनाई नहीं दिया। माइक दबाकर फिर बोलें।',
+      no_speech: 'कुछ सुनाई नहीं दिया। यहाँ दबाकर फिर बोलें।',
       net_err: 'आवाज़ सेवा उपलब्ध नहीं है। कृपया लिखें।',
       r_error: 'कुछ गड़बड़ हुई। कृपया फिर कोशिश करें।',
       r_find: 'आपके नज़दीक के केंद्र खोल रहा हूँ।',
@@ -80,8 +79,8 @@
       r_complaint: 'शिकायत फ़ॉर्म खोल रहा हूँ। केंद्र चुनें और बताएँ क्या हुआ।',
       r_support: 'हेल्पलाइन से संपर्क करने की जानकारी यह है।',
       r_home: 'होम स्क्रीन पर वापस।',
-      r_exit: 'ठीक है। ज़रूरत हो तो माइक दबाकर बुला लें।',
-      r_unknown: 'मुझे समझ नहीं आया। ऐसा कहें: “2000 निकालने हैं”, “नज़दीकी केंद्र”, या “मेरी स्थिति”।',
+      r_exit: 'ठीक है। ज़रूरत हो तो यहाँ दबा लें।',
+      r_unknown: 'माफ़ कीजिए, मुझे समझ नहीं आया। आप मुझसे निकासी, जमा, ट्रांसफर, नज़दीकी केंद्र या अपने अनुरोध की स्थिति के बारे में पूछ सकते हैं।',
       r_help_none: 'इसके लिए केंद्र ऑपरेटर से पूछें या हेल्पलाइन पर कॉल करें।',
       r_pick_csp: 'पहले इस सूची से अपना नज़दीकी केंद्र चुनें। फिर मैं आपका {svc} फ़ॉर्म खोल दूँगा।',
       r_form_open: '{csp} के लिए आपका {svc} फ़ॉर्म खुल गया है। विवरण जाँचें, फिर रिव्यू दबाएँ।',
@@ -113,14 +112,28 @@
   };
   const SVC_KEY = { WITHDRAW: 'svc_withdraw', DEPOSIT: 'svc_deposit', TRANSFER: 'svc_transfer', OPEN_ACCOUNT: 'svc_account' };
 
+  // Icons: 24-unit grid, stroke only, so they take the button's colour.
+  const svg = inner => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+  const ICON = {
+    speaker: svg('<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>'),
+    muted: svg('<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/>'),
+    minimise: svg('<path d="m6 9 6 6 6-6"/>'),
+    mic: svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
+    keyboard: svg('<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>'),
+    close: svg('<path d="M6 6l12 12M18 6 6 18"/>')
+  };
+
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
   const TTS = ('speechSynthesis' in window) && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
 
   let state = 'idle';            // idle | listening | thinking | speaking
-  let mode = SR ? 'voice' : 'text';
+  let mode = SR ? 'voice' : 'text';   // voice | text: what the dock's right-hand button switches to
   let speakOn = true;
   let rec = null;
   let heardFinal = '';
+  let interim = '';              // what the customer is saying right now, shown in the pill
+  let speakGen = 0;              // bumps on every speech start or stop, so stale callbacks do nothing
+  let greeted = false;           // the welcome is said once per page visit
   let pending = null;            // a form the customer asked for before choosing a kiosk
   let lastReply = '';
   let els = {};
@@ -132,122 +145,135 @@
     return s;
   }
 
+  function panelOpen() { return !!els.panel && els.panel.classList.contains('open'); }
+
   // ---------- DOM ----------
   function build() {
     const chips = CHIPS.map(([k, phrase]) =>
       `<button type="button" class="zui-chip" data-zt="${k}" data-phrase="${phrase}" onclick="zui.chip(this)"></button>`).join('');
-    const bar = document.createElement('div');
-    bar.className = 'zui-bar';
-    bar.id = 'zuiBar';
-    bar.setAttribute('role', 'button');
-    bar.tabIndex = 0;
-    bar.setAttribute('aria-expanded', 'false');
-    bar.setAttribute('aria-controls', 'zuiPanel');
-    bar.innerHTML = `
-      <span class="zui-bar-mic" aria-hidden="true">🎤</span>
-      <span class="zui-bar-text">
-        <span class="zui-bar-title" id="zuiBarTitle"></span>
-        <span class="zui-bar-last" id="zuiBarLast"></span>
-      </span>
-      <span class="zui-bar-stop" id="zuiBarStop" role="button" tabindex="0" hidden onclick="event.stopPropagation(); zui.stop()"></span>`;
-    bar.addEventListener('click', () => zui.open());
-    bar.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zui.open(); } });
-    document.body.appendChild(bar);
+
+    const dock = document.createElement('div');
+    dock.className = 'zui-dock';
+    dock.id = 'zuiDock';
+    dock.setAttribute('role', 'toolbar');
+    dock.hidden = false;
+    dock.dataset.state = 'idle';
+    dock.innerHTML = `
+      <button type="button" class="zui-round" id="zuiSpeakBtn" aria-pressed="true" onclick="zui.speakToggle()"></button>
+      <button type="button" class="zui-round" id="zuiMinBtn" onclick="zui.minimise()"></button>
+      <div class="zui-pill" id="zuiPill">
+        <button type="button" class="zui-pill-face" id="zuiPillFace" onclick="zui.pillTap()">
+          <span class="zui-pill-text" id="zuiPillText"></span>
+        </button>
+        <form class="zui-pill-form zui-hidden" id="zuiText" onsubmit="zui.sendText(event)">
+          <input class="zui-input" id="zuiInput" type="text" autocomplete="off" enterkeyhint="send" />
+        </form>
+      </div>
+      <button type="button" class="zui-round zui-main" id="zuiModeBtn" onclick="zui.toggleMode()"></button>
+      <button type="button" class="zui-round" id="zuiCloseBtn" onclick="zui.close()"></button>`;
+    document.body.appendChild(dock);
 
     const panel = document.createElement('section');
     panel.className = 'zui-panel';
     panel.id = 'zuiPanel';
     panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-modal', 'false');
     panel.setAttribute('aria-labelledby', 'zuiTitle');
     panel.dataset.state = 'idle';
     panel.innerHTML = `
       <div class="zui-head">
-        <div class="zui-head-text">
-          <h2 id="zuiTitle" data-zt="title"></h2>
-          <p data-zt="sub"></p>
-        </div>
+        <h2 id="zuiTitle" data-zt="title"></h2>
         <span class="zui-status" aria-live="polite"><span class="zui-dot" aria-hidden="true"></span><span id="zuiStatus"></span></span>
-        <button type="button" class="zui-exit" data-zt="exit" onclick="zui.exit()"></button>
       </div>
       <div class="zui-log" id="zuiLog" role="log" aria-live="polite"></div>
-      <div class="zui-chips" id="zuiChips">${chips}</div>
-      <div class="zui-foot">
-        <div class="zui-tabs" role="group" aria-label="Input mode">
-          <button type="button" class="zui-tab" id="zuiTabVoice" data-zt="tab_voice" onclick="zui.mode('voice')"></button>
-          <button type="button" class="zui-tab" id="zuiTabText" data-zt="tab_text" onclick="zui.mode('text')"></button>
-        </div>
-        <div class="zui-voice" id="zuiVoice">
-          <button type="button" class="zui-mic" id="zuiMic" data-zt-aria="mic_label" aria-pressed="false" onclick="zui.toggleMic()">🎤</button>
-          <p class="zui-hint" data-zt="hint_voice"></p>
-        </div>
-        <form class="zui-textrow zui-hidden" id="zuiText" onsubmit="zui.sendText(event)">
-          <input class="zui-input" id="zuiInput" type="text" autocomplete="off" enterkeyhint="send" data-zt-ph="type_ph" />
-          <button type="submit" class="zui-btn" data-zt="send"></button>
-        </form>
-        <div class="zui-foot-row">
-          <label><input type="checkbox" id="zuiSpeak" checked onchange="zui.speakToggle(this.checked)"/><span data-zt="read_aloud"></span></label>
-          <button type="button" class="zui-btn ghost zui-hidden" id="zuiStop2" data-zt="stop" onclick="zui.stop()"></button>
-        </div>
-      </div>`;
+      <div class="zui-chips" id="zuiChips">${chips}</div>`;
     document.body.appendChild(panel);
 
+    const launch = document.createElement('button');
+    launch.type = 'button';
+    launch.className = 'zui-launch';
+    launch.id = 'zuiLaunch';
+    launch.hidden = true;
+    launch.innerHTML = ICON.mic;
+    launch.onclick = () => zui.reopen();
+    document.body.appendChild(launch);
+
     els = {
-      bar, panel,
-      barTitle: document.getElementById('zuiBarTitle'),
-      barLast: document.getElementById('zuiBarLast'),
-      barStop: document.getElementById('zuiBarStop'),
-      log: document.getElementById('zuiLog'),
-      status: document.getElementById('zuiStatus'),
-      mic: document.getElementById('zuiMic'),
-      voice: document.getElementById('zuiVoice'),
+      dock, panel, launch,
+      speakBtn: document.getElementById('zuiSpeakBtn'),
+      minBtn: document.getElementById('zuiMinBtn'),
+      pillFace: document.getElementById('zuiPillFace'),
+      pillText: document.getElementById('zuiPillText'),
       text: document.getElementById('zuiText'),
       input: document.getElementById('zuiInput'),
-      tabVoice: document.getElementById('zuiTabVoice'),
-      tabText: document.getElementById('zuiTabText'),
-      speak: document.getElementById('zuiSpeak'),
-      stop2: document.getElementById('zuiStop2'),
-      chips: document.getElementById('zuiChips')
+      modeBtn: document.getElementById('zuiModeBtn'),
+      closeBtn: document.getElementById('zuiCloseBtn'),
+      log: document.getElementById('zuiLog'),
+      status: document.getElementById('zuiStatus')
     };
-    panel.addEventListener('keydown', e => { if (e.key === 'Escape') zui.collapse(); });
-    addBot(zt('greet'));
+    panel.addEventListener('keydown', e => { if (e.key === 'Escape') zui.minimise(); });
     zuiApplyLabels();
     setMode(mode);
+    updatePill();
   }
 
   function zuiApplyLabels() {
-    if (!els.panel) return;
-    document.querySelectorAll('#zuiBar [data-zt], #zuiPanel [data-zt]').forEach(el => { el.textContent = zt(el.dataset.zt); });
-    document.querySelectorAll('#zuiPanel [data-zt-ph]').forEach(el => { el.placeholder = zt(el.dataset.ztPh); });
-    document.querySelectorAll('#zuiPanel [data-zt-aria]').forEach(el => { el.setAttribute('aria-label', zt(el.dataset.ztAria)); });
-    els.barTitle.textContent = zt('bar_title');
-    els.barStop.textContent = zt('stop');
-    els.speak.checked = speakOn;
+    if (!els.dock) return;
+    document.querySelectorAll('#zuiPanel [data-zt]').forEach(el => { el.textContent = zt(el.dataset.zt); });
+    els.input.placeholder = zt('ph_type');
+    els.input.setAttribute('aria-label', zt('ph_type'));
+    els.minBtn.innerHTML = ICON.minimise;
+    els.minBtn.setAttribute('aria-label', zt('dock_min'));
+    els.closeBtn.innerHTML = ICON.close;
+    els.closeBtn.setAttribute('aria-label', zt('dock_close'));
+    els.launch.setAttribute('aria-label', zt('launch'));
+    els.launch.title = zt('launch');
+    updateSpeakBtn();
+    setMode(mode);
     setState(state);
+  }
+
+  function updateSpeakBtn() {
+    if (!els.speakBtn) return;
+    els.speakBtn.innerHTML = speakOn ? ICON.speaker : ICON.muted;
+    els.speakBtn.setAttribute('aria-pressed', speakOn ? 'true' : 'false');
+    els.speakBtn.setAttribute('aria-label', zt(speakOn ? 'dock_speak_on' : 'dock_speak_off'));
+    els.speakBtn.title = zt(speakOn ? 'dock_speak_on' : 'dock_speak_off');
   }
 
   function setState(s) {
     state = s;
-    if (!els.panel) return;
+    if (!els.dock) return;
+    els.dock.dataset.state = s;
     els.panel.dataset.state = s;
     els.status.textContent = zt({ idle: 'st_ready', listening: 'st_listening', thinking: 'st_thinking', speaking: 'st_speaking' }[s]);
-    const busy = s === 'listening' || s === 'speaking';
-    els.stop2.classList.toggle('zui-hidden', !busy);
-    els.barStop.hidden = !busy;
-    els.mic.setAttribute('aria-pressed', s === 'listening' ? 'true' : 'false');
-    els.bar.setAttribute('aria-label', zt('bar_title'));
+    updatePill();
   }
 
+  // The pill shows what the assistant is doing, or the last reply while the panel is minimised.
+  function updatePill() {
+    if (!els.pillText) return;
+    let t;
+    if (state === 'listening') t = interim || zt('st_listening');
+    else if (state === 'thinking') t = zt('st_thinking');
+    else if (state === 'speaking') t = zt('st_speaking');
+    else t = (!panelOpen() && lastReply) ? lastReply : zt('ph_voice');
+    els.pillText.textContent = t;
+    els.pillFace.classList.toggle('is-live', state === 'listening');
+  }
+
+  // Voice mode: the pill is tappable and the assistant listens. Text mode: the pill is a text field.
   function setMode(m) {
     if (m === 'voice' && !SR) m = 'text';
     mode = m;
-    if (!els.panel) return;
-    els.voice.classList.toggle('zui-hidden', m !== 'voice');
-    els.text.classList.toggle('zui-hidden', m !== 'text');
-    els.tabVoice.setAttribute('aria-pressed', m === 'voice' ? 'true' : 'false');
-    els.tabText.setAttribute('aria-pressed', m === 'text' ? 'true' : 'false');
-    els.tabVoice.disabled = !SR;
-    if (m === 'text') els.input.focus();
+    if (!els.dock) return;
+    const voice = m === 'voice';
+    els.pillFace.classList.toggle('zui-hidden', !voice);
+    els.text.classList.toggle('zui-hidden', voice);
+    els.modeBtn.innerHTML = voice ? ICON.mic : ICON.keyboard;
+    els.modeBtn.setAttribute('aria-label', zt(voice ? 'to_text' : 'to_voice'));
+    els.modeBtn.title = zt(voice ? 'to_text' : 'to_voice');
+    els.modeBtn.disabled = !SR;
+    if (!voice) els.input.focus();
   }
 
   function addMsg(text, who) {
@@ -262,30 +288,41 @@
   function addBot(text) {
     addMsg(text, 'bot');
     lastReply = text;
-    if (els.barLast) els.barLast.textContent = text;
+    updatePill();
   }
 
-  // ---------- open / close ----------
-  function open() {
-    if (!els.panel) build();
+  // ---------- open / minimise / close ----------
+  // Shows the conversation. The first time, the assistant welcomes the customer and then listens.
+  function openPanel() {
     els.panel.classList.add('open');
-    els.bar.setAttribute('aria-expanded', 'true');
     els.log.scrollTop = els.log.scrollHeight;
-    setTimeout(() => (mode === 'voice' && SR ? els.mic : els.input).focus(), 50);
+    updatePill();
+    if (!greeted) {
+      greeted = true;
+      addBot(zt('greet'));
+      speak(zt('greet'), listenIfVoice);
+    } else {
+      listenIfVoice();
+    }
   }
+  function listenIfVoice() {
+    if (mode === 'voice' && SR && state === 'idle') startListening();
+  }
+  // Hides the conversation. The dock stays so the customer can speak again.
   function collapse() {
     if (!els.panel) return;
     if (state === 'listening') stopListening();
+    stopSpeaking();
     els.panel.classList.remove('open');
-    els.bar.setAttribute('aria-expanded', 'false');
-    els.bar.focus();
+    updatePill();
   }
 
   // ---------- speech in ----------
   function stopListening() {
     try { if (rec) rec.abort(); } catch (e) { /* already stopped */ }
   }
-  function toggleMic() {
+  function pillTap() {
+    if (!panelOpen()) return openPanel();
     if (state === 'listening') return stopListening();
     startListening();
   }
@@ -294,6 +331,7 @@
     stopSpeaking();
     stopListening();
     heardFinal = '';
+    interim = '';
     rec = new SR();
     rec.lang = BCP47[currentLang] || 'en-IN';
     rec.interimResults = true;
@@ -303,16 +341,19 @@
     rec.onresult = e => {
       const text = Array.from(e.results).map(r => r[0].transcript).join(' ').trim();
       if (e.results[e.results.length - 1].isFinal) heardFinal = text;
-      else els.input.value = text;
+      else interim = text;
+      updatePill();
     };
     rec.onend = () => {
       const said = heardFinal;
       heardFinal = '';
+      interim = '';
       setState('idle');
       if (said) ask(said, 'voice');
     };
     rec.onerror = e => {
       heardFinal = '';
+      interim = '';
       const key = e.error === 'no-speech' ? 'no_speech'
         : (e.error === 'not-allowed' || e.error === 'service-not-allowed') ? 'mic_denied'
         : e.error === 'aborted' ? null : 'net_err';
@@ -323,8 +364,10 @@
   }
 
   // ---------- speech out ----------
-  function speak(text) {
-    if (!speakOn || !TTS || !text) return;
+  // done() runs only when this utterance finishes on its own, not when it is cut off.
+  function speak(text, done) {
+    if (!speakOn || !TTS || !text) { if (done) done(); return; }
+    const gen = ++speakGen;
     TTS.cancel();
     const u = new SpeechSynthesisUtterance(text);
     const lang = BCP47[currentLang] || 'en-IN';
@@ -333,11 +376,18 @@
     const voices = TTS.getVoices ? TTS.getVoices() : [];
     const v = voices.find(x => x.lang === lang) || voices.find(x => x.lang.split('-')[0] === currentLang);
     if (v) u.voice = v;
-    u.onstart = () => setState('speaking');
-    u.onend = u.onerror = () => { if (state === 'speaking') setState('idle'); };
+    u.onstart = () => { if (gen === speakGen) setState('speaking'); };
+    const finish = () => {
+      if (gen !== speakGen) return;
+      if (state === 'speaking') setState('idle');
+      if (done) done();
+    };
+    u.onend = finish;
+    u.onerror = finish;
     TTS.speak(u);
   }
   function stopSpeaking() {
+    speakGen++;
     if (TTS) TTS.cancel();
     if (state === 'speaking') setState('idle');
   }
@@ -480,16 +530,31 @@
 
   // ---------- public API for the inline handlers ----------
   window.zui = {
-    open,
+    // Shows the dock's conversation (first open welcomes the customer and listens).
+    open: openPanel,
     collapse,
-    exit() {
+    minimise: collapse,
+    pillTap,
+    toggleMode() { setMode(mode === 'voice' ? 'text' : 'voice'); },
+    // Closes the assistant entirely: only the small launcher remains.
+    close() {
+      stopListening();
+      stopSpeaking();
       collapse();
-      addBot(zt('r_exit'));
+      els.dock.hidden = true;
+      els.launch.hidden = false;
     },
-    mode(m) { setMode(m); },
-    toggleMic,
+    reopen() {
+      els.dock.hidden = false;
+      els.launch.hidden = true;
+      openPanel();
+    },
     stop() { stopListening(); stopSpeaking(); },
-    speakToggle(on) { speakOn = !!on; if (!on) stopSpeaking(); },
+    speakToggle() {
+      speakOn = !speakOn;
+      if (!speakOn) stopSpeaking();
+      updateSpeakBtn();
+    },
     chip(btn) { ask(btn.dataset.phrase, 'chip'); },
     sendText(e) {
       e.preventDefault();
@@ -506,8 +571,6 @@
     zuiApplyLabels();
   };
 
-  // Build on load. The page is fully parsed by the time this script runs.
+  // Build on load. The dock is visible at once; the conversation opens when the customer taps it.
   build();
-  // Start collapsed; the bar is the entry point
-  els.bar.setAttribute('aria-expanded', 'false');
 })();

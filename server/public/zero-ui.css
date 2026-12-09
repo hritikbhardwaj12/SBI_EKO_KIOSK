@@ -1,45 +1,76 @@
-/* Zero UI: the voice and text assistant. It sits inside the existing kiosk page and
-   reuses its colours and fonts. Layers: page < assistant bar (150) < action modal (200) < open panel (900). */
+/* Zero UI: the voice and text assistant. Mobile first: the dock is a single row across the
+   bottom of the phone screen, and it becomes a centred floating bar from 720px wide.
+   Layers: page < dock (150) < action modal (200) < conversation panel (900). */
 
-.zui-bar {
-  position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 150;
-  display: flex; align-items: center; gap: 12px; max-width: calc(100% - 24px); width: 520px;
-  padding: 8px 10px 8px 8px; background: #fff; border: 1.5px solid var(--line); border-radius: 999px;
-  box-shadow: 0 10px 30px rgba(2, 71, 148, .18); cursor: pointer; text-align: left;
+.zui-dock {
+  --zui-btn: clamp(40px, 11vw, 52px);           /* round buttons: 40px on 360px phones, 52px at most */
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 150;
+  display: flex; align-items: center; gap: 6px;
+  padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
   font-family: inherit; color: var(--ink-dark);
 }
-.zui-bar:focus-visible, .zui-btn:focus-visible, .zui-chip:focus-visible, .zui-tab:focus-visible,
-.zui-input:focus-visible { outline: 3px solid #f5a623; outline-offset: 2px; }
-.zui-bar-mic {
-  flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%; background: var(--primary); color: #fff;
-  display: flex; align-items: center; justify-content: center; font-size: 22px;
-}
-.zui-bar-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.zui-bar-title { font-weight: 800; font-size: 15px; color: var(--primary); }
-.zui-bar-last {
-  font-size: 12.5px; color: var(--ink-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.zui-bar-stop {
-  flex: 0 0 auto; border: 1.5px solid #dc2626; background: #fff; color: #b91c1c; border-radius: 999px;
-  padding: 8px 14px; font-weight: 700; font-size: 13px; min-height: 40px; cursor: pointer;
-}
+.zui-dock[hidden] { display: none; }
 
+.zui-round {
+  flex: 0 0 auto; width: var(--zui-btn); height: var(--zui-btn); border-radius: 50%;
+  border: 0; background: #fff; color: var(--ink-dark); cursor: pointer; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 14px rgba(2, 71, 148, .16);
+}
+.zui-round:disabled { opacity: .45; cursor: not-allowed; }
+.zui-round.zui-main { color: var(--primary); }
+.zui-round[aria-pressed="false"] { color: var(--ink-light); }
+.zui-dock[data-state="listening"] .zui-main { background: #dc2626; color: #fff; }
+
+.zui-pill {
+  flex: 1; min-width: 0; height: var(--zui-btn); display: flex; align-items: center;
+  background: #fff; border-radius: 999px; box-shadow: 0 4px 14px rgba(2, 71, 148, .16);
+  border: 1px solid rgba(2, 71, 148, .10); overflow: hidden;
+}
+.zui-pill-face {
+  flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; padding: 0 16px;
+  cursor: pointer; text-align: left; font-family: inherit;
+}
+.zui-pill-text {
+  display: block; font-size: 15px; color: var(--ink-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.zui-pill-face.is-live .zui-pill-text { color: #dc2626; font-weight: 700; }
+.zui-pill-form { flex: 1; min-width: 0; height: 100%; display: flex; }
+.zui-input {
+  flex: 1; min-width: 0; height: 100%; padding: 0 16px; font-size: 16px; border: 0; background: transparent;
+  font-family: inherit; color: var(--ink-dark); outline: none;
+}
+.zui-round:focus-visible, .zui-pill-face:focus-visible, .zui-chip:focus-visible, .zui-input:focus-visible,
+.zui-launch:focus-visible, .zui-dock:focus-within .zui-pill { outline: 3px solid #f5a623; outline-offset: 2px; }
+.zui-hidden { display: none !important; }
+
+/* Floating launcher shown after the customer closes the assistant with X. */
+.zui-launch {
+  position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 150;
+  width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--primary); color: #fff;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+  box-shadow: 0 8px 22px rgba(2, 71, 148, .3);
+}
+.zui-launch[hidden] { display: none; }
+
+/* Conversation panel: opens above the dock. */
 .zui-panel {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; display: none; flex-direction: column;
-  max-height: 84vh; background: #fff; border-radius: 22px 22px 0 0; box-shadow: 0 -12px 40px rgba(15, 23, 42, .22);
-  font-family: inherit; color: var(--ink-dark);
+  position: fixed; left: 10px; right: 10px; z-index: 900; display: none; flex-direction: column;
+  bottom: calc(var(--zui-dock-h, 84px) + env(safe-area-inset-bottom));
+  max-height: 62vh; background: #fff; border-radius: 20px; box-shadow: 0 -10px 36px rgba(15, 23, 42, .18);
+  font-family: inherit; color: var(--ink-dark); overflow: hidden;
 }
 .zui-panel.open { display: flex; }
 @media (min-width: 720px) {
-  .zui-panel { left: 50%; right: auto; width: 560px; transform: translateX(-50%); bottom: 14px; border-radius: 22px; max-height: 80vh; }
+  .zui-dock { left: 50%; right: auto; width: 560px; transform: translateX(-50%); bottom: 14px; padding: 0; }
+  .zui-panel { left: 50%; right: auto; width: 560px; transform: translateX(-50%); max-height: 70vh; bottom: 88px; }
 }
 
 .zui-head {
-  display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--line);
 }
-.zui-head-text { flex: 1; min-width: 0; }
-.zui-head h2 { margin: 0; font-size: 17px; color: var(--primary); }
-.zui-head p { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-light); }
+.zui-head h2 { margin: 0; font-size: 16px; color: var(--primary); }
 .zui-status {
   display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--ink);
   background: var(--primary-light); border-radius: 999px; padding: 4px 10px; white-space: nowrap;
@@ -50,61 +81,30 @@
 .zui-panel[data-state="speaking"] .zui-dot { background: var(--primary); animation: zui-pulse 1.1s ease-in-out infinite; }
 @keyframes zui-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: .45; } }
 
-.zui-exit {
-  border: 1.5px solid var(--line); background: #fff; color: var(--ink-dark); border-radius: 10px;
-  padding: 8px 12px; font-weight: 700; font-size: 13px; min-height: 44px; cursor: pointer; white-space: nowrap;
-}
-
 .zui-log {
-  flex: 1; min-height: 160px; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+  flex: 1; min-height: 120px; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
 }
-.zui-msg { max-width: 86%; padding: 10px 13px; border-radius: 14px; font-size: 14.5px; line-height: 1.45; white-space: pre-wrap; }
+.zui-msg { max-width: 86%; padding: 10px 13px; border-radius: 14px; font-size: 15px; line-height: 1.45; white-space: pre-wrap; }
 .zui-msg.me { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
 .zui-msg.bot { align-self: flex-start; background: #f1f5f9; color: var(--ink-dark); border-bottom-left-radius: 4px; }
 
-.zui-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 10px; }
+/* Quick actions scroll sideways on a phone instead of wrapping. */
+.zui-chips {
+  display: flex; gap: 8px; padding: 0 16px 12px; overflow-x: auto; flex: 0 0 auto;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.zui-chips::-webkit-scrollbar { display: none; }
 .zui-chip {
-  border: 1.5px solid var(--line); background: #fff; color: var(--primary); border-radius: 999px;
-  padding: 8px 13px; font-size: 13px; font-weight: 700; min-height: 44px; cursor: pointer; font-family: inherit;
+  flex: 0 0 auto; border: 1.5px solid var(--line); background: #fff; color: var(--primary); border-radius: 999px;
+  padding: 8px 13px; font-size: 13px; font-weight: 700; min-height: 40px; cursor: pointer; font-family: inherit;
 }
 .zui-chip:hover { background: var(--primary-light); }
 
-.zui-foot { border-top: 1px solid var(--line); padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
-.zui-tabs { display: flex; gap: 6px; background: #f1f5f9; border-radius: 12px; padding: 4px; }
-.zui-tab {
-  flex: 1; border: 0; background: transparent; border-radius: 9px; padding: 9px; font-weight: 700; font-size: 14px;
-  min-height: 44px; cursor: pointer; color: var(--ink); font-family: inherit;
-}
-.zui-tab[aria-pressed="true"] { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
-.zui-tab:disabled { opacity: .45; cursor: not-allowed; }
-
-.zui-voice { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.zui-mic {
-  width: 96px; height: 96px; border-radius: 50%; border: 0; background: var(--primary); color: #fff; font-size: 38px;
-  cursor: pointer; box-shadow: 0 8px 22px rgba(2, 71, 148, .3);
-}
-.zui-mic[aria-pressed="true"] { background: #dc2626; }
-.zui-hint { font-size: 13px; color: var(--ink-light); text-align: center; }
-
-.zui-textrow { display: flex; gap: 8px; }
-.zui-input {
-  flex: 1; min-width: 0; min-height: 48px; padding: 10px 12px; font-size: 16px; border: 1.5px solid var(--line);
-  border-radius: 12px; font-family: inherit; color: var(--ink-dark);
-}
-.zui-btn {
-  min-height: 48px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--primary); color: #fff;
-  font-weight: 700; font-size: 15px; cursor: pointer; font-family: inherit;
-}
-.zui-btn.ghost { background: #fff; color: #b91c1c; border: 1.5px solid #dc2626; }
-.zui-btn[hidden], .zui-hidden { display: none !important; }
-
-.zui-foot-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--ink); }
-.zui-foot-row label { display: flex; align-items: center; gap: 8px; cursor: pointer; min-height: 40px; }
-.zui-foot-row input { width: 18px; height: 18px; accent-color: var(--primary); }
-
-/* While a kiosk form is open, the form owns the screen: hide the assistant behind it. */
-#action-modal.show ~ .zui-bar, #action-modal.show ~ .zui-panel { display: none !important; }
-
 @media (prefers-reduced-motion: reduce) {
   .zui-panel[data-state] .zui-dot { animation: none !important; }
+}
+
+/* While a kiosk form is open, the form owns the screen: hide the assistant behind it. */
+#action-modal.show ~ .zui-dock, #action-modal.show ~ .zui-panel, #action-modal.show ~ .zui-launch {
+  display: none !important;
 }
