@@ -417,6 +417,8 @@ input.fa-warn { border:2px solid #f59e0b !important; background:#fffbeb !importa
     table { display: block; overflow-x: auto; white-space: nowrap; }
     #action-modal { padding: 10px 10px 96px; align-items: flex-end; }
     .modal-box { max-height: calc(100vh - 110px); padding: 20px 16px; border-radius: 16px; }
+    body.prof-drop #action-modal { align-items: flex-start; padding: var(--prof-top, 150px) 10px 96px; }
+    body.prof-drop .modal-box { max-height: calc(100vh - var(--prof-top, 150px) - 110px); }
   }
 </style>
 <link rel="stylesheet" href="zero-ui.css"/>
@@ -2033,6 +2035,13 @@ const SLIP_SCREENS = ['depositScreen', 'withdrawScreen', 'transferScreen', 'open
 function showModalFlow(id) {
   document.querySelectorAll('.flow-screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
+  // On phones the profile and login panel drops down from just below the bell instead of rising from the bottom.
+  document.body.classList.toggle('prof-drop', id === 'profileScreen');
+  if (id === 'profileScreen') {
+    const bell = document.querySelector('[title="Operator Broadcast Notifications"]');
+    const top = bell ? Math.round(bell.getBoundingClientRect().bottom + 8) : 150;
+    document.documentElement.style.setProperty('--prof-top', top + 'px');
+  }
   // A slip for a closed kiosk is shown locked: pre-filled fields and its submit button are disabled.
   // Other screens (service list, OTP, profile) keep their own button state.
   if (!SLIP_SCREENS.includes(id)) return;

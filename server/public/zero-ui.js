@@ -417,6 +417,7 @@
       if (session !== s) return;
       // Silence is not an error: the session ends and onend restarts it
       if (e.error === 'no-speech' || e.error === 'aborted') return;
+      console.warn('[Zero UI] speech error:', e.error, e.message || '');
       // Browsers can report a short network hiccup when a session starts. Retry before telling the customer.
       if (e.error === 'network' && netRetries < 3) {
         netRetries++;
@@ -430,7 +431,8 @@
       setState('idle');
       const key = (e.error === 'not-allowed' || e.error === 'service-not-allowed') ? 'mic_denied'
         : e.error === 'audio-capture' ? 'mic_nomic' : 'net_err';
-      addBot(zt(key));
+      // The browser's error code is shown too, so a problem can be traced to its cause
+      addBot(zt(key) + ' (' + e.error + ')');
     };
     try { s.start(); }
     catch (e) { session = null; listenOn = false; setState('idle'); addBot(zt('mic_unsupported')); }
@@ -596,6 +598,7 @@
     if (id === 'wAmount') wdWords();
     if (id === 'tAmount') trWords();
     faSchedule(screen);
+    revealNext(screen);
     const got = zt('field_got', { field: zt('fld_' + kind), value: val });
     const rest = missingFields(screen);
     return rest.length ? got + ' ' + promptFor(rest[0][1]) : got + ' ' + zt('all_set');
@@ -678,6 +681,7 @@
     const label = zt(SVC_KEY[intent]);
     if (!picked) {
       pending = { intent, slots: s };
+      if (window.innerWidth < 1200) collapse();   // the kiosk list must not sit under the sheet
       openFindCsp();
       return zt('r_pick_csp', { svc: label });
     }
@@ -694,6 +698,22 @@
     return fillForm(intent, s, label);
   }
   const FORM_SCREEN = { WITHDRAW: 'withdrawScreen', DEPOSIT: 'depositScreen', TRANSFER: 'transferScreen', OPEN_ACCOUNT: 'openaccScreen' };
+
+  // On phones the conversation sheet covers the lower part of a slip, so scroll the field being filled above it.
+  function revealField(id) {
+    if (window.innerWidth >= 1200 || !panelOpen()) return;
+    const el = document.getElementById(id);
+    const box = el && el.closest('.modal-box');
+    if (!box) return;
+    const limit = els.panel.getBoundingClientRect().top - 12;
+    const r = el.getBoundingClientRect();
+    if (r.bottom > limit) box.scrollTop += r.bottom - limit + 16;
+  }
+  // Reveals the next empty field of the open slip, or the last one if all are filled.
+  function revealNext(screen) {
+    const next = missingFields(screen)[0] || (FIELDS[screen] || []).slice(-1)[0];
+    if (next) revealField(next[0]);
+  }
 
   function setField(id, value) {
     const el = document.getElementById(id);
@@ -727,6 +747,7 @@
     if (intent === 'DEPOSIT') parts.push(zt('r_deposit_hint'));
     if (filled.length) parts.push(zt('r_filled', { what: filled.join(', ') }));
     parts.push(...missing);
+    revealNext(FORM_SCREEN[intent]);
     return parts.join(' ');
   }
 
@@ -739,6 +760,7 @@
       pending = null;
       const reply = startFormTurn(p.intent, p.slots);
       if (els.panel) addBot(reply);
+      if (els.panel && !panelOpen() && !closedByUser && window.innerWidth < 1200) openPanel();
       const next = followUp;
       followUp = null;
       speak(reply, async () => { if (next) await next(); });
