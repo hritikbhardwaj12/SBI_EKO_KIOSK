@@ -480,23 +480,36 @@
     if (!els.panel) build();
     addMe(text);
     setState('thinking');
+    // A request that hangs must not leave the assistant stuck on 'thinking' (it would stop listening and answering)
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
     let res;
     try {
       res = await fetch(API + '/api/zero-ui/interpret', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text, lang: currentLang })
+        body: JSON.stringify({ message: text, lang: currentLang }),
+        signal: ctrl.signal
       });
     } catch (e) {
+      clearTimeout(timer);
       setState('idle');
       return addBot(zt('net_err'));
     }
+    clearTimeout(timer);
     const out = await res.json().catch(() => ({}));
     if (!res.ok) {
       setState('idle');
       return addBot(zt('r_error'));
     }
-    const reply = respond(out, text);
+    let reply;
+    try {
+      reply = respond(out, text);
+    } catch (e) {
+      // Never leave the customer without an answer: say so and carry on listening
+      console.error('[Zero UI] could not answer:', e);
+      reply = zt('r_error');
+    }
     setState('idle');
     addBot(reply);
     const next = followUp;
