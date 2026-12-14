@@ -577,6 +577,14 @@
 
   // Treats the customer's words as the answer to the first empty field of the open slip.
   function answerField(screen, s, text) {
+    // A deposit needs its amount first: a plain number is the amount, not the name
+    if (screen === 'depositScreen' && !depositHasAmount()) {
+      const digits = String(s.amount || String(text || '').replace(/\D/g, ''));
+      if (digits && digits.length <= 9 && Number(digits) > 0) {
+        return fillForm('DEPOSIT', { amount: Number(digits), name: s.name }, zt(SVC_KEY.DEPOSIT));
+      }
+      return zt('field_again', { field: zt('fld_amount') });
+    }
     const missing = missingFields(screen);
     if (!missing.length) return zt('all_set');
     const [id, kind] = missing[0];
@@ -722,6 +730,28 @@
     return true;
   }
 
+  // Deposit: the amount is split into the largest notes first, the rest goes to coins. The customer checks it
+  // and presses the button themselves.
+  function depositHasAmount() {
+    return typeof window.calcDep === 'function' && window.calcDep() > 0;
+  }
+  function fillDenoms(amount) {
+    const inputs = [...document.querySelectorAll('#noteRows input')];
+    if (!inputs.length) return false;
+    inputs.forEach(i => { i.value = ''; });
+    let left = Math.floor(Number(amount) || 0);
+    const byValue = [...inputs].sort((a, b) => Number(b.dataset.d) - Number(a.dataset.d));
+    byValue.forEach(i => {
+      const d = Number(i.dataset.d);
+      const n = Math.floor(left / d);
+      if (n > 0) { i.value = n; left -= n * d; }
+    });
+    const coins = document.getElementById('coins');
+    if (coins) coins.value = left > 0 ? left : '';
+    if (typeof window.calcDep === 'function') window.calcDep();
+    return true;
+  }
+
   function fillForm(intent, s, label) {
     const filled = [];
     const missing = [];
@@ -737,7 +767,9 @@
       if (!s.amount) missing.push(zt('r_ask_amount'));
       if (!s.name) missing.push(zt('r_ask_name'));
     } else if (intent === 'DEPOSIT') {
+      if (s.amount && fillDenoms(s.amount)) filled.push(zt('fld_amount'));
       if (setField('dName', s.name)) { faSchedule('depositScreen'); filled.push(zt('fld_name')); }
+      if (!s.amount && !depositHasAmount()) missing.push(zt('r_ask_amount'));
       if (!s.name) missing.push(zt('r_ask_name'));
     } else if (intent === 'OPEN_ACCOUNT') {
       if (setField('oName', s.name)) filled.push(zt('fld_name'));
