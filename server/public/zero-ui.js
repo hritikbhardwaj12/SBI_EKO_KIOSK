@@ -31,6 +31,8 @@
       st_ready: 'Ready', st_listening: 'Listening…', st_thinking: 'Thinking…', st_speaking: 'Speaking…',
       mic_unsupported: 'Voice is not supported in this browser. Please type instead.',
       mic_denied: 'Microphone permission is off. Allow it in the browser, or type instead.',
+      mic_nomic: 'I cannot find a microphone. Please connect one and allow microphone access, or type instead.',
+      mic_insecure: 'Voice needs a secure (https) page. Please type instead.',
       no_speech: 'I did not hear anything. Tap here and try again.',
       net_err: 'The voice service is not reachable. Please type instead.',
       r_error: 'Something went wrong. Please try again.',
@@ -76,6 +78,8 @@
       st_ready: 'तैयार', st_listening: 'सुन रहा हूँ…', st_thinking: 'समझ रहा हूँ…', st_speaking: 'बोल रहा हूँ…',
       mic_unsupported: 'इस ब्राउज़र में आवाज़ सपोर्ट नहीं है। कृपया लिखें।',
       mic_denied: 'माइक्रोफ़ोन की अनुमति बंद है। ब्राउज़र में अनुमति दें या लिखें।',
+      mic_nomic: 'माइक्रोफ़ोन नहीं मिल रहा। कृपया माइक जोड़ें और अनुमति दें, या लिखें।',
+      mic_insecure: 'आवाज़ के लिए सुरक्षित (https) पेज चाहिए। कृपया लिखें।',
       no_speech: 'कुछ सुनाई नहीं दिया। यहाँ दबाकर फिर बोलें।',
       net_err: 'आवाज़ सेवा उपलब्ध नहीं है। कृपया लिखें।',
       r_error: 'कुछ गड़बड़ हुई। कृपया फिर कोशिश करें।',
@@ -143,8 +147,8 @@
   let state = 'idle';            // idle | listening | thinking | speaking
   let mode = SR ? 'voice' : 'text';   // voice | text: what the dock's right-hand button switches to
   let speakOn = true;
-  let rec = null;
-  let heardFinal = '';
+  let session = null;            // the current listening session (see beginSession)
+  let listenOn = false;          // the customer wants the assistant listening until they stop it
   let interim = '';              // what the customer is saying right now, shown in the pill
   let speakGen = 0;              // bumps on every speech start or stop, so stale callbacks do nothing
   let greeted = false;           // the welcome is said once per page visit
@@ -312,6 +316,7 @@
   function openPanel() {
     els.panel.classList.add('open');
     els.log.scrollTop = els.log.scrollHeight;
+    syncLayout();
     updatePill();
     if (!greeted) {
       greeted = true;
@@ -321,9 +326,13 @@
       listenIfVoice();
     }
   }
-  // Keeps listening while the conversation is open, so the assistant stays with the customer.
+  // Starts listening when the conversation is open in voice mode (after the welcome and after each reply).
   function listenIfVoice() {
-    if (panelOpen() && mode === 'voice' && SR && state === 'idle') startListening();
+    if (panelOpen() && mode === 'voice' && SR) { listenOn = true; beginSession(); }
+  }
+  // Side column on laptops, bottom sheet on phones. The page gets room for the column only while it is open.
+  function syncLayout() {
+    document.body.classList.toggle('zui-side-open', !!els.dock && !els.dock.hidden && panelOpen());
   }
   // Adds a message from the assistant on its own (not as an answer), then speaks it.
   function say(text) {
@@ -333,57 +342,82 @@
   // Hides the conversation. The dock stays so the customer can speak again.
   function collapse() {
     if (!els.panel) return;
-    if (state === 'listening') stopListening();
+    stopListening();
     stopSpeaking();
     els.panel.classList.remove('open');
+    syncLayout();
     updatePill();
   }
 
   // ---------- speech in ----------
+  // Each listening session has its own handlers, so a session that ends late cannot change the current one.
+  // The assistant keeps listening (restarting after silence) until the customer stops it, taps the pill,
+  // switches to typing, minimises or closes.
   function stopListening() {
-    try { if (rec) rec.abort(); } catch (e) { /* already stopped */ }
+    listenOn = false;
+    endSession();
+  }
+  function endSession() {
+    const s = session;
+    session = null;
+    interim = '';
+    try { if (s) s.abort(); } catch (e) { /* already stopped */ }
   }
   function pillTap() {
     if (!panelOpen()) return openPanel();
-    if (state === 'listening') return stopListening();
-    startListening();
-  }
-  function startListening() {
-    if (!SR) return addBot(zt('mic_unsupported'));
+    if (listenOn) return stopListening();
     stopSpeaking();
-    stopListening();
-    heardFinal = '';
-    interim = '';
-    rec = new SR();
-    rec.lang = BCP47[currentLang] || 'en-IN';
-    rec.interimResults = true;
-    rec.continuous = false;
-    rec.maxAlternatives = 1;
-    rec.onstart = () => setState('listening');
-    rec.onresult = e => {
-      const text = Array.from(e.results).map(r => r[0].transcript).join(' ').trim();
-      if (e.results[e.results.length - 1].isFinal) heardFinal = text;
-      else interim = text;
+    listenOn = true;
+    beginSession();
+  }
+  function beginSession() {
+    if (!listenOn) return;
+    if (!SR) { listenOn = false; return addBot(zt('mic_unsupported')); }
+    if (!window.isSecureContext) { listenOn = false; return addBot(zt('mic_insecure')); }
+    if (state === 'thinking' || state === 'speaking') return;   // resumes once the reply has been spoken
+    endSession();
+    const s = new SR();
+    session = s;
+    s.lang = BCP47[currentLang] || 'en-IN';
+    s.interimResults = true;
+    s.continuous = false;          // one sentence per session; the session restarts itself
+    s.maxAlternatives = 1;
+    s.onstart = () => { if (session === s) setState('listening'); };
+    s.onresult = e => {
+      if (session !== s) return;
+      let finalText = '', partial = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) finalText += e.results[i][0].transcript;
+        else partial += e.results[i][0].transcript;
+      }
+      if (finalText.trim()) {
+        endSession();
+        ask(finalText.trim(), 'voice');
+        return;
+      }
+      interim = partial.trim();
       updatePill();
     };
-    rec.onend = () => {
-      const said = heardFinal;
-      heardFinal = '';
+    s.onend = () => {
+      if (session !== s) return;
+      session = null;
       interim = '';
-      setState('idle');
-      if (said) ask(said, 'voice');
+      if (state === 'listening') setState('idle');
+      if (listenOn) setTimeout(beginSession, 300);
     };
-    rec.onerror = e => {
-      heardFinal = '';
-      interim = '';
-      // Silence is not an error while the customer is filling a form: the assistant just waits.
-      const key = e.error === 'no-speech' ? null
-        : (e.error === 'not-allowed' || e.error === 'service-not-allowed') ? 'mic_denied'
-        : e.error === 'aborted' ? null : 'net_err';
+    s.onerror = e => {
+      if (session !== s) return;
+      // Silence is not an error: the session ends and onend restarts it
+      if (e.error === 'no-speech' || e.error === 'aborted') return;
+      listenOn = false;
+      endSession();
       setState('idle');
-      if (key) addBot(zt(key));
+      const key = (e.error === 'not-allowed' || e.error === 'service-not-allowed') ? 'mic_denied'
+        : e.error === 'audio-capture' ? 'mic_nomic' : 'net_err';
+      addBot(zt(key));
     };
-    try { rec.start(); } catch (e) { setState('idle'); addBot(zt('mic_unsupported')); }
+    try { s.start(); }
+    catch (e) { session = null; listenOn = false; setState('idle'); addBot(zt('mic_unsupported')); }
   }
 
   // ---------- speech out ----------
@@ -696,7 +730,11 @@
     collapse,
     minimise: collapse,
     pillTap,
-    toggleMode() { setMode(mode === 'voice' ? 'text' : 'voice'); },
+    toggleMode() {
+      const toText = mode === 'voice';
+      if (toText) stopListening();
+      setMode(toText ? 'text' : 'voice');
+    },
     // Closes the assistant entirely: only the small launcher remains.
     close() {
       stopListening();
