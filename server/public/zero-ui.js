@@ -584,7 +584,8 @@
     // Same service: fill what was said into the open slip
     if (intent === open) return fillForm(open, s, zt(SVC_KEY[open]));
     // Plain words while a slip is open: the answer to the next empty field
-    if (intent === 'UNKNOWN') return answerField(open, s, text);
+    // answerField works on the screen id (for example depositScreen), not the intent (DEPOSIT)
+    if (intent === 'UNKNOWN') return answerField(FORM_SCREEN[open], s, text);
     return perform(out);
   }
 
