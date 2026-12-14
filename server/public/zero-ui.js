@@ -153,6 +153,7 @@
   let interim = '';              // what the customer is saying right now, shown in the pill
   let speakGen = 0;              // bumps on every speech start or stop, so stale callbacks do nothing
   let greeted = false;           // the welcome is said once per page visit
+  let closedByUser = false;      // the customer pressed X: the assistant stays off until they reopen it
   let pending = null;            // a form the customer asked for before choosing a kiosk
   let pendingAsk = null;         // a yes/no question the assistant asked: { yes(), no() }
   let followUp = null;           // runs after the current reply is spoken (e.g. offer the last request)
@@ -267,6 +268,7 @@
     els.dock.dataset.state = s;
     els.panel.dataset.state = s;
     els.status.textContent = zt({ idle: 'st_ready', listening: 'st_listening', thinking: 'st_thinking', speaking: 'st_speaking' }[s]);
+    if (els.launch) els.launch.classList.toggle('is-live', s === 'listening');
     updatePill();
   }
 
@@ -329,7 +331,8 @@
   }
   // Starts listening when the conversation is open in voice mode (after the welcome and after each reply).
   function listenIfVoice() {
-    if (panelOpen() && mode === 'voice' && SR) { listenOn = true; beginSession(); }
+    // Keeps listening while minimised too; only X (closedByUser) turns it off.
+    if (!closedByUser && mode === 'voice' && SR) { listenOn = true; beginSession(); }
   }
   // Side column on laptops, bottom sheet on phones. The page gets room for the column only while it is open.
   function syncLayout() {
@@ -341,11 +344,13 @@
     speak(text, listenIfVoice);
   }
   // Hides the conversation. The dock stays so the customer can speak again.
+  // Minimise: the conversation hides and only the small launcher stays on screen. Listening carries on,
+  // so the customer does not have to restart the mic. The launcher turns red while the mic is listening.
   function collapse() {
     if (!els.panel) return;
-    stopListening();
-    stopSpeaking();
     els.panel.classList.remove('open');
+    els.dock.hidden = true;
+    els.launch.hidden = false;
     syncLayout();
     updatePill();
   }
@@ -381,7 +386,7 @@
     session = s;
     s.lang = BCP47[currentLang] || 'en-IN';
     s.interimResults = true;
-    s.continuous = false;          // one sentence per session; the session restarts itself
+    s.continuous = true;           // keep listening through short pauses instead of stopping after each one
     s.maxAlternatives = 1;
     s.onstart = () => { if (session === s) { netRetries = 0; setState('listening'); } };
     s.onresult = e => {
@@ -404,8 +409,9 @@
       if (session !== s) return;
       session = null;
       interim = '';
-      if (state === 'listening') setState('idle');
-      if (listenOn) setTimeout(beginSession, 300);
+      // While the customer still wants listening, keep the listening look during the quick restart (no flicker)
+      if (listenOn) setTimeout(beginSession, 150);
+      else if (state === 'listening') setState('idle');
     };
     s.onerror = e => {
       if (session !== s) return;
@@ -753,13 +759,13 @@
     },
     // Closes the assistant entirely: only the small launcher remains.
     close() {
+      closedByUser = true;
       stopListening();
       stopSpeaking();
       collapse();
-      els.dock.hidden = true;
-      els.launch.hidden = false;
     },
     reopen() {
+      closedByUser = false;
       els.dock.hidden = false;
       els.launch.hidden = true;
       openPanel();

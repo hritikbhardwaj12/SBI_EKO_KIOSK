@@ -52,6 +52,7 @@
   box-shadow: 0 8px 22px rgba(2, 71, 148, .3);
 }
 .zui-launch[hidden] { display: none; }
+.zui-launch.is-live { background: #dc2626; animation: zui-pulse 1.1s ease-in-out infinite; }
 
 /* Conversation panel: opens above the dock. */
 .zui-panel {
@@ -101,7 +102,7 @@
 .zui-chip:hover { background: var(--primary-light); }
 
 @media (prefers-reduced-motion: reduce) {
-  .zui-panel[data-state] .zui-dot { animation: none !important; }
+  .zui-panel[data-state] .zui-dot, .zui-launch.is-live { animation: none !important; }
 }
 
 /* While a kiosk slip is open the assistant stays on top of it, so it can keep helping.
