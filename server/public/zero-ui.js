@@ -149,6 +149,7 @@
   let speakOn = true;
   let session = null;            // the current listening session (see beginSession)
   let listenOn = false;          // the customer wants the assistant listening until they stop it
+  let netRetries = 0;            // network failures retried in a row before the customer is told
   let interim = '';              // what the customer is saying right now, shown in the pill
   let speakGen = 0;              // bumps on every speech start or stop, so stale callbacks do nothing
   let greeted = false;           // the welcome is said once per page visit
@@ -382,9 +383,10 @@
     s.interimResults = true;
     s.continuous = false;          // one sentence per session; the session restarts itself
     s.maxAlternatives = 1;
-    s.onstart = () => { if (session === s) setState('listening'); };
+    s.onstart = () => { if (session === s) { netRetries = 0; setState('listening'); } };
     s.onresult = e => {
       if (session !== s) return;
+      netRetries = 0;
       let finalText = '', partial = '';
       for (let i = e.resultIndex; i < e.results.length; i++) {
         if (e.results[i].isFinal) finalText += e.results[i][0].transcript;
@@ -409,6 +411,14 @@
       if (session !== s) return;
       // Silence is not an error: the session ends and onend restarts it
       if (e.error === 'no-speech' || e.error === 'aborted') return;
+      // Browsers can report a short network hiccup when a session starts. Retry before telling the customer.
+      if (e.error === 'network' && netRetries < 3) {
+        netRetries++;
+        endSession();
+        setState('idle');
+        setTimeout(() => { if (listenOn && !session) beginSession(); }, 1000 * netRetries);
+        return;
+      }
       listenOn = false;
       endSession();
       setState('idle');
@@ -434,13 +444,19 @@
     const v = voices.find(x => x.lang === lang) || voices.find(x => x.lang.split('-')[0] === currentLang);
     if (v) u.voice = v;
     u.onstart = () => { if (gen === speakGen) setState('speaking'); };
+    let finished = false;
+    let watchdog = null;
     const finish = () => {
-      if (gen !== speakGen) return;
+      if (finished || gen !== speakGen) return;
+      finished = true;
+      clearTimeout(watchdog);
       if (state === 'speaking') setState('idle');
       if (done) done();
     };
     u.onend = finish;
     u.onerror = finish;
+    // Some browsers never fire onend for a voice. Carry on after a generous estimate so listening cannot stall.
+    watchdog = setTimeout(finish, 4000 + text.length * 90);
     TTS.speak(u);
   }
   function stopSpeaking() {
