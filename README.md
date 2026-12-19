@@ -10,7 +10,7 @@
   <a href="https://YOUR-SERVICE.onrender.com/operator.html"><b>Operator dashboard</b></a>
 </p>
 
-> **Status: working prototype.** Core flows run end to end. 123 automated tests pass. Open items are listed at the bottom.
+> **Status: working prototype.** Core flows run end to end. 122 of 123 automated tests pass; one locator learning test fails (see Known limits). Open items are listed at the bottom.
 
 ## Goal
 
@@ -35,6 +35,7 @@ flowchart LR
 |---|---|---|
 | Customer portal | Services, slips, OTP sign-in, profile, notifications, multilingual UI | `server/public/customer.html` |
 | CSP locator | Conversational nearest-open-CSP search with deterministic hours and distance | `server/locator/` |
+| Zero UI assistant | Speech or text request that opens the matching screen and fills the form. Never submits. | `server/zero_ui.js`, `server/public/zero-ui.js` |
 | Operator dashboard | Counter status, cash float, heartbeat, request queue, verification | `server/public/operator.html` |
 | Orchestrator and agents | Routes intents to the six agents; advisor, form assist, closure handling | `server/orchestrator.js`, `agents.js`, `advisor.js`, `form_assist.js`, `contingency.js` |
 | Storage | One JSON file, encrypted at rest. PostgreSQL schema exists but is not wired in yet. | `server/db.js`, `server/locator/schema.sql` |
@@ -112,17 +113,20 @@ A change is done when:
 - [ ] Native-speaker review of the translations
 - [ ] Customer data retention rule defined
 - [ ] Operator and helpdesk passwords set by the bank
+- [ ] Fix the failing test `reports must be confirmed and recent to count` (`server/learning.test.js`)
 
 ## Known limits
 
 - Storage is a single encrypted file: fine for a prototype, not for several servers writing at once.
+- The locator's customer-report learning test currently fails; the rest of the suite passes.
+- The locator has no management screen. Customer reports are reviewed only through the raw `GET /api/locator/feedback` endpoint.
 - Demo data is fictional.
 - Printed bank slips stay in English.
 
 ## Future work
 
-Not in scope yet: a voice and text assistant for the customer portal that opens the matching screen and fills in what was
-said. It would never submit a slip without the customer's own tap.
+Planned: a locator management screen for reviewing customer reports and editing CSP hours. Zero UI already opens and fills
+screens from speech or text, and it never submits a slip without the customer's own tap.
 
 ## Security
 
